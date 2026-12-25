@@ -309,23 +309,23 @@
   <div id="manualModal" class="modal-bg manual-modal hidden no-print">
     <div class="modal-card" style="max-width:620px;">
       <div class="table-head">
-        <h3 style="margin:0;">AJR HR Work Report Portal — User Manual (Bangla)</h3>
+        <h3 style="margin:0;">ব্যবহারকারী ম্যানুয়াল (বাংলা)</h3>
         <button class="btn" id="btnCloseManualTop" type="button">✕</button>
       </div>
       <p style="margin:6px 0 10px;color:var(--muted);font-size:0.88rem;">
-        Notun account create korar jonno dhonnobad. Portal-ta kivabe bebohar korben tar niyom niche dewa holo:
+        নতুন অ্যাকাউন্ট তৈরি করার জন্য ধন্যবাদ। পোর্টালটি কীভাবে ব্যবহার করবেন তার নিয়ম নিচে দেওয়া হলো:
       </p>
       <ol class="manual-list">
-        <li><strong>Profile Info:</strong> Apnar Name, Designation, Employee ID o Department uporer header ebong report-e automatically show korbe.</li>
-        <li><strong>Work Log Add:</strong> <strong>+ Add Work Log</strong> button-e click kore date, category, employee name, ID, count o description input din.</li>
-        <li><strong>Status Update:</strong> Table-er status pill-e click korle <em>Pending → In Progress → Completed</em> cycle hobe.</li>
-        <li><strong>Filter &amp; Search:</strong> Date, HR Category, Status ebong Search box diye report khuje nite parben.</li>
-        <li><strong>Reset Filter:</strong> <strong>Reset</strong> button sudhu filter/view default-e nibe—apnar input kora kono data delete hobe na.</li>
-        <li><strong>Export &amp; Print:</strong> CSV, HTML report download ba Print Report kore signature-shoho copy nite parben.</li>
-        <li><strong>Secure Data:</strong> Apnar data Supabase account-er sathe sync hoye safe thakbe.</li>
+        <li><strong>প্রোফাইল তথ্য:</strong> আপনার নাম, পদবি, কর্মী আইডি এবং বিভাগ উপরের হেডার ও রিপোর্টে স্বয়ংক্রিয়ভাবে দেখাবে।</li>
+        <li><strong>কাজ যোগ করুন:</strong> <strong>+ কাজ যোগ করুন</strong> বাটনে ক্লিক করে তারিখ, ক্যাটাগরি, কর্মীর নাম, আইডি, সংখ্যা ও বিবরণ লিখুন।</li>
+        <li><strong>স্ট্যাটাস আপডেট:</strong> টেবিলের স্ট্যাটাস বাটনে ক্লিক করলে <em>অপেক্ষমাণ → চলমান → সম্পন্ন</em> এভাবে পরিবর্তিত হবে।</li>
+        <li><strong>ফিল্টার ও সার্চ:</strong> তারিখ, এইচআর ক্যাটাগরি, স্ট্যাটাস এবং সার্চ বক্স ব্যবহার করে সহজেই রিপোর্ট খুঁজে পাবেন।</li>
+        <li><strong>ফিল্টার রিসেট:</strong> <strong>ফিল্টার রিসেট</strong> বাটন শুধু ফিল্টার/ভিউ ডিফল্টে নেবে—আপনার ইনপুট করা কোনো ডাটা মুছে যাবে না।</li>
+        <li><strong>এক্সপোর্ট ও প্রিন্ট:</strong> CSV, HTML রিপোর্ট ডাউনলোড বা প্রিন্ট রিপোর্ট করে স্বাক্ষরসহ কপি নিতে পারবেন।</li>
+        <li><strong>নিরাপদ ডাটা:</strong> আপনার ডাটা Supabase অ্যাকাউন্টের সাথে সিঙ্ক হয়ে নিরাপদ থাকবে।</li>
       </ol>
       <div class="actions" style="justify-content:flex-end;">
-        <button class="btn btn-add" id="btnCloseManual" type="button">Bujhechi, Portal-e Jan</button>
+        <button class="btn btn-add" id="btnCloseManual" type="button">বুঝেছি, পোর্টালে যান</button>
       </div>
     </div>
   </div>
@@ -404,7 +404,7 @@
       </div>
       <div class="actions">
         <span class="auth-user-pill hidden" id="authUserPill"></span>
-        <button class="btn" id="btnOpenManual" type="button">📖 Manual</button>
+        <button class="btn" id="btnOpenManual" type="button">📖 ম্যানুয়াল</button>
         <button class="btn hidden" id="btnSignOut" type="button">Sign Out</button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button class="lang-btn active" id="btnLangEn" type="button">EN</button>
@@ -1341,7 +1341,6 @@
       btn.classList.add("active"); statusFilter = btn.dataset.status; render();
     }));
 
-    // Reset sudhu filter/view default-e nibe; kono data delete korbe na
     document.getElementById("btnResetData").addEventListener("click", () => {
       statusFilter = "ALL";
       document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL"));
