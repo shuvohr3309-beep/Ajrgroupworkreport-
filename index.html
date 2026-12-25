@@ -264,10 +264,29 @@
     @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
     .hidden { display: none !important; }
 
+    /* Auth Gate */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 2000;
+      background: radial-gradient(circle at 20% 10%, rgba(14,165,233,0.22), #020610 72%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-card {
+      width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+    .auth-msg { font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #38bdf8; font-weight: 700; }
+    .auth-msg.err { color: #f87171; }
+    .auth-user-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 700; color: var(--accent-glow);
+    }
+
     @media print {
       html, body, body.ajr-brand-mode { background: #ffffff !important; color: #000000 !important; background-image: none !important; overflow: visible !important; }
       * { background: transparent !important; color: #000000 !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
-      .wrap, .no-print { display: none !important; }
+      .wrap, .no-print, .auth-gate { display: none !important; }
       .modal-bg { position: static !important; padding: 0 !important; display: block !important; background: #ffffff !important; }
       .modal-card { background: #ffffff !important; color: #000000 !important; border: none !important; max-height: none !important; padding: 0 !important; width: 100% !important; }
       .report-header-bar { border-bottom: 1.5px solid #000000 !important; }
@@ -282,6 +301,56 @@
   </style>
 </head>
 <body>
+  <!-- SUPABASE AUTH GATE -->
+  <div id="authGate" class="auth-gate no-print">
+    <div class="auth-card">
+      <div class="brand-left" style="margin-bottom:8px;">
+        <div class="logo-box" aria-label="AJR Monogram Logo">
+          <svg viewBox="0 0 200 200" width="44" height="44">
+            <rect width="200" height="200" fill="#000000" />
+            <g fill="#2699f4" fill-rule="evenodd">
+              <path d="M56,126 L56,74 C56,49 71,36 89,36 C106,36 118,47 118,64 L118,125 L103,125 L103,65 C103,56 97,50 89,50 C80,50 74,56 74,66 L74,126 Z" />
+              <path d="M56,80 L76,80 L76,128 L56,141 Z" />
+              <path d="M36,75 L136,75 C154,75 164,84 164,98 C164,109 156,117 144,120 L165,144 L147,151 L126,125 L118,125 L118,111 L138,111 C145,111 149,106 149,99 C149,92 145,89 136,89 L36,89 Z" />
+              <path d="M103,75 L119,75 L119,138 C119,157 106,168 84,170 L79,157 C95,156 103,149 103,134 Z" />
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h2 style="margin:0;font-size:1.05rem;">AJR Parcel &amp; Courier Service Ltd.</h2>
+          <div class="sub-line">HR Work Report Portal • Sign In / Create Account</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="tab active" id="authTabLogin">Sign In</button>
+        <button type="button" class="tab" id="authTabSignup">Create Account</button>
+      </div>
+
+      <form id="authForm" style="display:grid;gap:10px;">
+        <div id="signupFields" class="hidden" style="display:grid;gap:10px;">
+          <div><label class="flabel">Full Name</label><input type="text" id="authName" placeholder="e.g. Shirin Akhter" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="flabel">Designation</label><input type="text" id="authDesig" placeholder="Assistant Manager, HR" /></div>
+            <div><label class="flabel">Employee ID</label><input type="text" id="authEmpId" placeholder="AJR-1001" /></div>
+          </div>
+          <div><label class="flabel">Department</label><input type="text" id="authDept" placeholder="HR & Admin" /></div>
+        </div>
+        <div><label class="flabel">Email (Gmail)</label><input type="email" id="authEmail" required placeholder="name@gmail.com" /></div>
+        <div><label class="flabel">Password</label><input type="password" id="authPassword" required minlength="6" placeholder="••••••••" /></div>
+        <button type="submit" class="btn btn-add" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div id="otpBox" class="hidden" style="display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <label class="flabel">Email Verification Code (OTP)</label>
+        <input type="text" id="authOtp" placeholder="Enter code from Gmail" />
+        <button type="button" class="btn btn-add" id="btnVerifyOtp">Verify Code</button>
+      </div>
+
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+
   <div class="wrap">
     <header class="topbar">
       <div class="brand-left">
@@ -305,6 +374,8 @@
         </div>
       </div>
       <div class="actions">
+        <span class="auth-user-pill hidden" id="authUserPill"></span>
+        <button class="btn hidden" id="btnSignOut" type="button">Sign Out</button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button class="lang-btn active" id="btnLangEn" type="button">EN</button>
           <button class="lang-btn" id="btnLangBn" type="button">BN</button>
@@ -605,10 +676,58 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://eglahyjfjjbeecvwxrrr.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const SITE_REDIRECT_URL = "https://shuvohr3309-beep.github.io/Ajrgroupworkreport-/";
+
+    const sbClient = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
+
+    let authMode = "login", currentUser = null;
+
+    function setAuthMsg(msg, isErr = false) {
+      const el = document.getElementById("authMsg");
+      el.textContent = msg;
+      el.classList.toggle("err", isErr);
+    }
+
+    function applyAuthUi(session) {
+      currentUser = session?.user || null;
+      const gate = document.getElementById("authGate");
+      const pill = document.getElementById("authUserPill");
+      const outBtn = document.getElementById("btnSignOut");
+      if (!sbClient) {
+        gate.classList.add("hidden");
+        pill.classList.add("hidden");
+        outBtn.classList.add("hidden");
+        return;
+      }
+      if (currentUser) {
+        gate.classList.add("hidden");
+        const meta = currentUser.user_metadata || {};
+        pill.textContent = meta.full_name ? `${meta.full_name} (${meta.emp_id || currentUser.email})` : currentUser.email;
+        pill.classList.remove("hidden");
+        outBtn.classList.remove("hidden");
+      } else {
+        gate.classList.remove("hidden");
+        pill.classList.add("hidden");
+        outBtn.classList.add("hidden");
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("signupFields").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("authSubmitBtn").textContent = mode === "signup" ? "Create Account" : "Sign In";
+      setAuthMsg("");
+    }
 
     const STORAGE_KEY = "AJR_WORK_LOG_V2";
     const INITIAL_DATA = [
@@ -1032,6 +1151,51 @@
       } catch (e) { return false; }
     }
 
+    document.getElementById("authTabLogin").addEventListener("click", () => switchAuthMode("login"));
+    document.getElementById("authTabSignup").addEventListener("click", () => switchAuthMode("signup"));
+    document.getElementById("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!sbClient) { setAuthMsg("SUPABASE_ANON_KEY set kora hoyni.", true); return; }
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      setAuthMsg("Processing...");
+      if (authMode === "signup") {
+        const { data, error } = await sbClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: SITE_REDIRECT_URL,
+            data: {
+              full_name: document.getElementById("authName").value.trim(),
+              designation: document.getElementById("authDesig").value.trim(),
+              emp_id: document.getElementById("authEmpId").value.trim().toUpperCase(),
+              department: document.getElementById("authDept").value.trim()
+            }
+          }
+        });
+        if (error) { setAuthMsg(error.message, true); return; }
+        if (data?.session) { applyAuthUi(data.session); return; }
+        document.getElementById("otpBox").classList.remove("hidden");
+        setAuthMsg("Account created. Gmail-e code/link check korun ba OTP verify korun.");
+      } else {
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error) { setAuthMsg(error.message, true); return; }
+        applyAuthUi(data.session);
+      }
+    });
+    document.getElementById("btnVerifyOtp").addEventListener("click", async () => {
+      if (!sbClient) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const token = document.getElementById("authOtp").value.trim();
+      const { data, error } = await sbClient.auth.verifyOtp({ email, token, type: "signup" });
+      if (error) { setAuthMsg(error.message, true); return; }
+      applyAuthUi(data.session);
+    });
+    document.getElementById("btnSignOut").addEventListener("click", async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      applyAuthUi(null);
+    });
+
     document.getElementById("btnLangEn").addEventListener("click", () => { lang = "en"; applyLanguage(); });
     document.getElementById("btnLangBn").addEventListener("click", () => { lang = "bn"; applyLanguage(); });
     document.getElementById("btnTheme").addEventListener("click", () => { document.body.classList.toggle("ajr-brand-mode"); applyLanguage(); });
@@ -1053,6 +1217,7 @@
       try { await navigator.clipboard.writeText(text); toast(lang === "bn" ? "সারসংক্ষেপ কপি হয়েছে।" : "Summary copied."); } catch (e) { toast("Copy not permitted in iframe."); }
     });
     document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+      if (!btn.dataset.tab) return;
       document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
       activeTab = btn.dataset.tab; document.getElementById("dashboardCharts").classList.toggle("hidden", activeTab !== "dashboard"); applyLanguage();
     }));
@@ -1090,6 +1255,12 @@
     window.addEventListener("beforeprint", applyPrintPageSetup);
 
     applyLanguage();
+    if (sbClient) {
+      sbClient.auth.getSession().then(({ data }) => applyAuthUi(data.session));
+      sbClient.auth.onAuthStateChange((_ev, session) => applyAuthUi(session));
+    } else {
+      applyAuthUi(null);
+    }
   </script>
 </body>
 </html>
