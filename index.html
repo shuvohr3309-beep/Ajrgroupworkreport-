@@ -497,7 +497,7 @@
       <section class="panel">
         <div class="table-head">
           <div>
-            <h2 class="chart-title" id="mapTitle">AJR Robotic Dispatch Radar</h2>
+            <h2 class="chart-title" id="mapTitle">Network Map</h2>
             <p class="chart-sub" id="mapSub">Dual-Mode Telemetry • Orbital Sweep, Corridor Lock &amp; Live Hub Status</p>
           </div>
           <span class="live-badge" id="mapBadge"><span class="live-dot"></span><span id="mapBadgeLabel">8 DIVISIONS ACTIVE</span></span>
@@ -531,6 +531,7 @@
                 <circle class="radar-gyro-2" cx="222" cy="245" r="215" fill="none" stroke="#10b981" stroke-width="1.2" stroke-dasharray="8 14" opacity="0.45" />
                 <circle class="radar-pulse-wave" cx="222" cy="245" r="176" fill="none" stroke="var(--map-border)" stroke-width="1.8" />
                 <circle class="radar-pulse-wave-2" cx="222" cy="245" r="176" fill="none" stroke="#10b981" stroke-width="1.3" />
+                <g id="bdExternalMapLayer"></g>
                 <use href="#bdShapePath" transform="translate(0, 12)" fill="#051633" opacity="0.45" />
                 <use href="#bdShapePath" transform="translate(0, 6)" fill="#0c2c5e" stroke="var(--map-border)" stroke-width="1.1" opacity="0.72" />
                 <use href="#bdShapePath" fill="url(#bdLandGrad)" stroke="var(--map-border)" stroke-width="2.4" />
@@ -873,7 +874,7 @@
         kpiRate: "COMPLETION RATE", barTitle: "Tasks & Files by HR Category", barSub: "Compact workload distribution",
         barBadge: "Volume", donutTitle: "Status Overview", donutSub: "Live progress breakdown",
         stDone: "COMPLETED", stProg: "IN PROGRESS", stPend: "PENDING",
-        mapTitle: "AJR Robotic Dispatch Radar", mapSub: "Dual-Mode Telemetry • Orbital Sweep, Corridor Lock & Live Hub Status",
+        mapTitle: "Network Map", mapSub: "Dual-Mode Telemetry • Orbital Sweep, Corridor Lock & Live Hub Status",
         mapBadge: "8 DIVISIONS ACTIVE", radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
         allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report",
         tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts",
@@ -899,7 +900,7 @@
         kpiRate: "সম্পন্নের হার", barTitle: "এইচআর ক্যাটাগরি অনুযায়ী কাজ ও ফাইল", barSub: "সংক্ষিপ্ত কাজের বণ্টন",
         barBadge: "পরিমাণ", donutTitle: "স্ট্যাটাস ওভারভিউ", donutSub: "লাইভ অগ্রগতির বিবরণ",
         stDone: "সম্পন্ন", stProg: "চলমান", stPend: "অপেক্ষমাণ",
-        mapTitle: "এজেআর রোবটিক ডিসপ্যাচ রাডার", mapSub: "ডুয়াল-মোড টেলিমেট্রি • অরবিটাল সুইপ ও করিডর লক",
+        mapTitle: "নেটওয়ার্ক ম্যাপ", mapSub: "ডুয়াল-মোড টেলিমেট্রি • অরবিটাল সুইপ ও করিডর লক",
         mapBadge: "৮ বিভাগ সক্রিয়", radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
         allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট",
         tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে",
@@ -993,6 +994,66 @@
     }
     const statusClass = st => st === "In Progress" ? "st-InProgress" : st === "Pending" ? "st-Pending" : "st-Completed";
     const getUniqueDates = () => [...new Set(rows.map(r => r.date).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+
+    async function loadExternalBdMapSvg() {
+      const layer = document.getElementById("bdExternalMapLayer");
+      if (!layer) return;
+      try {
+        const res = await fetch("./bd-map.svg", { cache: "no-store" });
+        if (!res.ok) return;
+        const svgText = await res.text();
+        const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+        const parsedSvg = doc.querySelector("svg");
+        if (!parsedSvg) return;
+
+        // Extract shapes from bd-map.svg and fit them cleanly into the 460x480 radar stage
+        const shapes = [...parsedSvg.querySelectorAll("path, polygon, polyline, rect, circle, ellipse")];
+        if (!shapes.length) return;
+
+        const tempSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        tempSvg.setAttribute("viewBox", parsedSvg.getAttribute("viewBox") || "0 0 460 480");
+        tempSvg.setAttribute("width", "460");
+        tempSvg.setAttribute("height", "480");
+        tempSvg.style.position = "fixed";
+        tempSvg.style.left = "-99999px";
+        tempSvg.style.opacity = "0";
+        shapes.forEach(el => {
+          const clone = el.cloneNode(true);
+          clone.removeAttribute("id");
+          tempSvg.appendChild(clone);
+        });
+        document.body.appendChild(tempSvg);
+        let bbox = null;
+        try { bbox = tempSvg.getBBox(); } catch (e) {}
+        document.body.removeChild(tempSvg);
+
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.setAttribute("opacity", "0.92");
+        if (bbox && bbox.width > 0 && bbox.height > 0) {
+          const targetX = 56, targetY = 18, targetW = 370, targetH = 446;
+          const scale = Math.min(targetW / bbox.width, targetH / bbox.height);
+          const tx = targetX + (targetW - bbox.width * scale) / 2 - bbox.x * scale;
+          const ty = targetY + (targetH - bbox.height * scale) / 2 - bbox.y * scale;
+          group.setAttribute("transform", `translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${scale.toFixed(4)})`);
+        }
+
+        shapes.forEach(el => {
+          const clone = el.cloneNode(true);
+          clone.removeAttribute("id");
+          clone.setAttribute("fill", "url(#bdLandGrad)");
+          clone.setAttribute("stroke", "var(--map-border)");
+          clone.setAttribute("stroke-width", "1.8");
+          group.appendChild(clone);
+        });
+
+        layer.replaceChildren(group);
+        document.querySelectorAll('.bd-map-svg > use[href="#bdShapePath"]').forEach(u => {
+          u.style.display = "none";
+        });
+      } catch (e) {
+        // Fallback remains active automatically when bd-map.svg is unavailable or blocked
+      }
+    }
 
     function syncDateSelectors(forceRangeSync = false) {
       const t = I18N[lang], dates = getUniqueDates();
@@ -1408,6 +1469,7 @@
     window.addEventListener("beforeprint", applyPrintPageSetup);
 
     applyLanguage();
+    loadExternalBdMapSvg();
     if (sbClient) {
       sbClient.auth.getSession().then(({ data }) => applyAuthUi(data.session));
       sbClient.auth.onAuthStateChange((_ev, session) => applyAuthUi(session));
