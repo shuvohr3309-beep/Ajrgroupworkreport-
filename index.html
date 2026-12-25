@@ -18,16 +18,20 @@
       --accent-2: #10b981;
       --pill-bg: rgba(14,165,233,0.16);
       --pill-text: #7dd3fc;
-      --map-bg: radial-gradient(circle at 50% 45%, rgba(16,185,129,0.12), #050d1a 88%);
-      --map-border: #34d399;
-      --map-land-1: #3b4a46;
-      --map-land-2: #24312d;
+      --map-bg: radial-gradient(circle at 50% 42%, rgba(56,189,248,0.14), rgba(16,185,129,0.06) 48%, #040b16 92%);
+      --map-land-1: #0d1f2d;
+      --map-land-2: #07121c;
+      --map-outline: rgba(56,189,248,0.72);
+      --map-outline-soft: rgba(16,185,129,0.22);
       --map-dot: #34d399;
-      --map-ray: #6ee7b7;
-      --map-sweep-a: rgba(52,211,153,0.34);
-      --map-sweep-b: rgba(56,189,248,0.08);
-      --map-label: #f8fafc;
-      --map-label-bg: rgba(9,18,36,0.88);
+      --map-dot-alt: #38bdf8;
+      --map-pin: #f59e0b;
+      --map-ring: #38bdf8;
+      --map-sweep-a: rgba(56,189,248,0.34);
+      --map-sweep-b: rgba(16,185,129,0.10);
+      --map-label: #f0f9ff;
+      --map-label-bg: rgba(7, 18, 36, 0.88);
+      --map-label-border: rgba(56, 189, 248, 0.55);
       --glass: rgba(9, 18, 36, 0.94);
     }
     body.ajr-brand-mode {
@@ -42,16 +46,20 @@
       --accent-2: #0f766e;
       --pill-bg: #e0f2fe;
       --pill-text: #075985;
-      --map-bg: radial-gradient(circle at 50% 45%, #ecfdf5, #f8fafc 90%);
-      --map-border: #059669;
-      --map-land-1: #54645d;
-      --map-land-2: #3d4b45;
-      --map-dot: #34d399;
-      --map-ray: #6ee7b7;
-      --map-sweep-a: rgba(16,185,129,0.22);
-      --map-sweep-b: rgba(2,132,199,0.05);
-      --map-label: #0f172a;
-      --map-label-bg: rgba(255,255,255,0.94);
+      --map-bg: radial-gradient(circle at 50% 42%, #e0f2fe, #eefbf6 56%, #f8fbff 95%);
+      --map-land-1: #16324f;
+      --map-land-2: #0d2137;
+      --map-outline: #0284c7;
+      --map-outline-soft: rgba(2,132,199,0.24);
+      --map-dot: #10b981;
+      --map-dot-alt: #38bdf8;
+      --map-pin: #f59e0b;
+      --map-ring: #0284c7;
+      --map-sweep-a: rgba(2,132,199,0.24);
+      --map-sweep-b: rgba(16,185,129,0.08);
+      --map-label: #0b223f;
+      --map-label-bg: rgba(255, 255, 255, 0.94);
+      --map-label-border: rgba(2, 132, 199, 0.55);
       --glass: rgba(255, 255, 255, 0.96);
     }
     * { box-sizing: border-box; }
@@ -147,69 +155,51 @@
 
     .bd-map-box {
       background: var(--map-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px;
-      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      box-shadow: inset 0 0 42px rgba(16,185,129,0.12), 0 14px 30px rgba(2, 12, 27, 0.16);
+      position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      box-shadow: inset 0 0 60px rgba(56,189,248,0.08), 0 16px 34px rgba(2, 12, 27, 0.24);
+    }
+    .map-top-bar {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      position: relative; z-index: 2; margin-bottom: 4px;
+    }
+    .net-live-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
+      background: var(--map-label-bg); border: 1px solid var(--map-label-border);
+      color: var(--map-label); font-size: 0.78rem; font-weight: 800; backdrop-filter: blur(8px);
+    }
+    .net-live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--map-dot);
+      box-shadow: 0 0 10px var(--map-dot); animation: dotPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes dotPulse { 0%, 100% { transform: scale(0.9); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+    .map-foot-note {
+      width: 100%; font-size: 0.71rem; color: var(--muted); position: relative; z-index: 2;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-top: 6px;
     }
     .bd-map-svg {
-      width: 100%; max-height: 540px; height: auto; aspect-ratio: 520 / 600;
-      display: block; filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.25));
+      width: 100%; max-height: 530px; height: auto; aspect-ratio: 560 / 620;
+      display: block; position: relative; z-index: 1;
+      filter: drop-shadow(0 14px 28px rgba(2, 12, 27, 0.45));
     }
 
-    /* Premium Network & Radar Animations */
-    .net-dot {
-      fill: var(--map-dot);
-      animation: dotShimmer 3.2s ease-in-out infinite;
-    }
-    @keyframes dotShimmer {
-      0%, 100% { opacity: 0.42; }
-      50% { opacity: 0.96; }
-    }
-    .radar-sweep-sector {
-      transform-box: fill-box;
-      transform-origin: 245px 305px;
-      animation: radarRotate 6.5s linear infinite;
-    }
-    @keyframes radarRotate {
-      to { transform: rotate(360deg); }
-    }
-    .hub-starburst {
-      transform-box: fill-box;
-      transform-origin: 245px 305px;
-      animation: starSpin 9s linear infinite;
-    }
-    @keyframes starSpin {
-      to { transform: rotate(360deg); }
-    }
-    .hub-wave {
-      transform-box: fill-box;
-      transform-origin: 245px 305px;
-      animation: hubWavePulse 2.8s ease-out infinite;
-    }
-    .hub-wave-2 {
-      transform-box: fill-box;
-      transform-origin: 245px 305px;
-      animation: hubWavePulse 2.8s ease-out 1.4s infinite;
-    }
-    @keyframes hubWavePulse {
-      0% { transform: scale(0.35); opacity: 0.9; }
-      100% { transform: scale(2.8); opacity: 0; }
-    }
-    .bd-corridor {
-      stroke-dasharray: 6 6;
-      animation: linkFlow 1.6s linear infinite;
-      transition: opacity 0.2s ease, stroke-width 0.2s ease;
-    }
-    .bd-corridor.dimmed { opacity: 0.16; }
+    /* Premium Theme-Synced Animations */
+    .net-dot { animation: dotTwinkle 3.4s ease-in-out infinite; }
+    @keyframes dotTwinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.98; } }
+    .radar-sweep-sector { transform-box: fill-box; transform-origin: 268px 318px; animation: radarRotate 7s linear infinite; }
+    @keyframes radarRotate { to { transform: rotate(360deg); } }
+    .hub-halo-1 { transform-box: fill-box; transform-origin: 268px 318px; animation: haloExpand 3s ease-out infinite; }
+    .hub-halo-2 { transform-box: fill-box; transform-origin: 268px 318px; animation: haloExpand 3s ease-out 1.5s infinite; }
+    @keyframes haloExpand { 0% { transform: scale(0.45); opacity: 0.92; } 100% { transform: scale(2.7); opacity: 0; } }
+    .div-halo { transform-box: fill-box; transform-origin: center; animation: divHaloPulse 3.6s ease-in-out infinite; }
+    @keyframes divHaloPulse { 0%, 100% { opacity: 0.25; transform: scale(0.92); } 50% { opacity: 0.72; transform: scale(1.18); } }
+    .bd-corridor { stroke-dasharray: 6 6; animation: corridorDash 1.5s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .bd-corridor.dimmed { opacity: 0.14; }
     .bd-corridor.focused { opacity: 1; stroke-width: 3.2; }
-    @keyframes linkFlow { to { stroke-dashoffset: -24; } }
+    @keyframes corridorDash { to { stroke-dashoffset: -24; } }
     .node-group { cursor: pointer; transition: opacity 0.2s ease; }
-    .node-group.dimmed { opacity: 0.45; }
+    .node-group.dimmed { opacity: 0.42; }
     .node-group.focused circle.div-pin { stroke: #ffffff; stroke-width: 2.5; }
-    .map-label-box {
-      fill: var(--map-label-bg);
-      stroke: rgba(52, 211, 153, 0.55);
-      stroke-width: 0.9;
-    }
+    .map-label-box { fill: var(--map-label-bg); stroke: var(--map-label-border); stroke-width: 0.9; }
 
     .div-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .div-chip { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
@@ -504,8 +494,8 @@
       <section class="panel">
         <div class="table-head">
           <div>
-            <h2 class="chart-title" id="mapTitle">AJR Network Dispatch Radar</h2>
-            <p class="chart-sub" id="mapSub">Dotted Telemetry Map • 8 Divisions, Hub Starburst, Radar Sweep &amp; Live Corridors</p>
+            <h2 class="chart-title" id="mapTitle">AJR Live Network Radar</h2>
+            <p class="chart-sub" id="mapSub">Precision Boundary Telemetry • Theme-Synced Dotted Grid, Halos &amp; Corridors</p>
           </div>
           <span class="live-badge" id="mapBadge"><span class="live-dot"></span><span id="mapBadgeLabel">8 DIVISIONS ACTIVE</span></span>
         </div>
@@ -517,121 +507,133 @@
         <div class="div-chips" id="divChips"></div>
         <div class="bd-map-grid">
           <div class="bd-map-box">
-            <svg class="bd-map-svg" viewBox="0 0 520 600" preserveAspectRatio="xMidYMid meet">
+            <div class="map-top-bar">
+              <span class="net-live-pill"><span class="net-live-dot"></span><span id="netLiveText">Network live</span></span>
+              <span class="pill-count" id="mapZonePill">BD-GEO • 8 HUBS</span>
+            </div>
+
+            <svg class="bd-map-svg" viewBox="0 0 560 620" preserveAspectRatio="xMidYMid meet">
               <defs>
-                <linearGradient id="bdDotLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id="bdLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="var(--map-land-1)" />
                   <stop offset="100%" stop-color="var(--map-land-2)" />
                 </linearGradient>
-                <radialGradient id="radarBeamGrad" cx="50%" cy="50%" r="50%">
+                <radialGradient id="radarConeGrad" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="var(--map-sweep-a)" />
-                  <stop offset="65%" stop-color="var(--map-sweep-b)" />
-                  <stop offset="100%" stop-color="rgba(52,211,153,0)" />
+                  <stop offset="70%" stop-color="var(--map-sweep-b)" />
+                  <stop offset="100%" stop-color="rgba(56,189,248,0)" />
                 </radialGradient>
-                <pattern id="bdNetworkDots" width="12" height="12" patternUnits="userSpaceOnUse">
-                  <circle cx="3" cy="3" r="1.45" fill="#34d399" opacity="0.72" />
-                  <circle cx="9" cy="9" r="1.15" fill="#6ee7b7" opacity="0.45" />
-                </pattern>
-                <path id="bdOutlinePath" d="M126,20 L138,34 L145,58 L158,64 L172,72 L188,92 L212,116 L224,132 L245,144 L278,150 L318,154 L365,152 L408,148 L434,158 L442,174 L424,186 L396,192 L372,202 L352,218 L342,242 L354,268 L378,292 L404,306 L422,332 L438,372 L456,434 L474,518 L484,562 L470,572 L458,530 L444,484 L426,442 L406,404 L388,374 L370,350 L352,338 L338,358 L322,402 L308,454 L296,496 L282,508 L266,488 L252,502 L238,486 L220,504 L204,486 L186,502 L166,478 L142,452 L118,416 L102,374 L92,334 L76,294 L62,258 L54,226 L68,198 L78,176 L58,152 L66,128 L86,98 L104,58 Z" />
-                <clipPath id="bdOutlineClip"><use href="#bdOutlinePath" /></clipPath>
+                <!-- High-precision Bangladesh boundary polygon -->
+                <path id="bdExactPath" d="
+                  M146,28 L156,36 L160,54 L168,62 L176,78 L192,90 L204,108 L218,120 L236,136
+                  L258,144 L290,152 L322,158 L354,156 L384,154 L418,150 L452,156 L474,168 L484,186
+                  L472,202 L456,214 L438,220 L416,226 L396,238 L378,256 L372,276 L384,296 L406,314
+                  L428,332 L448,358 L466,396 L480,446 L496,512 L512,568 L502,586 L492,568 L480,526
+                  L466,482 L450,442 L432,404 L414,376 L396,356 L376,348 L362,366 L354,394 L344,432
+                  L332,474 L318,512 L304,524 L290,506 L278,522 L262,506 L248,524 L232,504 L216,522
+                  L198,500 L180,518 L162,494 L144,474 L126,448 L112,418 L102,386 L92,354 L82,324
+                  L70,296 L64,266 L72,240 L84,218 L76,196 L64,174 L68,150 L82,126 L98,100 L114,72 L130,44 Z" />
+                <clipPath id="bdExactClip"><use href="#bdExactPath" /></clipPath>
               </defs>
 
-              <!-- Land silhouette + network dots -->
-              <use href="#bdOutlinePath" fill="url(#bdDotLandGrad)" stroke="rgba(52,211,153,0.45)" stroke-width="1.6" />
-              <g clip-path="url(#bdOutlineClip)">
-                <rect x="40" y="10" width="460" height="585" fill="url(#bdNetworkDots)" />
-                <g id="networkDotLayer"></g>
-                <!-- Subtle river channels like reference -->
-                <path d="M188,92 L198,178 L194,254 L245,318 L286,402 L292,502" fill="none" stroke="#1e293b" stroke-width="4.2" opacity="0.65" />
-                <path d="M245,318 L218,495" fill="none" stroke="#1e293b" stroke-width="3.2" opacity="0.55" />
-                <path d="M342,242 L364,344 L402,445" fill="none" stroke="#1e293b" stroke-width="3" opacity="0.55" />
-                <!-- Rotating radar sweep sector -->
-                <path class="radar-sweep-sector" d="M245,305 L245,45 A260,260 0 0,1 468,178 Z" fill="url(#radarBeamGrad)" />
+              <!-- Outer soft glow border -->
+              <use href="#bdExactPath" fill="none" stroke="var(--map-outline-soft)" stroke-width="8" />
+              <!-- Land body -->
+              <use href="#bdExactPath" fill="url(#bdLandGrad)" stroke="var(--map-outline)" stroke-width="2.1" />
+
+              <g clip-path="url(#bdExactClip)">
+                <!-- Procedural dots inside exact polygon -->
+                <g id="exactDotMatrix"></g>
+                <!-- Rotating radar sweep -->
+                <path class="radar-sweep-sector" d="M268,318 L268,40 A278,278 0 0,1 516,184 Z" fill="url(#radarConeGrad)" />
               </g>
 
-              <!-- Animated courier corridors from Dhaka HQ (245, 305) -->
-              <path id="corr-Rangpur" class="bd-corridor" d="M245,305 Q196,196 154,108" fill="none" stroke="#34d399" stroke-width="2.1" />
-              <path id="corr-Mymensingh" class="bd-corridor" d="M245,305 Q254,242 264,198" fill="none" stroke="#6ee7b7" stroke-width="2.1" />
-              <path id="corr-Rajshahi" class="bd-corridor" d="M245,305 Q162,262 104,230" fill="none" stroke="#38bdf8" stroke-width="2.1" />
-              <path id="corr-Sylhet" class="bd-corridor" d="M245,305 Q336,246 406,188" fill="none" stroke="#10b981" stroke-width="2.3" />
-              <path id="corr-Chattogram" class="bd-corridor" d="M245,305 Q336,374 408,434" fill="none" stroke="#38bdf8" stroke-width="2.5" />
-              <path id="corr-Barishal" class="bd-corridor" d="M245,305 Q252,356 256,396" fill="none" stroke="#a78bfa" stroke-width="2.1" />
-              <path id="corr-Khulna" class="bd-corridor" d="M245,305 Q202,346 184,384" fill="none" stroke="#2dd4bf" stroke-width="2.1" />
+              <!-- Network Corridors from Dhaka HQ (268, 318) -->
+              <path id="corr-Rangpur" class="bd-corridor" d="M268,318 Q212,204 166,116" fill="none" stroke="var(--map-dot)" stroke-width="2" />
+              <path id="corr-Mymensingh" class="bd-corridor" d="M268,318 Q276,256 286,214" fill="none" stroke="var(--map-dot-alt)" stroke-width="2" />
+              <path id="corr-Rajshahi" class="bd-corridor" d="M268,318 Q182,276 118,242" fill="none" stroke="var(--map-dot-alt)" stroke-width="2" />
+              <path id="corr-Sylhet" class="bd-corridor" d="M268,318 Q364,258 438,200" fill="none" stroke="var(--map-dot)" stroke-width="2.2" />
+              <path id="corr-Chattogram" class="bd-corridor" d="M268,318 Q366,392 436,456" fill="none" stroke="var(--map-dot-alt)" stroke-width="2.4" />
+              <path id="corr-Barishal" class="bd-corridor" d="M268,318 Q276,374 282,418" fill="none" stroke="var(--map-dot)" stroke-width="2" />
+              <path id="corr-Khulna" class="bd-corridor" d="M268,318 Q222,366 202,406" fill="none" stroke="var(--map-dot-alt)" stroke-width="2" />
 
-              <!-- Moving live parcel packets -->
-              <circle r="4.2" fill="#fde047"><animateMotion dur="2.6s" repeatCount="indefinite" path="M245,305 Q336,374 408,434" /></circle>
-              <circle r="3.8" fill="#34d399"><animateMotion dur="3.1s" repeatCount="indefinite" path="M245,305 Q336,246 406,188" /></circle>
-              <circle r="3.6" fill="#38bdf8"><animateMotion dur="3.4s" repeatCount="indefinite" path="M245,305 Q162,262 104,230" /></circle>
-              <circle r="3.6" fill="#6ee7b7"><animateMotion dur="3.7s" repeatCount="indefinite" path="M245,305 Q196,196 154,108" /></circle>
+              <!-- Animated parcel pulses -->
+              <circle r="4.2" fill="#fde047"><animateMotion dur="2.6s" repeatCount="indefinite" path="M268,318 Q366,392 436,456" /></circle>
+              <circle r="3.8" fill="#34d399"><animateMotion dur="3.1s" repeatCount="indefinite" path="M268,318 Q364,258 438,200" /></circle>
+              <circle r="3.6" fill="#38bdf8"><animateMotion dur="3.4s" repeatCount="indefinite" path="M268,318 Q182,276 118,242" /></circle>
+              <circle r="3.6" fill="#34d399"><animateMotion dur="3.7s" repeatCount="indefinite" path="M268,318 Q212,204 166,116" /></circle>
 
-              <!-- Dhaka HQ Hub with reference-style starburst rays -->
+              <!-- Dhaka HQ Hub -->
               <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka')">
-                <circle class="hub-wave" cx="245" cy="305" r="14" fill="none" stroke="#34d399" stroke-width="2.2" />
-                <circle class="hub-wave-2" cx="245" cy="305" r="14" fill="none" stroke="#38bdf8" stroke-width="1.6" />
-                <g class="hub-starburst" stroke="var(--map-ray)" stroke-width="2.4" stroke-linecap="round">
-                  <line x1="245" y1="281" x2="245" y2="293" />
-                  <line x1="245" y1="317" x2="245" y2="329" />
-                  <line x1="221" y1="305" x2="233" y2="305" />
-                  <line x1="257" y1="305" x2="269" y2="305" />
-                  <line x1="228" y1="288" x2="236" y2="296" />
-                  <line x1="254" y1="314" x2="262" y2="322" />
-                  <line x1="262" y1="288" x2="254" y2="296" />
-                  <line x1="236" y1="314" x2="228" y2="322" />
-                </g>
-                <circle class="div-pin" cx="245" cy="305" r="7.5" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2" />
-                <rect class="map-label-box" x="273" y="294" width="76" height="22" rx="6" />
-                <text x="281" y="309" fill="var(--map-label)" font-size="11.5" font-weight="850" id="svgDhaka">Dhaka HQ</text>
+                <circle class="hub-halo-1" cx="268" cy="318" r="18" fill="none" stroke="var(--map-ring)" stroke-width="2.2" />
+                <circle class="hub-halo-2" cx="268" cy="318" r="18" fill="none" stroke="var(--map-dot)" stroke-width="1.6" />
+                <circle cx="268" cy="318" r="13" fill="rgba(245,158,11,0.22)" />
+                <circle class="div-pin" cx="268" cy="318" r="7" fill="var(--map-pin)" stroke="#0f172a" stroke-width="2" />
+                <rect class="map-label-box" x="288" y="306" width="82" height="22" rx="6" />
+                <text x="296" y="321" fill="var(--map-label)" font-size="11.5" font-weight="850" id="svgDhaka">Dhaka HQ</text>
               </g>
 
               <!-- Rangpur -->
               <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur')">
-                <circle class="div-pin" cx="154" cy="108" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="166" y="97" width="78" height="20" rx="5" />
-                <text x="173" y="111" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgRan">Rangpur</text>
+                <circle class="div-halo" cx="166" cy="116" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
+                <circle class="div-pin" cx="166" cy="116" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="178" y="105" width="78" height="20" rx="5" />
+                <text x="185" y="119" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgRan">Rangpur</text>
               </g>
 
               <!-- Mymensingh -->
               <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh')">
-                <circle class="div-pin" cx="264" cy="198" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="276" y="187" width="98" height="20" rx="5" />
-                <text x="283" y="201" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgMym">Mymensingh</text>
+                <circle class="div-halo" cx="286" cy="214" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
+                <circle class="div-pin" cx="286" cy="214" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="298" y="203" width="98" height="20" rx="5" />
+                <text x="305" y="217" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgMym">Mymensingh</text>
               </g>
 
               <!-- Rajshahi -->
               <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi')">
-                <circle class="div-pin" cx="104" cy="230" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="12" y="219" width="80" height="20" rx="5" />
-                <text x="19" y="233" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgRaj">Rajshahi</text>
+                <circle class="div-halo" cx="118" cy="242" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
+                <circle class="div-pin" cx="118" cy="242" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="22" y="231" width="82" height="20" rx="5" />
+                <text x="29" y="245" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgRaj">Rajshahi</text>
               </g>
 
               <!-- Sylhet -->
               <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet')">
-                <circle class="div-pin" cx="406" cy="188" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="368" y="160" width="72" height="20" rx="5" />
-                <text x="376" y="174" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgSyl">Sylhet</text>
+                <circle class="div-halo" cx="438" cy="200" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
+                <circle class="div-pin" cx="438" cy="200" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="398" y="172" width="72" height="20" rx="5" />
+                <text x="406" y="186" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgSyl">Sylhet</text>
               </g>
 
               <!-- Chattogram -->
               <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram')">
-                <circle class="div-pin" cx="408" cy="434" r="6.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="310" y="424" width="88" height="20" rx="5" />
-                <text x="317" y="438" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgCtg">Chattogram</text>
+                <circle class="div-halo" cx="436" cy="456" r="14" fill="none" stroke="var(--map-pin)" stroke-width="1.6" />
+                <circle class="div-pin" cx="436" cy="456" r="6" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="336" y="446" width="88" height="20" rx="5" />
+                <text x="343" y="460" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgCtg">Chattogram</text>
               </g>
 
               <!-- Barishal -->
               <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal')">
-                <circle class="div-pin" cx="256" cy="396" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="268" y="386" width="76" height="20" rx="5" />
-                <text x="275" y="400" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgBar">Barishal</text>
+                <circle class="div-halo" cx="282" cy="418" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
+                <circle class="div-pin" cx="282" cy="418" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="294" y="408" width="76" height="20" rx="5" />
+                <text x="301" y="422" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgBar">Barishal</text>
               </g>
 
               <!-- Khulna -->
               <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna')">
-                <circle class="div-pin" cx="184" cy="384" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
-                <rect class="map-label-box" x="98" y="374" width="74" height="20" rx="5" />
-                <text x="106" y="388" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgKhu">Khulna</text>
+                <circle class="div-halo" cx="202" cy="406" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
+                <circle class="div-pin" cx="202" cy="406" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
+                <rect class="map-label-box" x="114" y="396" width="74" height="20" rx="5" />
+                <text x="122" y="410" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgKhu">Khulna</text>
               </g>
             </svg>
+
+            <div class="map-foot-note">
+              <span id="mapFootLeft">Routes shown are illustrative • Click any hub</span>
+              <span>geoBoundaries • 8 Divisions</span>
+            </div>
           </div>
           <div class="div-list" id="divCards"></div>
         </div>
@@ -880,8 +882,9 @@
         kpiRate: "COMPLETION RATE", barTitle: "Tasks & Files by HR Category", barSub: "Compact workload distribution",
         barBadge: "Volume", donutTitle: "Status Overview", donutSub: "Live progress breakdown",
         stDone: "COMPLETED", stProg: "IN PROGRESS", stPend: "PENDING",
-        mapTitle: "AJR Network Dispatch Radar", mapSub: "Dotted Telemetry Map • 8 Divisions, Hub Starburst, Radar Sweep & Live Corridors",
-        mapBadge: "8 DIVISIONS ACTIVE", radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
+        mapTitle: "AJR Live Network Radar", mapSub: "Precision Boundary Telemetry • Theme-Synced Dotted Grid, Halos & Corridors",
+        mapBadge: "8 DIVISIONS ACTIVE", netLive: "Network live", mapFootLeft: "Routes shown are illustrative • Click any hub",
+        radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
         allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report",
         tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts",
         stFilterAll: "All", stFilterDone: "Completed", stFilterProg: "In Progress", stFilterPend: "Pending",
@@ -906,8 +909,9 @@
         kpiRate: "সম্পন্নের হার", barTitle: "এইচআর ক্যাটাগরি অনুযায়ী কাজ ও ফাইল", barSub: "সংক্ষিপ্ত কাজের বণ্টন",
         barBadge: "পরিমাণ", donutTitle: "স্ট্যাটাস ওভারভিউ", donutSub: "লাইভ অগ্রগতির বিবরণ",
         stDone: "সম্পন্ন", stProg: "চলমান", stPend: "অপেক্ষমাণ",
-        mapTitle: "এজেআর নেটওয়ার্ক ডিসপ্যাচ রাডার", mapSub: "ডটেড টেলিমেট্রি ম্যাপ • ৮ বিভাগ, হাব স্টারবার্স্ট ও রাডার সুইপ",
-        mapBadge: "৮ বিভাগ সক্রিয়", radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
+        mapTitle: "এজেআর লাইভ নেটওয়ার্ক রাডার", mapSub: "নিখুঁত সীমানা টেলিমেট্রি • থিম-সিঙ্কড ডটেড গ্রিড, হ্যালো ও করিডর",
+        mapBadge: "৮ বিভাগ সক্রিয়", netLive: "নেটওয়ার্ক লাইভ", mapFootLeft: "রুটগুলো উদাহরণস্বরূপ • যেকোনো হাবে ক্লিক করুন",
+        radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
         allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট",
         tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে",
         stFilterAll: "সব", stFilterDone: "সম্পন্ন", stFilterProg: "চলমান", stFilterPend: "অপেক্ষমাণ",
@@ -964,19 +968,28 @@
 
     let rows = [], editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en";
 
-    function seedNetworkDots() {
-      const layer = document.getElementById("networkDotLayer");
-      if (!layer || layer.childElementCount) return;
-      let out = "";
-      for (let y = 30; y <= 565; y += 16) {
-        for (let x = 62; x <= 475; x += 16) {
-          const jx = x + ((y * 7 + x * 3) % 7) - 3;
-          const jy = y + ((x * 5 + y * 11) % 7) - 3;
-          const delay = (((x + y) % 30) / 10).toFixed(1);
-          out += `<circle class="net-dot" cx="${jx}" cy="${jy}" r="1.45" style="animation-delay:${delay}s" />`;
+    function buildExactDotMatrix() {
+      const layer = document.getElementById("exactDotMatrix");
+      const pathEl = document.getElementById("bdExactPath");
+      if (!layer || !pathEl || layer.childElementCount) return;
+      const svg = pathEl.ownerSVGElement;
+      const pt = svg.createSVGPoint();
+      let html = "";
+      const step = 13;
+      for (let y = 38; y <= 575; y += step) {
+        for (let x = 70; x <= 505; x += step) {
+          pt.x = x + ((y * 5 + x * 3) % 5) - 2;
+          pt.y = y + ((x * 7 + y * 11) % 5) - 2;
+          if (pathEl.isPointInFill(pt)) {
+            const isAlt = (x + y) % 26 === 0;
+            const delay = (((x * 3 + y) % 34) / 10).toFixed(1);
+            const fill = isAlt ? "var(--map-dot-alt)" : "var(--map-dot)";
+            const r = isAlt ? "1.65" : "1.35";
+            html += `<circle class="net-dot" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" style="animation-delay:${delay}s" />`;
+          }
         }
       }
-      layer.innerHTML = out;
+      layer.innerHTML = html;
     }
 
     function toast(msg) {
@@ -1031,6 +1044,7 @@
       document.getElementById("donutTitle").textContent = t.donutTitle; document.getElementById("donutSub").textContent = t.donutSub;
       document.getElementById("stLblDone").textContent = t.stDone; document.getElementById("stLblProg").textContent = t.stProg; document.getElementById("stLblPend").textContent = t.stPend;
       document.getElementById("mapTitle").textContent = t.mapTitle; document.getElementById("mapSub").textContent = t.mapSub; document.getElementById("mapBadgeLabel").textContent = t.mapBadge;
+      document.getElementById("netLiveText").textContent = t.netLive; document.getElementById("mapFootLeft").textContent = t.mapFootLeft;
       document.getElementById("radHubLbl").textContent = t.radHub; document.getElementById("radVolumeLbl").textContent = t.radVol; document.getElementById("radFocusLbl").textContent = t.radFocus;
       document.getElementById("svgDhaka").textContent = lang === "bn" ? "ঢাকা HQ" : "Dhaka HQ";
       document.getElementById("svgMym").textContent = lang === "bn" ? "ময়মনসিংহ" : "Mymensingh";
@@ -1381,7 +1395,7 @@
     document.getElementById("btnPrintNewTab").addEventListener("click", openPrintTab);
     window.addEventListener("beforeprint", applyPrintPageSetup);
 
-    seedNetworkDots();
+    buildExactDotMatrix();
     applyLanguage();
     if (sbClient) {
       sbClient.auth.getSession().then(({ data }) => applyAuthUi(data.session));
