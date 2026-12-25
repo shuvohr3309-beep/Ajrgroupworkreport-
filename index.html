@@ -731,9 +731,10 @@
       const outBtn = document.getElementById("btnSignOut");
       if (!sbClient) {
         gate.classList.remove("hidden");
+        syncUserHeader();
         pill.classList.add("hidden");
         outBtn.classList.add("hidden");
-        setAuthMsg("Supabase SDK বা API key যাচাই করা যাচ্ছে না। Publishable / anon key চেক করুন।", true);
+        setAuthMsg("Supabase SDK ba API key verify kora jacche na. Publishable / anon key check korun.", true);
         return;
       }
       if (currentUser) {
@@ -1186,7 +1187,7 @@
     document.getElementById("authTabSignup").addEventListener("click", () => switchAuthMode("signup"));
     document.getElementById("authForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if (!sbClient) { setAuthMsg("Supabase key/SDK যুক্ত হয়নি। Legacy anon key চেক করুন।", true); return; }
+      if (!sbClient) { setAuthMsg("Supabase key/SDK jukto hoyni. Legacy anon key check korun.", true); return; }
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       setAuthMsg("Processing...");
@@ -1207,7 +1208,7 @@
         if (error) { setAuthMsg(error.message, true); return; }
         if (data?.session) { applyAuthUi(data.session); return; }
         document.getElementById("otpBox").classList.remove("hidden");
-        setAuthMsg("Account created. Gmail-এ কোড/লিংক চেক করুন বা OTP ভেরিফাই করুন।");
+        setAuthMsg("Account created. Gmail-e code/link check korun ba OTP verify korun.");
       } else {
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) { setAuthMsg(error.message, true); return; }
