@@ -18,10 +18,16 @@
       --accent-2: #10b981;
       --pill-bg: rgba(14,165,233,0.16);
       --pill-text: #7dd3fc;
-      --map-bg: radial-gradient(circle at 50% 42%, rgba(56,189,248,0.24), rgba(14,165,233,0.08) 54%, #020814 95%);
+      --map-bg: radial-gradient(circle at 50% 45%, rgba(14,165,233,0.22), #040c1a 88%);
       --map-border: #38bdf8;
+      --map-river: #bae6fd;
+      --map-land-1: #133666;
+      --map-land-2: #071429;
+      --map-grid: rgba(56,189,248,0.18);
+      --map-sweep-a: rgba(56,189,248,0.52);
+      --map-sweep-b: rgba(16,185,129,0.14);
       --map-label: #f8fafc;
-      --map-label-bg: rgba(2,12,27,0.86);
+      --map-label-bg: rgba(2,12,27,0.78);
       --glass: rgba(9, 18, 36, 0.94);
     }
     body.ajr-brand-mode {
@@ -36,21 +42,32 @@
       --accent-2: #0f766e;
       --pill-bg: #e0f2fe;
       --pill-text: #075985;
-      --map-bg: radial-gradient(circle at 50% 42%, #dbeafe, #eff6ff 58%, #f8fbff 95%);
+      --map-bg: radial-gradient(circle at 50% 45%, #e0f2fe, #f8fbff 88%);
       --map-border: #0284c7;
+      --map-river: #ffffff;
+      --map-land-1: #60a5fa;
+      --map-land-2: #1d4ed8;
+      --map-grid: rgba(3,105,161,0.16);
+      --map-sweep-a: rgba(2,132,199,0.34);
+      --map-sweep-b: rgba(15,118,110,0.08);
       --map-label: #0b223f;
-      --map-label-bg: rgba(255,255,255,0.94);
+      --map-label-bg: rgba(255,255,255,0.9);
       --glass: rgba(255, 255, 255, 0.96);
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background:
         radial-gradient(circle at 12% 0%, rgba(14,165,233,0.14), transparent 36%),
         radial-gradient(circle at 88% 8%, rgba(16,185,129,0.08), transparent 34%),
         var(--bg);
-      color: var(--text); line-height: 1.45; transition: background-color 0.2s ease, color 0.2s ease;
+      color: var(--text);
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .wrap { width: 100%; max-width: none; margin: 0 auto; padding: 15px 22px; }
     @media (max-width: 720px) { .wrap { padding: 11px; } }
@@ -127,96 +144,63 @@
     .status-box strong { display: block; font-size: 1.02rem; }
     .status-box span { font-size: 0.65rem; color: var(--muted); font-weight: 700; letter-spacing: 0.03em; }
 
-    .radar-meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .radar-meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .radar-metric { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 0.74rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
     .radar-metric strong { color: var(--accent-glow); }
-    .tour-toggle-btn { margin-left: auto; }
-
     .bd-map-grid { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
     @media (max-width: 920px) { .bd-map-grid { grid-template-columns: 1fr; } }
 
     .bd-map-box {
-      background: var(--map-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 490px;
-      box-shadow: inset 0 0 70px rgba(56,189,248,0.18), 0 18px 38px rgba(2, 12, 27, 0.28);
+      background: var(--map-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      perspective: 1100px;
+      box-shadow: inset 0 0 42px rgba(14,165,233,0.14), 0 14px 30px rgba(2, 12, 27, 0.16);
     }
-    .bd-map-box::before {
-      content: "";
-      position: absolute;
-      inset: 0;
+    .bd-map-box::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(56,189,248,0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56,189,248,0.08) 1px, transparent 1px);
-      background-size: 32px 32px;
-      pointer-events: none;
+        linear-gradient(to right, var(--map-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--map-grid) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.45;
     }
-    .bd-map-stage {
-      position: relative;
-      width: min(100%, 420px);
-      aspect-ratio: 420 / 560;
-      margin: 0 auto;
+    .radar-3d-stage {
+      width: 100%; display: flex; align-items: center; justify-content: center;
+      transform-style: preserve-3d; animation: mapFloat3D 7s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); position: relative; z-index: 1;
     }
-    .bd-shape-halo {
-      position: absolute;
-      inset: 0;
-      background: url("bd-map.svg") center / contain no-repeat;
-      filter: drop-shadow(0 0 14px rgba(56,189,248,0.85)) drop-shadow(0 0 32px rgba(14,165,233,0.45));
-      opacity: 0.92;
-      pointer-events: none;
-      z-index: 1;
+    .bd-map-box:hover .radar-3d-stage {
+      animation-play-state: paused;
+      transform: rotateX(8deg) rotateY(-3deg) translateZ(12px) scale(1.015);
     }
-    .bd-shape-mask {
-      position: absolute;
-      inset: 0;
-      -webkit-mask-image: url("bd-map.svg");
-      mask-image: url("bd-map.svg");
-      -webkit-mask-size: contain;
-      mask-size: contain;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-      -webkit-mask-position: center;
-      mask-position: center;
-      background: linear-gradient(165deg, rgba(56,189,248,0.34), rgba(14,165,233,0.14) 55%, rgba(16,185,129,0.18));
-      overflow: hidden;
-      z-index: 2;
+    @keyframes mapFloat3D {
+      0%, 100% { transform: rotateX(11deg) rotateY(0deg) translateY(0px); }
+      50% { transform: rotateX(8deg) rotateY(2.5deg) translateY(-4px); }
     }
-    .bd-shape-mask.no-mask {
-      -webkit-mask-image: none;
-      mask-image: none;
-      background: transparent;
+    .bd-map-svg {
+      width: 100%; max-height: 510px; height: auto; aspect-ratio: 460 / 480;
+      display: block; filter: drop-shadow(0 18px 24px rgba(2, 132, 199, 0.22));
     }
-    body.ajr-brand-mode .bd-shape-mask {
-      background: linear-gradient(165deg, rgba(2,132,199,0.84), rgba(15,23,42,0.92));
-    }
-    #bdMeshCanvas { width: 100%; height: 100%; display: block; }
-    .bd-overlay-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .bd-overlay-svg .node-group { pointer-events: auto; cursor: pointer; }
+    .radar-cone { transform-box: fill-box; transform-origin: 222px 245px; animation: radarSweep 4.2s linear infinite; will-change: transform; }
+    .radar-gyro-1 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpin 24s linear infinite; }
+    .radar-gyro-2 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpinRev 18s linear infinite; }
+    .radar-pulse-wave { transform-box: fill-box; transform-origin: 222px 245px; animation: radarWave 3.2s ease-out infinite; }
+    .radar-pulse-wave-2 { transform-box: fill-box; transform-origin: 222px 245px; animation: radarWave 3.2s ease-out 1.6s infinite; }
+    @keyframes radarSweep { to { transform: rotate(360deg); } }
+    @keyframes gyroSpin { to { transform: rotate(360deg); } }
+    @keyframes gyroSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes radarWave { 0% { transform: scale(0.22); opacity: 0.78; } 100% { transform: scale(1.16); opacity: 0; } }
 
-    .bd-corridor { stroke-dasharray: 9 6; animation: corridorFlow 1.15s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
-    .bd-corridor.dimmed { opacity: 0.16; }
-    .bd-corridor.focused { opacity: 1; stroke-width: 3.8; filter: drop-shadow(0 0 8px var(--accent-glow)); }
+    .bd-corridor { stroke-dasharray: 9 6; animation: corridorFlow 1.25s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .bd-corridor.dimmed { opacity: 0.22; }
+    .bd-corridor.focused { opacity: 1; stroke-width: 3.8; }
     @keyframes corridorFlow { to { stroke-dashoffset: -30; } }
-    .div-wave { transform-box: fill-box; transform-origin: center; animation: divWaveExpand 2.2s ease-out infinite; }
-    @keyframes divWaveExpand { 0% { transform: scale(0.55); opacity: 0.95; } 100% { transform: scale(3.1); opacity: 0; } }
+    .hub-ring { transform-box: fill-box; transform-origin: center; animation: hubPulse 1.9s ease-out infinite; }
+    @keyframes hubPulse { 0% { transform: scale(0.65); opacity: 0.95; } 100% { transform: scale(3.4); opacity: 0; } }
     .node-group { cursor: pointer; transition: opacity 0.2s ease; }
-    .node-group.dimmed { opacity: 0.45; }
-    .node-group.focused .div-core { stroke: #ffffff; stroke-width: 3; }
-    .map-pill-bg { fill: var(--map-label-bg); stroke: var(--border); stroke-width: 0.85; }
+    .node-group.dimmed { opacity: 0.48; }
+    .node-group.focused circle:first-child { stroke: #ffffff; stroke-width: 2.6; }
+    .map-pill-bg { fill: var(--map-label-bg); stroke: var(--border); stroke-width: 0.8; }
 
     .div-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .div-chip { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
@@ -229,16 +213,20 @@
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .div-card:hover { border-color: var(--accent-glow); transform: translateY(-1px); }
-    .div-card.active { border-color: var(--accent-glow); box-shadow: 0 0 0 1px rgba(2,132,199,0.45); }
+    .div-card.active { border-color: var(--accent-glow); box-shadow: 0 0 0 1px rgba(2,132,199,0.38); }
 
     .bar-row { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 10px; align-items: end; padding-top: 4px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; }
     .bar-track { height: 92px; display: flex; align-items: flex-end; }
     .bar-fill { width: 34px; border-radius: 7px 7px 0 0; transition: height 0.3s ease; }
     .bar-label { font-size: 0.69rem; font-weight: 700; color: var(--text); text-align: center; margin-top: 5px; }
+
     .table-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .status-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .st-filter-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
+    .st-filter-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.73rem; font-weight: 800; cursor: pointer;
+    }
     .st-filter-btn.active { background: var(--accent); color: #ffffff; border-color: transparent; }
     .pill-count { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -258,10 +246,12 @@
     .icon-btn:hover { color: var(--accent-glow); }
     .toast { font-size: 0.84rem; color: #047857; margin-bottom: 8px; min-height: 18px; font-weight: 700; }
     body:not(.ajr-brand-mode) .toast { color: #34d399; }
+
     footer.foot { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; text-align: center; color: var(--muted); font-size: clamp(0.76rem, 2.3vw, 0.86rem); font-weight: 600; letter-spacing: 0.03em; padding: 16px 8px 10px; }
     .foot-line { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
     .foot-sep { color: var(--accent-glow); opacity: 0.95; }
     .foot-name { color: var(--text); font-weight: 800; }
+
     .report-foot { margin-top: 16px; text-align: center; font-size: 9.5px; line-height: 1.35; color: var(--muted); white-space: pre-line; letter-spacing: 0.02em; }
     .sig-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 42px; padding-top: 12px; }
     .sig-box { flex: 1 1 220px; min-width: 190px; }
@@ -273,14 +263,30 @@
     .modal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
     .hidden { display: none !important; }
+
+    /* Manual Modal */
     .manual-modal { z-index: 2500; }
     .manual-list { margin: 10px 0 16px; padding-left: 18px; display: grid; gap: 8px; font-size: 0.9rem; }
-    .auth-gate { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at 20% 10%, rgba(14,165,233,0.22), #020610 72%); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .auth-card { width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+
+    /* Auth Gate */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 2000;
+      background: radial-gradient(circle at 20% 10%, rgba(14,165,233,0.22), #020610 72%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-card {
+      width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
     .auth-msg { font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #38bdf8; font-weight: 700; }
     .auth-msg.err { color: #f87171; }
-    .auth-user-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; color: var(--accent-glow); }
+    .auth-user-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 700; color: var(--accent-glow);
+    }
+
     @media print {
       html, body, body.ajr-brand-mode { background: #ffffff !important; color: #000000 !important; background-image: none !important; overflow: visible !important; }
       * { background: transparent !important; color: #000000 !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
@@ -299,28 +305,32 @@
   </style>
 </head>
 <body>
+  <!-- NEW USER MANUAL MODAL (BANGLA) -->
   <div id="manualModal" class="modal-bg manual-modal hidden no-print">
     <div class="modal-card" style="max-width:620px;">
       <div class="table-head">
-        <h3 style="margin:0;">AJR HR Work Report Portal — User Manual (Bangla)</h3>
+        <h3 style="margin:0;">ব্যবহারকারী ম্যানুয়াল (বাংলা)</h3>
         <button class="btn" id="btnCloseManualTop" type="button">✕</button>
       </div>
-      <p style="margin:6px 0 10px;color:var(--muted);font-size:0.88rem;">Notun account create korar jonno dhonnobad. Portal-ta kivabe bebohar korben tar niyom niche dewa holo:</p>
+      <p style="margin:6px 0 10px;color:var(--muted);font-size:0.88rem;">
+        নতুন অ্যাকাউন্ট তৈরি করার জন্য ধন্যবাদ। পোর্টালটি কীভাবে ব্যবহার করবেন তার নিয়ম নিচে দেওয়া হলো:
+      </p>
       <ol class="manual-list">
-        <li><strong>Profile Info:</strong> Apnar Name, Designation, Employee ID o Department uporer header ebong report-e automatically show korbe.</li>
-        <li><strong>Work Log Add:</strong> + Add Work Log button-e click kore date, category, employee name, ID, count o description input din.</li>
-        <li><strong>Status Update:</strong> Table-er status pill-e click korle Pending → In Progress → Completed cycle hobe.</li>
-        <li><strong>Filter &amp; Search:</strong> Date, HR Category, Status ebong Search box diye report khuje nite parben.</li>
-        <li><strong>Reset Filter:</strong> Reset button sudhu filter/view default-e nibe—apnar input kora kono data delete hobe na.</li>
-        <li><strong>Export &amp; Print:</strong> CSV, HTML report download ba Print Report kore signature-shoho copy nite parben.</li>
-        <li><strong>Secure Data:</strong> Apnar data Supabase account-er sathe sync hoye safe thakbe.</li>
+        <li><strong>প্রোফাইল তথ্য:</strong> আপনার নাম, পদবি, কর্মী আইডি এবং বিভাগ উপরের হেডার ও রিপোর্টে স্বয়ংক্রিয়ভাবে দেখাবে।</li>
+        <li><strong>কাজ যোগ করুন:</strong> <strong>+ কাজ যোগ করুন</strong> বাটনে ক্লিক করে তারিখ, ক্যাটাগরি, কর্মীর নাম, আইডি, সংখ্যা ও বিবরণ লিখুন।</li>
+        <li><strong>স্ট্যাটাস আপডেট:</strong> টেবিলের স্ট্যাটাস বাটনে ক্লিক করলে <em>অপেক্ষমাণ → চলমান → সম্পন্ন</em> এভাবে পরিবর্তিত হবে।</li>
+        <li><strong>ফিল্টার ও সার্চ:</strong> তারিখ, এইচআর ক্যাটাগরি, স্ট্যাটাস এবং সার্চ বক্স ব্যবহার করে সহজেই রিপোর্ট খুঁজে পাবেন।</li>
+        <li><strong>ফিল্টার রিসেট:</strong> <strong>ফিল্টার রিসেট</strong> বাটন শুধু ফিল্টার/ভিউ ডিফল্টে নেবে—আপনার ইনপুট করা কোনো ডাটা মুছে যাবে না।</li>
+        <li><strong>এক্সপোর্ট ও প্রিন্ট:</strong> CSV, HTML রিপোর্ট ডাউনলোড বা প্রিন্ট রিপোর্ট করে স্বাক্ষরসহ কপি নিতে পারবেন।</li>
+        <li><strong>নিরাপদ ডাটা:</strong> আপনার ডাটা Supabase অ্যাকাউন্টের সাথে সিঙ্ক হয়ে নিরাপদ থাকবে।</li>
       </ol>
       <div class="actions" style="justify-content:flex-end;">
-        <button class="btn btn-add" id="btnCloseManual" type="button">Bujhechi, Portal-e Jan</button>
+        <button class="btn btn-add" id="btnCloseManual" type="button">বুঝেছি, পোর্টালে যান</button>
       </div>
     </div>
   </div>
 
+  <!-- SUPABASE AUTH GATE -->
   <div id="authGate" class="auth-gate no-print">
     <div class="auth-card">
       <div class="brand-left" style="margin-bottom:8px;">
@@ -365,6 +375,7 @@
         <input type="text" id="authOtp" placeholder="Enter code from Gmail" />
         <button type="button" class="btn btn-add" id="btnVerifyOtp">Verify Code</button>
       </div>
+
       <div class="auth-msg" id="authMsg"></div>
     </div>
   </div>
@@ -393,7 +404,7 @@
       </div>
       <div class="actions">
         <span class="auth-user-pill hidden" id="authUserPill"></span>
-        <button class="btn" id="btnOpenManual" type="button">📖 Manual</button>
+        <button class="btn" id="btnOpenManual" type="button">📖 ম্যানুয়াল</button>
         <button class="btn hidden" id="btnSignOut" type="button">Sign Out</button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button class="lang-btn active" id="btnLangEn" type="button">EN</button>
@@ -486,8 +497,8 @@
       <section class="panel">
         <div class="table-head">
           <div>
-            <h2 class="chart-title" id="mapTitle">Network Map</h2>
-            <p class="chart-sub" id="mapSub">All 8 Divisions Digital Mesh • Division-Wise Pulse, Corridor Flow &amp; Live Hub Telemetry</p>
+            <h2 class="chart-title" id="mapTitle">AJR Robotic Dispatch Radar</h2>
+            <p class="chart-sub" id="mapSub">Dual-Mode Telemetry • Orbital Sweep, Corridor Lock &amp; Live Hub Status</p>
           </div>
           <span class="live-badge" id="mapBadge"><span class="live-dot"></span><span id="mapBadgeLabel">8 DIVISIONS ACTIVE</span></span>
         </div>
@@ -495,85 +506,95 @@
           <div class="radar-metric"><span class="live-dot"></span><span id="radHubLbl">HQ Hub:</span><strong>Dhaka</strong></div>
           <div class="radar-metric"><span id="radVolumeLbl">Active Parcels:</span><strong id="radTotalParcels">3,785</strong></div>
           <div class="radar-metric"><span id="radFocusLbl">Selected Zone:</span><strong id="radSelectedZone">All 8 Divisions</strong></div>
-          <button type="button" class="btn tour-toggle-btn" id="btnToggleTour">▶ Auto Cycle: ON</button>
         </div>
         <div class="div-chips" id="divChips"></div>
         <div class="bd-map-grid">
           <div class="bd-map-box">
-            <div class="bd-map-stage">
-              <div class="bd-shape-halo" id="bdShapeHalo"></div>
-              <div class="bd-shape-mask" id="bdShapeMask">
-                <canvas id="bdMeshCanvas" width="420" height="560"></canvas>
-              </div>
-              <svg class="bd-overlay-svg" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid meet">
+            <div class="radar-3d-stage">
+              <svg class="bd-map-svg" viewBox="0 0 460 480" preserveAspectRatio="xMidYMid meet">
                 <defs>
-                  <filter id="glowSoft" x="-60%" y="-60%" width="220%" height="220%">
-                    <feGaussianBlur stdDeviation="3.2" result="b" />
-                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-                  </filter>
+                  <linearGradient id="bdLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--map-land-1)" stop-opacity="0.96" />
+                    <stop offset="100%" stop-color="var(--map-land-2)" stop-opacity="0.98" />
+                  </linearGradient>
+                  <linearGradient id="radarSweepGrad" x1="0" y1="0" x2="1" y2="0.45">
+                    <stop offset="0%" stop-color="var(--map-sweep-a)" />
+                    <stop offset="58%" stop-color="var(--map-sweep-b)" />
+                    <stop offset="100%" stop-color="rgba(56,189,248,0)" />
+                  </linearGradient>
+                  <path id="bdShapePath" d="M108,22 L126,18 L142,30 L158,34 L172,48 L194,66 L206,82 L222,94 L236,104 L268,112 L292,118 L322,128 L348,136 L378,134 L402,146 L412,164 L394,180 L374,188 L352,196 L336,208 L326,222 L338,242 L354,264 L374,282 L396,296 L414,322 L426,356 L420,392 L416,422 L408,452 L398,464 L392,452 L386,422 L378,396 L362,368 L348,348 L334,332 L322,312 L308,308 L296,326 L284,352 L274,380 L262,394 L250,378 L238,398 L224,386 L212,402 L198,384 L184,398 L170,382 L156,396 L140,376 L124,360 L108,340 L94,316 L84,286 L74,262 L66,232 L58,202 L68,176 L80,152 L66,130 L56,106 L74,78 L92,50 Z" />
+                  <clipPath id="bdClipFull"><use href="#bdShapePath" /></clipPath>
                 </defs>
-                <path id="corr-Rangpur" class="bd-corridor" d="M210,290 Q150,180 105,78" fill="none" stroke="#38bdf8" stroke-width="2.1" />
-                <path id="corr-Mymensingh" class="bd-corridor" d="M210,290 Q218,224 226,184" fill="none" stroke="#7dd3fc" stroke-width="2.0" />
-                <path id="corr-Rajshahi" class="bd-corridor" d="M210,290 Q144,244 88,204" fill="none" stroke="#60a5fa" stroke-width="2.1" />
-                <path id="corr-Sylhet" class="bd-corridor" d="M210,290 Q282,226 340,174" fill="none" stroke="#10b981" stroke-width="2.3" />
-                <path id="corr-Chattogram" class="bd-corridor" d="M210,290 Q296,356 352,416" fill="none" stroke="#0ea5e9" stroke-width="2.5" />
-                <path id="corr-Barishal" class="bd-corridor" d="M210,290 Q208,342 204,382" fill="none" stroke="#a78bfa" stroke-width="2.0" />
-                <path id="corr-Khulna" class="bd-corridor" d="M210,290 Q162,334 128,368" fill="none" stroke="#2dd4bf" stroke-width="2.1" />
-
-                <circle r="4.5" fill="#ffffff" filter="url(#glowSoft)"><animateMotion dur="2.0s" repeatCount="indefinite" path="M210,290 Q296,356 352,416" /></circle>
-                <circle r="4.1" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.5s" repeatCount="indefinite" path="M210,290 Q282,226 340,174" /></circle>
-                <circle r="4.0" fill="#7dd3fc" filter="url(#glowSoft)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M210,290 Q144,244 88,204" /></circle>
-                <circle r="4.0" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="3.1s" repeatCount="indefinite" path="M210,290 Q150,180 105,78" /></circle>
-                <circle r="3.7" fill="#2dd4bf" filter="url(#glowSoft)"><animateMotion dur="2.7s" repeatCount="indefinite" path="M210,290 Q162,334 128,368" /></circle>
-                <circle r="3.6" fill="#c4b5fd" filter="url(#glowSoft)"><animateMotion dur="2.4s" repeatCount="indefinite" path="M210,290 Q208,342 204,382" /></circle>
-
-                <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka', true)">
-                  <circle class="div-wave" cx="210" cy="290" r="14" fill="none" stroke="#38bdf8" stroke-width="2.3" />
-                  <circle class="div-core" cx="210" cy="290" r="8" fill="#ffffff" stroke="#0284c7" stroke-width="3" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="222" y="279" width="58" height="20" rx="6" />
-                  <text x="230" y="293" fill="var(--map-label)" font-size="11" font-weight="850" id="svgDhaka">Dhaka</text>
+                <circle cx="222" cy="245" r="76" fill="none" stroke="var(--map-grid)" stroke-dasharray="3 6" />
+                <circle cx="222" cy="245" r="140" fill="none" stroke="var(--map-grid)" stroke-dasharray="6 7" />
+                <circle class="radar-gyro-1" cx="222" cy="245" r="198" fill="none" stroke="var(--map-border)" stroke-width="1.6" stroke-dasharray="16 8 4 8" opacity="0.55" />
+                <circle class="radar-gyro-2" cx="222" cy="245" r="215" fill="none" stroke="#10b981" stroke-width="1.2" stroke-dasharray="8 14" opacity="0.45" />
+                <circle class="radar-pulse-wave" cx="222" cy="245" r="176" fill="none" stroke="var(--map-border)" stroke-width="1.8" />
+                <circle class="radar-pulse-wave-2" cx="222" cy="245" r="176" fill="none" stroke="#10b981" stroke-width="1.3" />
+                <use href="#bdShapePath" transform="translate(0, 12)" fill="#051633" opacity="0.45" />
+                <use href="#bdShapePath" transform="translate(0, 6)" fill="#0c2c5e" stroke="var(--map-border)" stroke-width="1.1" opacity="0.72" />
+                <use href="#bdShapePath" fill="url(#bdLandGrad)" stroke="var(--map-border)" stroke-width="2.4" />
+                <g clip-path="url(#bdClipFull)">
+                  <path d="M168,52 L176,136 L172,202 L222,258 L266,322 L274,394" fill="none" stroke="var(--map-river)" stroke-width="4.2" stroke-linecap="round" opacity="0.75" />
+                  <path d="M72,188 L172,202" fill="none" stroke="var(--map-river)" stroke-width="2.6" stroke-linecap="round" opacity="0.68" />
+                  <path d="M180,148 L294,162 L386,144" fill="none" stroke="var(--map-river)" stroke-width="2.1" opacity="0.64" />
+                  <path d="M172,202 L126,272 L134,376" fill="none" stroke="var(--map-river)" stroke-width="2.0" opacity="0.58" />
+                  <path d="M222,258 L208,386" fill="none" stroke="var(--map-river)" stroke-width="2.1" opacity="0.6" />
+                  <path d="M326,222 L344,292 L374,380" fill="none" stroke="var(--map-river)" stroke-width="2.0" opacity="0.58" />
+                  <path class="radar-cone" d="M222,245 L222,12 A233,233 0 0,1 428,150 Z" fill="url(#radarSweepGrad)" />
+                  <line class="radar-cone" x1="222" y1="245" x2="222" y2="12" stroke="var(--map-border)" stroke-width="2" opacity="0.92" />
                 </g>
-                <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur', true)">
-                  <circle class="div-wave" cx="105" cy="78" r="9" fill="none" stroke="#38bdf8" stroke-width="1.6" style="animation-delay:0.35s" />
-                  <circle class="div-core" cx="105" cy="78" r="5" fill="#38bdf8" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="116" y="68" width="64" height="18" rx="5" />
-                  <text x="122" y="81" fill="var(--map-label)" font-size="10" font-weight="750" id="svgRan">Rangpur</text>
+                <path id="corr-Rangpur" class="bd-corridor" d="M222,245 Q150,136 138,76" fill="none" stroke="#0ea5e9" stroke-width="2.4" />
+                <path id="corr-Mymensingh" class="bd-corridor" d="M222,245 Q204,174 218,142" fill="none" stroke="#38bdf8" stroke-width="2.3" />
+                <path id="corr-Rajshahi" class="bd-corridor" d="M222,245 Q148,200 106,184" fill="none" stroke="#60a5fa" stroke-width="2.4" />
+                <path id="corr-Sylhet" class="bd-corridor" d="M222,245 Q306,176 364,158" fill="none" stroke="#10b981" stroke-width="2.5" />
+                <path id="corr-Chattogram" class="bd-corridor" d="M222,245 Q326,294 378,348" fill="none" stroke="#0284c7" stroke-width="2.8" />
+                <path id="corr-Barishal" class="bd-corridor" d="M222,245 Q214,310 212,354" fill="none" stroke="#8b5cf6" stroke-width="2.4" />
+                <path id="corr-Khulna" class="bd-corridor" d="M222,245 Q158,296 126,326" fill="none" stroke="#14b8a6" stroke-width="2.4" />
+                <circle r="5.2" fill="#38bdf8"><animateMotion dur="2.3s" repeatCount="indefinite" path="M222,245 Q326,294 378,348" /></circle>
+                <circle r="4.6" fill="#10b981"><animateMotion dur="2.9s" repeatCount="indefinite" path="M222,245 Q306,176 364,158" /></circle>
+                <circle r="4.4" fill="#e0f2fe"><animateMotion dur="3.1s" repeatCount="indefinite" path="M222,245 Q148,200 106,184" /></circle>
+                <circle r="4.4" fill="#60a5fa"><animateMotion dur="3.4s" repeatCount="indefinite" path="M222,245 Q150,136 138,76" /></circle>
+                <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka')">
+                  <circle class="hub-ring" cx="222" cy="245" r="14" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                  <circle cx="222" cy="245" r="8.5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" />
+                  <rect class="map-pill-bg" x="234" y="233" width="62" height="20" rx="6" />
+                  <text x="242" y="247" fill="var(--map-label)" font-size="12" font-weight="850" id="svgDhaka">Dhaka</text>
                 </g>
-                <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh', true)">
-                  <circle class="div-wave" cx="226" cy="184" r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" style="animation-delay:0.7s" />
-                  <circle class="div-core" cx="226" cy="184" r="5" fill="#7dd3fc" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="237" y="174" width="84" height="18" rx="5" />
-                  <text x="243" y="187" fill="var(--map-label)" font-size="10" font-weight="750" id="svgMym">Mymensingh</text>
+                <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur')">
+                  <circle cx="138" cy="76" r="5.5" fill="#0ea5e9" />
+                  <rect class="map-pill-bg" x="148" y="65" width="66" height="18" rx="5" />
+                  <text x="154" y="78" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgRan">Rangpur</text>
                 </g>
-                <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi', true)">
-                  <circle class="div-wave" cx="88" cy="204" r="9" fill="none" stroke="#60a5fa" stroke-width="1.6" style="animation-delay:1.05s" />
-                  <circle class="div-core" cx="88" cy="204" r="5" fill="#60a5fa" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="16" y="194" width="64" height="18" rx="5" />
-                  <text x="22" y="207" fill="var(--map-label)" font-size="10" font-weight="750" id="svgRaj">Rajshahi</text>
+                <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh')">
+                  <circle cx="218" cy="142" r="5.5" fill="#38bdf8" />
+                  <rect class="map-pill-bg" x="228" y="131" width="88" height="18" rx="5" />
+                  <text x="234" y="144" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgMym">Mymensingh</text>
                 </g>
-                <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet', true)">
-                  <circle class="div-wave" cx="340" cy="174" r="9" fill="none" stroke="#10b981" stroke-width="1.6" style="animation-delay:1.4s" />
-                  <circle class="div-core" cx="340" cy="174" r="5" fill="#10b981" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="294" y="148" width="54" height="18" rx="5" />
-                  <text x="301" y="161" fill="var(--map-label)" font-size="10" font-weight="750" id="svgSyl">Sylhet</text>
+                <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi')">
+                  <circle cx="106" cy="184" r="5.5" fill="#60a5fa" />
+                  <rect class="map-pill-bg" x="30" y="173" width="66" height="18" rx="5" />
+                  <text x="36" y="186" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgRaj">Rajshahi</text>
                 </g>
-                <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram', true)">
-                  <circle class="div-wave" cx="352" cy="416" r="10" fill="none" stroke="#0ea5e9" stroke-width="1.8" style="animation-delay:1.75s" />
-                  <circle class="div-core" cx="352" cy="416" r="5.5" fill="#0ea5e9" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="262" y="406" width="80" height="18" rx="5" />
-                  <text x="268" y="419" fill="var(--map-label)" font-size="10" font-weight="750" id="svgCtg">Chattogram</text>
+                <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet')">
+                  <circle cx="364" cy="158" r="5.5" fill="#10b981" />
+                  <rect class="map-pill-bg" x="322" y="132" width="58" height="18" rx="5" />
+                  <text x="330" y="145" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgSyl">Sylhet</text>
                 </g>
-                <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal', true)">
-                  <circle class="div-wave" cx="204" cy="382" r="9" fill="none" stroke="#a78bfa" stroke-width="1.6" style="animation-delay:2.1s" />
-                  <circle class="div-core" cx="204" cy="382" r="5" fill="#a78bfa" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="216" y="372" width="60" height="18" rx="5" />
-                  <text x="223" y="385" fill="var(--map-label)" font-size="10" font-weight="750" id="svgBar">Barishal</text>
+                <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram')">
+                  <circle cx="378" cy="348" r="6" fill="#0284c7" />
+                  <rect class="map-pill-bg" x="296" y="358" width="86" height="18" rx="5" />
+                  <text x="302" y="371" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgCtg">Chattogram</text>
                 </g>
-                <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna', true)">
-                  <circle class="div-wave" cx="128" cy="368" r="9" fill="none" stroke="#2dd4bf" stroke-width="1.6" style="animation-delay:2.45s" />
-                  <circle class="div-core" cx="128" cy="368" r="5" fill="#2dd4bf" filter="url(#glowSoft)" />
-                  <rect class="map-pill-bg" x="58" y="358" width="58" height="18" rx="5" />
-                  <text x="66" y="371" fill="var(--map-label)" font-size="10" font-weight="750" id="svgKhu">Khulna</text>
+                <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal')">
+                  <circle cx="212" cy="354" r="5.5" fill="#8b5cf6" />
+                  <rect class="map-pill-bg" x="168" y="365" width="66" height="18" rx="5" />
+                  <text x="175" y="378" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgBar">Barishal</text>
+                </g>
+                <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna')">
+                  <circle cx="126" cy="326" r="5.5" fill="#14b8a6" />
+                  <rect class="map-pill-bg" x="56" y="325" width="60" height="18" rx="5" />
+                  <text x="63" y="338" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgKhu">Khulna</text>
                 </g>
               </svg>
             </div>
@@ -684,199 +705,690 @@
     const SUPABASE_URL = "https://eglahyjfjjbeecvwxrrr.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_epp5sqSUpx5k6uneFY9Lhg_LzeoAjVN";
     const SITE_REDIRECT_URL = "https://shuvohr3309-beep.github.io/Ajrgroupworkreport-/";
-    const sbClient = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+
+    const sbClient = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
+
     let authMode = "login", currentUser = null, pendingManualForNewUser = false;
-    function getActiveProfile() { const meta = currentUser?.user_metadata || {}; const isBn = lang === "bn"; return { name: (meta.full_name || "").trim() || (isBn ? "আপনার নাম" : "Your Name"), designation: (meta.designation || "").trim() || (isBn ? "আপনার পদবি" : "Your Designation"), department: (meta.department || "").trim(), empId: (meta.emp_id || "").trim() }; }
-    function syncUserHeader() { const t = I18N[lang]; const p = getActiveProfile(); const parts = [p.name, p.designation]; if (p.department) parts.push(p.department); if (p.empId) parts.push(lang === "bn" ? `আইডি: ${p.empId}` : `ID: ${p.empId}`); parts.push(lang === "bn" ? "ডেইলি ট্র্যাকিং সিস্টেম" : "Daily Tracking System"); document.getElementById("txtSub").textContent = parts.join(" • "); const pill = document.getElementById("authUserPill"); if (currentUser) { pill.textContent = p.empId ? `${p.name} (${p.empId})` : (p.name || currentUser.email); } t.prepName = p.name; t.prepRole = p.department ? `${p.designation}, ${p.department}` : p.designation; }
-    function setAuthMsg(msg, isErr = false) { const el = document.getElementById("authMsg"); el.textContent = msg; el.classList.toggle("err", isErr); }
-    function openManualModal() { document.getElementById("manualModal").classList.remove("hidden"); }
-    function closeManualModal() { document.getElementById("manualModal").classList.add("hidden"); pendingManualForNewUser = false; }
-    async function applyAuthUi(session) { const prevUserId = currentUser?.id || null; currentUser = session?.user || null; const gate = document.getElementById("authGate"); const pill = document.getElementById("authUserPill"); const outBtn = document.getElementById("btnSignOut"); if (!sbClient) { gate.classList.remove("hidden"); syncUserHeader(); pill.classList.add("hidden"); outBtn.classList.add("hidden"); setAuthMsg("Supabase SDK ba API key check korun.", true); return; } if (currentUser) { gate.classList.add("hidden"); syncUserHeader(); pill.classList.remove("hidden"); outBtn.classList.remove("hidden"); if (prevUserId !== currentUser.id) { await loadUserRows(); if (pendingManualForNewUser) { const seenKey = `AJR_MANUAL_SHOWN_${currentUser.id}`; if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, "1"); openManualModal(); } } } } else { rows = []; gate.classList.remove("hidden"); syncUserHeader(); pill.classList.add("hidden"); outBtn.classList.add("hidden"); syncDateSelectors(true); render(); } }
-    function switchAuthMode(mode) { authMode = mode; document.getElementById("authTabLogin").classList.toggle("active", mode === "login"); document.getElementById("authTabSignup").classList.toggle("active", mode === "signup"); document.getElementById("signupFields").classList.toggle("hidden", mode !== "signup"); document.getElementById("authSubmitBtn").textContent = mode === "signup" ? "Create Account" : "Sign In"; setAuthMsg(""); }
+
+    function getActiveProfile() {
+      const meta = currentUser?.user_metadata || {};
+      const isBn = lang === "bn";
+      return {
+        name: (meta.full_name || "").trim() || (isBn ? "আপনার নাম" : "Your Name"),
+        designation: (meta.designation || "").trim() || (isBn ? "আপনার পদবি" : "Your Designation"),
+        department: (meta.department || "").trim(),
+        empId: (meta.emp_id || "").trim()
+      };
+    }
+
+    function syncUserHeader() {
+      const t = I18N[lang];
+      const p = getActiveProfile();
+      const parts = [p.name, p.designation];
+      if (p.department) parts.push(p.department);
+      if (p.empId) parts.push(lang === "bn" ? `আইডি: ${p.empId}` : `ID: ${p.empId}`);
+      parts.push(lang === "bn" ? "ডেইলি ট্র্যাকিং সিস্টেম" : "Daily Tracking System");
+      document.getElementById("txtSub").textContent = parts.join(" • ");
+
+      const pill = document.getElementById("authUserPill");
+      if (currentUser) {
+        pill.textContent = p.empId ? `${p.name} (${p.empId})` : (p.name || currentUser.email);
+      }
+      t.prepName = p.name;
+      t.prepRole = p.department ? `${p.designation}, ${p.department}` : p.designation;
+    }
+
+    function setAuthMsg(msg, isErr = false) {
+      const el = document.getElementById("authMsg");
+      el.textContent = msg;
+      el.classList.toggle("err", isErr);
+    }
+
+    function openManualModal() {
+      document.getElementById("manualModal").classList.remove("hidden");
+    }
+    function closeManualModal() {
+      document.getElementById("manualModal").classList.add("hidden");
+      pendingManualForNewUser = false;
+    }
+
+    async function applyAuthUi(session) {
+      const prevUserId = currentUser?.id || null;
+      currentUser = session?.user || null;
+      const gate = document.getElementById("authGate");
+      const pill = document.getElementById("authUserPill");
+      const outBtn = document.getElementById("btnSignOut");
+
+      if (!sbClient) {
+        gate.classList.remove("hidden");
+        syncUserHeader();
+        pill.classList.add("hidden");
+        outBtn.classList.add("hidden");
+        setAuthMsg("Supabase SDK ba API key check korun.", true);
+        return;
+      }
+
+      if (currentUser) {
+        gate.classList.add("hidden");
+        syncUserHeader();
+        pill.classList.remove("hidden");
+        outBtn.classList.remove("hidden");
+        if (prevUserId !== currentUser.id) {
+          await loadUserRows();
+          if (pendingManualForNewUser) {
+            const seenKey = `AJR_MANUAL_SHOWN_${currentUser.id}`;
+            if (!localStorage.getItem(seenKey)) {
+              localStorage.setItem(seenKey, "1");
+              openManualModal();
+            }
+          }
+        }
+      } else {
+        rows = [];
+        gate.classList.remove("hidden");
+        syncUserHeader();
+        pill.classList.add("hidden");
+        outBtn.classList.add("hidden");
+        syncDateSelectors(true);
+        render();
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("signupFields").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("authSubmitBtn").textContent = mode === "signup" ? "Create Account" : "Sign In";
+      setAuthMsg("");
+    }
+
     const INITIAL_DATA = [];
-    const CAT_MAP = { "Employee File & Issues": { en: "Employee File & Issues", bn: "কর্মী ফাইল ও সমস্যা" }, "Undertaking & Guarantor": { en: "Undertaking & Guarantor", bn: "অঙ্গীকারনামা ও জামিনদার" }, "Verification Call": { en: "Verification Call", bn: "ভেরিফিকেশন কল" }, "Recruitment & Onboarding": { en: "Recruitment & Onboarding", bn: "নিয়োগ ও অনবোর্ডিং" }, "Attendance & Leave": { en: "Attendance & Leave", bn: "উপস্থিতি ও ছুটি" }, "HR Admin & Others": { en: "HR Admin & Others", bn: "এইচআর প্রশাসন ও অন্যান্য" } };
+    const CAT_MAP = {
+      "Employee File & Issues": { en: "Employee File & Issues", bn: "কর্মী ফাইল ও সমস্যা" },
+      "Undertaking & Guarantor": { en: "Undertaking & Guarantor", bn: "অঙ্গীকারনামা ও জামিনদার" },
+      "Verification Call": { en: "Verification Call", bn: "ভেরিফিকেশন কল" },
+      "Recruitment & Onboarding": { en: "Recruitment & Onboarding", bn: "নিয়োগ ও অনবোর্ডিং" },
+      "Attendance & Leave": { en: "Attendance & Leave", bn: "উপস্থিতি ও ছুটি" },
+      "HR Admin & Others": { en: "HR Admin & Others", bn: "এইচআর প্রশাসন ও অন্যান্য" }
+    };
+
     const DIVISIONS = [
-      { name: "Dhaka", bn: "ঢাকা", parcels: 1420, status: "HQ Hub", statusBn: "মূল হাব", x: 210, y: 290, color: [56, 189, 248] },
-      { name: "Chattogram", bn: "চট্টগ্রাম", parcels: 680, status: "In Transit", statusBn: "চলমান", x: 352, y: 416, color: [14, 165, 233] },
-      { name: "Sylhet", bn: "সিলেট", parcels: 390, status: "On Time", statusBn: "সময়মতো", x: 340, y: 174, color: [16, 185, 129] },
-      { name: "Rajshahi", bn: "রাজশাহী", parcels: 310, status: "In Transit", statusBn: "চলমান", x: 88, y: 204, color: [96, 165, 250] },
-      { name: "Khulna", bn: "খুলনা", parcels: 345, status: "Dispatched", statusBn: "পাঠানো হয়েছে", x: 128, y: 368, color: [45, 212, 191] },
-      { name: "Barishal", bn: "বরিশাল", parcels: 185, status: "On Time", statusBn: "সময়মতো", x: 204, y: 382, color: [167, 139, 250] },
-      { name: "Rangpur", bn: "রংপুর", parcels: 240, status: "In Transit", statusBn: "চলমান", x: 105, y: 78, color: [56, 189, 248] },
-      { name: "Mymensingh", bn: "ময়মনসিংহ", parcels: 215, status: "On Time", statusBn: "সময়মতো", x: 226, y: 184, color: [125, 211, 252] }
+      { name: "Dhaka", bn: "ঢাকা", parcels: 1420, status: "HQ Hub", statusBn: "মূল হাব" },
+      { name: "Chattogram", bn: "চট্টগ্রাম", parcels: 680, status: "In Transit", statusBn: "চলমান" },
+      { name: "Sylhet", bn: "সিলেট", parcels: 390, status: "On Time", statusBn: "সময়মতো" },
+      { name: "Rajshahi", bn: "রাজশাহী", parcels: 310, status: "In Transit", statusBn: "চলমান" },
+      { name: "Khulna", bn: "খুলনা", parcels: 345, status: "Dispatched", statusBn: "পাঠানো হয়েছে" },
+      { name: "Barishal", bn: "বরিশাল", parcels: 185, status: "On Time", statusBn: "সময়মতো" },
+      { name: "Rangpur", bn: "রংপুর", parcels: 240, status: "In Transit", statusBn: "চলমান" },
+      { name: "Mymensingh", bn: "ময়মনসিংহ", parcels: 215, status: "On Time", statusBn: "সময়মতো" }
     ];
-    const WORD_DICT = [ ["ajr", "এজেআর"], ["hr", "এইচআর"], ["nid", "এনআইডি"], ["cv", "সিভি"], ["leave", "ছুটি"], ["attendance", "উপস্থিতি"], ["verification", "ভেরিফিকেশন"], ["verify", "যাচাই"], ["call", "কল"], ["file", "ফাইল"], ["files", "ফাইল"], ["employee", "কর্মী"], ["staff", "স্টাফ"], ["rider", "রাইডার"], ["riders", "রাইডার"], ["branch", "ব্রাঞ্চ"], ["hub", "হাব"], ["dhaka", "ঢাকা"], ["mirpur", "মিরপুর"], ["sylhet", "সিলেট"], ["chattogram", "চট্টগ্রাম"], ["khulna", "খুলনা"], ["rajshahi", "রাজশাহী"], ["barishal", "বরিশাল"], ["rangpur", "রংপুর"], ["mymensingh", "ময়মনসিংহ"], ["completed", "সম্পন্ন"], ["pending", "অপেক্ষমাণ"], ["progress", "চলমান"], ["report", "রিপোর্ট"], ["karim", "করিম"], ["rahim", "রহিম"], ["sajib", "সাজিব"], ["tanvir", "তানভীর"], ["shirin", "শিরিন"], ["rakib", "রাকিব"], ["shuvo", "শুভ"] ];
+
+    const WORD_DICT = [
+      ["ajr", "এজেআর"], ["hr", "এইচআর"], ["nid", "এনআইডি"], ["cv", "সিভি"], ["leave", "ছুটি"], ["attendance", "উপস্থিতি"],
+      ["verification", "ভেরিফিকেশন"], ["verify", "যাচাই"], ["call", "কল"], ["file", "ফাইল"], ["files", "ফাইল"],
+      ["employee", "কর্মী"], ["staff", "স্টাফ"], ["rider", "রাইডার"], ["riders", "রাইডার"], ["branch", "ব্রাঞ্চ"], ["hub", "হাব"],
+      ["dhaka", "ঢাকা"], ["mirpur", "মিরপুর"], ["sylhet", "সিলেট"], ["chattogram", "চট্টগ্রাম"], ["khulna", "খুলনা"],
+      ["rajshahi", "রাজশাহী"], ["barishal", "বরিশাল"], ["rangpur", "রংপুর"], ["mymensingh", "ময়মনসিংহ"],
+      ["completed", "সম্পন্ন"], ["pending", "অপেক্ষমাণ"], ["progress", "চলমান"], ["report", "রিপোর্ট"],
+      ["karim", "করিম"], ["rahim", "রহিম"], ["sajib", "সাজিব"], ["tanvir", "তানভীর"], ["shirin", "শিরিন"], ["rakib", "রাকিব"], ["shuvo", "শুভ"]
+    ];
     const DIGRAPH_BN = [["chh", "ছ"], ["ch", "চ"], ["sh", "শ"], ["th", "থ"], ["dh", "ধ"], ["bh", "ভ"], ["gh", "ঘ"], ["kh", "খ"], ["ph", "ফ"], ["ng", "ং"]];
     const CHAR_BN = { a: "া", b: "ব", c: "ক", d: "দ", e: "ে", f: "ফ", g: "গ", h: "হ", i: "ি", j: "জ", k: "ক", l: "ল", m: "ম", n: "ন", o: "ও", p: "প", q: "ক", r: "র", s: "স", t: "ত", u: "ু", v: "ভ", w: "ও", x: "ক্স", y: "য়", z: "জ" };
     const BN_TO_EN_MAP = { "অ": "o", "আ": "a", "ই": "i", "ঈ": "ee", "উ": "u", "ঊ": "oo", "এ": "e", "ও": "o", "ক": "k", "খ": "kh", "গ": "g", "ঘ": "gh", "ঙ": "ng", "চ": "ch", "ছ": "chh", "জ": "j", "ঝ": "jh", "ট": "t", "ঠ": "th", "ড": "d", "ঢ": "dh", "ণ": "n", "ত": "t", "থ": "th", "দ": "d", "ধ": "dh", "ন": "n", "প": "p", "ফ": "f", "ব": "b", "ভ": "bh", "ম": "m", "য": "y", "র": "r", "ল": "l", "শ": "sh", "ষ": "sh", "স": "s", "হ": "h", "ড়": "r", "ঢ়": "rh", "য়": "y", "া": "a", "ি": "i", "ী": "ee", "ু": "u", "ূ": "oo", "ে": "e", "ৈ": "oi", "ো": "o", "ৌ": "ou", "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
     const hasBangla = text => /[\u0980-\u09FF]/.test(text || "");
-    const transliterateToBn = text => { const cleaned = String(text || "").replace(/\s+/g, " ").trim(); if (!cleaned) return ""; if (hasBangla(cleaned)) return cleaned; let out = cleaned.toLowerCase(); for (const [en, bn] of WORD_DICT) out = out.replace(new RegExp(`\\b${en}\\b`, "gi"), bn); for (const [dg, bn] of DIGRAPH_BN) out = out.replace(new RegExp(dg, "g"), bn); return out.replace(/[a-z]/g, ch => CHAR_BN[ch] || ch); };
-    const transliterateToEn = text => { const cleaned = String(text || "").replace(/\s+/g, " ").trim(); if (!cleaned) return ""; if (!hasBangla(cleaned)) return cleaned; let out = cleaned; for (const [en, bn] of WORD_DICT) out = out.replaceAll(bn, en.charAt(0).toUpperCase() + en.slice(1)); return [...out].map(ch => BN_TO_EN_MAP[ch] ?? ch).join("").replace(/\s+/g, " ").trim(); };
-    const I18N = {
-      en: { live: "LIVE REPORT", sub: "Your Name • Your Designation • Daily Tracking System", lightMode: "☀ Light Mode", darkMode: "🌙 Dark Mode", copy: "📋 Copy Summary", csv: "⬇ Export CSV", dl: "⬇ Download Report", print: "🖨 Print Report", reset: "↺ Reset Filter", add: "+ Add Work Log", dashboard: "Dashboard", logTab: "Daily HR Log", lblDate: "FILTER BY DATE", allDates: "All Dates", lblCat: "HR CATEGORY", allCats: "All Categories", lblSearch: "SEARCH EMPLOYEE, ID, OR TASK", searchPh: "Search by Employee Name, ID (e.g. AJR-1001), or description...", kpiTotal: "TOTAL FILES / TASKS", kpiSubTotal: "entries • Total volume handled", kpiDone: "COMPLETED", kpiSubDone: "tasks • Closed & verified", kpiActive: "PENDING / ACTIVE", kpiSubActive: "tasks • In Progress / Pending", kpiRate: "COMPLETION RATE", barTitle: "Tasks & Files by HR Category", barSub: "Compact workload distribution", barBadge: "Volume", donutTitle: "Status Overview", donutSub: "Live progress breakdown", stDone: "COMPLETED", stProg: "IN PROGRESS", stPend: "PENDING", mapTitle: "Network Map", mapSub: "All 8 Divisions Digital Mesh • Division-Wise Pulse, Corridor Flow & Live Hub Telemetry", mapBadge: "8 DIVISIONS ACTIVE", radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:", allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report", tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts", stFilterAll: "All", stFilterDone: "Completed", stFilterProg: "In Progress", stFilterPend: "Pending", records: "Records Shown", noRecords: "No work log added yet. Click + Add Work Log to input data.", thDate: "DATE", thCat: "HR CATEGORY", thEmp: "EMPLOYEE NAME", thId: "ID NUMBER", thDesc: "TASK DESCRIPTION", thCount: "FILES / COUNT", thStatus: "STATUS", thActions: "ACTIONS", prepLabel: "Prepared By", prepName: "Your Name", prepRole: "Your Designation", appLabel: "Approved By", appRole: "Authorized Signatory", footer: '<div class="foot-line"><span class="foot-brand">© 2026 AJR Group</span></div><div class="foot-line"><span class="foot-sep">•</span><span>Prepared By</span><span class="foot-name">Md Abdur Rakib Shuvo</span></div>', reportFooter: "© 2026 AJR Group\nPrepared By Md Abdur Rakib Shuvo" },
-      bn: { live: "লাইভ রিপোর্ট", sub: "আপনার নাম • আপনার পদবি • ডেইলি ট্র্যাকিং সিস্টেম", lightMode: "☀ লাইট মোড", darkMode: "🌙 ডার্ক মোড", copy: "📋 সারসংক্ষেপ কপি", csv: "⬇ CSV এক্সপোর্ট", dl: "⬇ রিপোর্ট ডাউনলোড", print: "🖨 প্রিন্ট রিপোর্ট", reset: "↺ ফিল্টার রিসেট", add: "+ কাজ যোগ করুন", dashboard: "ড্যাশবোর্ড", logTab: "দৈনিক এইচআর লগ", lblDate: "তারিখ অনুযায়ী ফিল্টার", allDates: "সব তারিখ", lblCat: "এইচআর ক্যাটাগরি", allCats: "সব ক্যাটাগরি", lblSearch: "কর্মী, আইডি বা কাজ খুঁজুন", searchPh: "কর্মীর নাম, আইডি (যেমন AJR-1001) বা বিবরণ দিয়ে খুঁজুন...", kpiTotal: "মোট ফাইল / কাজ", kpiSubTotal: "এন্ট্রি • মোট কাজের পরিমাণ", kpiDone: "সম্পন্ন", kpiSubDone: "কাজ • যাচাইকৃত ও সম্পন্ন", kpiActive: "চলমান / অপেক্ষমাণ", kpiSubActive: "কাজ • প্রক্রিয়াধীন / বাকি", kpiRate: "সম্পন্নের হার", barTitle: "এইচআর ক্যাটাগরি অনুযায়ী কাজ ও ফাইল", barSub: "সংক্ষিপ্ত কাজের বণ্টন", barBadge: "পরিমাণ", donutTitle: "স্ট্যাটাস ওভারভিউ", donutSub: "লাইভ অগ্রগতির বিবরণ", stDone: "সম্পন্ন", stProg: "চলমান", stPend: "অপেক্ষমাণ", mapTitle: "নেটওয়ার্ক ম্যাপ", mapSub: "সব ৮ বিভাগের ডিজিটাল মেশ • বিভাগভিত্তিক পালস ও করিডর ফ্লো", mapBadge: "৮ বিভাগ সক্রিয়", radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:", allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট", tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে", stFilterAll: "সব", stFilterDone: "সম্পন্ন", stFilterProg: "চলমান", stFilterPend: "অপেক্ষমাণ", records: "টি রেকর্ড দেখানো হচ্ছে", noRecords: "এখনো কোনো কাজ যোগ করা হয়নি। + কাজ যোগ করুন চাপুন।", thDate: "তারিখ", thCat: "ক্যাটাগরি", thEmp: "কর্মীর নাম", thId: "আইডি নম্বর", thDesc: "কাজের বিবরণ", thCount: "ফাইল / সংখ্যা", thStatus: "স্ট্যাটাস", thActions: "অ্যাকশন", prepLabel: "প্রস্তুতকারী", prepName: "আপনার নাম", prepRole: "আপনার পদবি", appLabel: "অনুমোদনকারী", appRole: "অনুমোদিত স্বাক্ষরকারী", footer: '<div class="foot-line"><span class="foot-brand">© ২০২৬ এজেআর গ্রুপ</span></div><div class="foot-line"><span class="foot-sep">•</span><span>প্রস্তুতকারী</span><span class="foot-name">মো. আবদুর রাকিব শুভ</span></div>', reportFooter: "© ২০২৬ এজেআর গ্রুপ\nপ্রস্তুতকারী মো. আবদুর রাকিব শুভ" }
+    const transliterateToBn = text => {
+      const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      if (hasBangla(cleaned)) return cleaned;
+      let out = cleaned.toLowerCase();
+      for (const [en, bn] of WORD_DICT) out = out.replace(new RegExp(`\\b${en}\\b`, "gi"), bn);
+      for (const [dg, bn] of DIGRAPH_BN) out = out.replace(new RegExp(dg, "g"), bn);
+      return out.replace(/[a-z]/g, ch => CHAR_BN[ch] || ch);
     };
-    const CATS = Object.keys(CAT_MAP);
-    function userStorageKey() { return currentUser ? `AJR_WORK_LOG_USER_${currentUser.id}` : "AJR_WORK_LOG_GUEST"; }
-    function saveLocalBackup() { try { localStorage.setItem(userStorageKey(), JSON.stringify(rows)); } catch (e) {} }
-    function loadLocalBackup() { try { const raw = localStorage.getItem(userStorageKey()); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch (e) {} return []; }
-    async function loadUserRows() { if (!currentUser) { rows = []; render(); return; } const localRows = loadLocalBackup(); if (!sbClient) { rows = localRows; syncDateSelectors(true); render(); return; } const { data, error } = await sbClient.from("work_logs").select("*").eq("user_id", currentUser.id).order("log_date", { ascending: false }).order("id", { ascending: false }); if (error) { rows = localRows; } else { rows = (data || []).map(d => ({ id: d.id, date: d.log_date, cat: d.cat, empName: d.emp_name, empNameBn: d.emp_name_bn || "", empId: d.emp_id, desc: d.description, descBn: d.description_bn || "", count: d.count, status: d.status })); saveLocalBackup(); } syncDateSelectors(true); render(); }
-    async function upsertRowCloud(item) { saveLocalBackup(); if (!sbClient || !currentUser) return; const { error } = await sbClient.from("work_logs").upsert({ id: item.id, user_id: currentUser.id, log_date: item.date, cat: item.cat, emp_name: item.empName, emp_name_bn: item.empNameBn || "", emp_id: item.empId, description: item.desc, description_bn: item.descBn || "", count: Number(item.count || 1), status: item.status }); if (error) toast("Local backup saved (Supabase table check korun)."); }
-    async function deleteRowCloud(id) { saveLocalBackup(); if (!sbClient || !currentUser) return; await sbClient.from("work_logs").delete().eq("id", id).eq("user_id", currentUser.id); }
+    const transliterateToEn = text => {
+      const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      if (!hasBangla(cleaned)) return cleaned;
+      let out = cleaned;
+      for (const [en, bn] of WORD_DICT) out = out.replaceAll(bn, en.charAt(0).toUpperCase() + en.slice(1));
+      return [...out].map(ch => BN_TO_EN_MAP[ch] ?? ch).join("").replace(/\s+/g, " ").trim();
+    };
 
-    let rows = [], editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en", autoTour = true, tourIndex = 0;
-
-    function startDigitalMeshCanvas() {
-      const canvas = document.getElementById("bdMeshCanvas");
-      const halo = document.getElementById("bdShapeHalo");
-      const maskBox = document.getElementById("bdShapeMask");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height, COUNT = 92;
-
-      const svgProbe = new Image();
-      let svgLoaded = false;
-      svgProbe.onload = () => { svgLoaded = true; };
-      svgProbe.onerror = () => {
-        svgLoaded = false;
-        if (halo) halo.style.opacity = "0";
-        if (maskBox) maskBox.classList.add("no-mask");
-      };
-      svgProbe.src = "./bd-map.svg?v=" + Date.now();
-
-      const nodes = Array.from({ length: COUNT }, () => ({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.48, vy: (Math.random() - 0.5) * 0.48,
-        r: 1.2 + Math.random() * 2.0
-      }));
-      let sweepAngle = 0;
-
-      function frame() {
-        ctx.clearRect(0, 0, W, H);
-        const isLight = document.body.classList.contains("ajr-brand-mode");
-        const lineRgb = isLight ? "125, 211, 252" : "56, 189, 248";
-        const dotRgb = isLight ? "255, 255, 255" : "186, 230, 253";
-
-        if (svgLoaded) {
-          ctx.save();
-          ctx.globalAlpha = isLight ? 0.25 : 0.14;
-          ctx.drawImage(svgProbe, 0, 0, W, H);
-          ctx.restore();
-        }
-
-        const hubX = 210, hubY = 290;
-        sweepAngle = (sweepAngle + 0.014) % (Math.PI * 2);
-        const sweepGrad = ctx.createConicalGradient ? null : null;
-        ctx.save();
-        ctx.translate(hubX, hubY);
-        ctx.rotate(sweepAngle);
-        const beam = ctx.createLinearGradient(0, 0, 220, 0);
-        beam.addColorStop(0, "rgba(56, 189, 248, 0.28)");
-        beam.addColorStop(1, "rgba(56, 189, 248, 0)");
-        ctx.fillStyle = beam;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, 220, -0.22, 0.22);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        const activeDiv = selectedDivision === "ALL" ? null : DIVISIONS.find(d => d.name === selectedDivision);
-        if (activeDiv) {
-          const tNow = Date.now() * 0.005;
-          const pulseR = 54 + Math.sin(tNow) * 18;
-          const grad = ctx.createRadialGradient(activeDiv.x, activeDiv.y, 4, activeDiv.x, activeDiv.y, pulseR);
-          grad.addColorStop(0, `rgba(${activeDiv.color.join(",")}, 0.68)`);
-          grad.addColorStop(1, `rgba(${activeDiv.color.join(",")}, 0)`);
-          ctx.fillStyle = grad;
-          ctx.beginPath(); ctx.arc(activeDiv.x, activeDiv.y, pulseR, 0, Math.PI * 2); ctx.fill();
-
-          const ringR = ((Date.now() * 0.055) % 85) + 8;
-          const ringAlpha = Math.max(0, 1 - ringR / 93) * 0.55;
-          ctx.strokeStyle = `rgba(${activeDiv.color.join(",")}, ${ringAlpha})`;
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(activeDiv.x, activeDiv.y, ringR, 0, Math.PI * 2); ctx.stroke();
-        }
-
-        for (let i = 0; i < COUNT; i++) {
-          const a = nodes[i];
-          a.x += a.vx; a.y += a.vy;
-          if (a.x < 0 || a.x > W) a.vx *= -1;
-          if (a.y < 0 || a.y > H) a.vy *= -1;
-          for (let j = i + 1; j < COUNT; j++) {
-            const b = nodes[j], dist = Math.hypot(a.x - b.x, a.y - b.y);
-            if (dist < 82) {
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - dist / 82) * 0.68})`;
-              ctx.lineWidth = 0.85; ctx.stroke();
-            }
-          }
-          ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${dotRgb}, 0.94)`; ctx.fill();
-        }
-        requestAnimationFrame(frame);
+    const I18N = {
+      en: {
+        live: "LIVE REPORT", sub: "Your Name • Your Designation • Daily Tracking System",
+        lightMode: "☀ Light Mode", darkMode: "🌙 Dark Mode", copy: "📋 Copy Summary", csv: "⬇ Export CSV",
+        dl: "⬇ Download Report", print: "🖨 Print Report", reset: "↺ Reset Filter", add: "+ Add Work Log",
+        dashboard: "Dashboard", logTab: "Daily HR Log", lblDate: "FILTER BY DATE", allDates: "All Dates",
+        lblCat: "HR CATEGORY", allCats: "All Categories", lblSearch: "SEARCH EMPLOYEE, ID, OR TASK",
+        searchPh: "Search by Employee Name, ID (e.g. AJR-1001), or description...",
+        kpiTotal: "TOTAL FILES / TASKS", kpiSubTotal: "entries • Total volume handled",
+        kpiDone: "COMPLETED", kpiSubDone: "tasks • Closed & verified",
+        kpiActive: "PENDING / ACTIVE", kpiSubActive: "tasks • In Progress / Pending",
+        kpiRate: "COMPLETION RATE", barTitle: "Tasks & Files by HR Category", barSub: "Compact workload distribution",
+        barBadge: "Volume", donutTitle: "Status Overview", donutSub: "Live progress breakdown",
+        stDone: "COMPLETED", stProg: "IN PROGRESS", stPend: "PENDING",
+        mapTitle: "AJR Robotic Dispatch Radar", mapSub: "Dual-Mode Telemetry • Orbital Sweep, Corridor Lock & Live Hub Status",
+        mapBadge: "8 DIVISIONS ACTIVE", radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
+        allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report",
+        tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts",
+        stFilterAll: "All", stFilterDone: "Completed", stFilterProg: "In Progress", stFilterPend: "Pending",
+        records: "Records Shown", noRecords: "No work log added yet. Click + Add Work Log to input data.",
+        thDate: "DATE", thCat: "HR CATEGORY", thEmp: "EMPLOYEE NAME", thId: "ID NUMBER",
+        thDesc: "TASK DESCRIPTION", thCount: "FILES / COUNT", thStatus: "STATUS", thActions: "ACTIONS",
+        prepLabel: "Prepared By", prepName: "Your Name", prepRole: "Your Designation",
+        appLabel: "Approved By", appRole: "Authorized Signatory",
+        footer: '<div class="foot-line"><span class="foot-brand">© 2026 AJR Group</span></div><div class="foot-line"><span class="foot-sep">•</span><span>Prepared By</span><span class="foot-name">Md Abdur Rakib Shuvo</span></div>',
+        reportFooter: "© 2026 AJR Group\nPrepared By Md Abdur Rakib Shuvo"
+      },
+      bn: {
+        live: "লাইভ রিপোর্ট", sub: "আপনার নাম • আপনার পদবি • ডেইলি ট্র্যাকিং সিস্টেম",
+        lightMode: "☀ লাইট মোড", darkMode: "🌙 ডার্ক মোড", copy: "📋 সারসংক্ষেপ কপি", csv: "⬇ CSV এক্সপোর্ট",
+        dl: "⬇ রিপোর্ট ডাউনলোড", print: "🖨 প্রিন্ট রিপোর্ট", reset: "↺ ফিল্টার রিসেট", add: "+ কাজ যোগ করুন",
+        dashboard: "ড্যাশবোর্ড", logTab: "দৈনিক এইচআর লগ", lblDate: "তারিখ অনুযায়ী ফিল্টার", allDates: "সব তারিখ",
+        lblCat: "এইচআর ক্যাটাগরি", allCats: "সব ক্যাটাগরি", lblSearch: "কর্মী, আইডি বা কাজ খুঁজুন",
+        searchPh: "কর্মীর নাম, আইডি (যেমন AJR-1001) বা বিবরণ দিয়ে খুঁজুন...",
+        kpiTotal: "মোট ফাইল / কাজ", kpiSubTotal: "এন্ট্রি • মোট কাজের পরিমাণ",
+        kpiDone: "সম্পন্ন", kpiSubDone: "কাজ • যাচাইকৃত ও সম্পন্ন",
+        kpiActive: "চলমান / অপেক্ষমাণ", kpiSubActive: "কাজ • প্রক্রিয়াধীন / বাকি",
+        kpiRate: "সম্পন্নের হার", barTitle: "এইচআর ক্যাটাগরি অনুযায়ী কাজ ও ফাইল", barSub: "সংক্ষিপ্ত কাজের বণ্টন",
+        barBadge: "পরিমাণ", donutTitle: "স্ট্যাটাস ওভারভিউ", donutSub: "লাইভ অগ্রগতির বিবরণ",
+        stDone: "সম্পন্ন", stProg: "চলমান", stPend: "অপেক্ষমাণ",
+        mapTitle: "এজেআর রোবটিক ডিসপ্যাচ রাডার", mapSub: "ডুয়াল-মোড টেলিমেট্রি • অরবিটাল সুইপ ও করিডর লক",
+        mapBadge: "৮ বিভাগ সক্রিয়", radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
+        allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট",
+        tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে",
+        stFilterAll: "সব", stFilterDone: "সম্পন্ন", stFilterProg: "চলমান", stFilterPend: "অপেক্ষমাণ",
+        records: "টি রেকর্ড দেখানো হচ্ছে", noRecords: "এখনো কোনো কাজ যোগ করা হয়নি। + কাজ যোগ করুন চাপুন।",
+        thDate: "তারিখ", thCat: "ক্যাটাগরি", thEmp: "কর্মীর নাম", thId: "আইডি নম্বর",
+        thDesc: "কাজের বিবরণ", thCount: "ফাইল / সংখ্যা", thStatus: "স্ট্যাটাস", thActions: "অ্যাকশন",
+        prepLabel: "প্রস্তুতকারী", prepName: "আপনার নাম", prepRole: "আপনার পদবি",
+        appLabel: "অনুমোদনকারী", appRole: "অনুমোদিত স্বাক্ষরকারী",
+        footer: '<div class="foot-line"><span class="foot-brand">© ২০২৬ এজেআর গ্রুপ</span></div><div class="foot-line"><span class="foot-sep">•</span><span>প্রস্তুতকারী</span><span class="foot-name">মো. আবদুর রাকিব শুভ</span></div>',
+        reportFooter: "© ২০২৬ এজেআর গ্রুপ\nপ্রস্তুতকারী মো. আবদুর রাকিব শুভ"
       }
-      frame();
+    };
+
+    const CATS = Object.keys(CAT_MAP);
+    function userStorageKey() {
+      return currentUser ? `AJR_WORK_LOG_USER_${currentUser.id}` : "AJR_WORK_LOG_GUEST";
+    }
+    function saveLocalBackup() {
+      try { localStorage.setItem(userStorageKey(), JSON.stringify(rows)); } catch (e) {}
+    }
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(userStorageKey());
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch (e) {}
+      return [];
     }
 
-    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; clearTimeout(window.__t); window.__t = setTimeout(() => { el.textContent = ""; }, 4000); }
+    async function loadUserRows() {
+      if (!currentUser) { rows = []; render(); return; }
+      const localRows = loadLocalBackup();
+      if (!sbClient) { rows = localRows; syncDateSelectors(true); render(); return; }
+      const { data, error } = await sbClient
+        .from("work_logs")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("log_date", { ascending: false })
+        .order("id", { ascending: false });
+      if (error) {
+        rows = localRows;
+      } else {
+        rows = (data || []).map(d => ({
+          id: d.id,
+          date: d.log_date,
+          cat: d.cat,
+          empName: d.emp_name,
+          empNameBn: d.emp_name_bn || "",
+          empId: d.emp_id,
+          desc: d.description,
+          descBn: d.description_bn || "",
+          count: d.count,
+          status: d.status
+        }));
+        saveLocalBackup();
+      }
+      syncDateSelectors(true);
+      render();
+    }
+
+    async function upsertRowCloud(item) {
+      saveLocalBackup();
+      if (!sbClient || !currentUser) return;
+      const { error } = await sbClient.from("work_logs").upsert({
+        id: item.id,
+        user_id: currentUser.id,
+        log_date: item.date,
+        cat: item.cat,
+        emp_name: item.empName,
+        emp_name_bn: item.empNameBn || "",
+        emp_id: item.empId,
+        description: item.desc,
+        description_bn: item.descBn || "",
+        count: Number(item.count || 1),
+        status: item.status
+      });
+      if (error) toast("Local backup saved (Supabase table check korun).");
+    }
+
+    async function deleteRowCloud(id) {
+      saveLocalBackup();
+      if (!sbClient || !currentUser) return;
+      await sbClient.from("work_logs").delete().eq("id", id).eq("user_id", currentUser.id);
+    }
+
+    let rows = [], editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en";
+
+    function toast(msg) {
+      const el = document.getElementById("toast"); el.textContent = msg;
+      clearTimeout(window.__t); window.__t = setTimeout(() => { el.textContent = ""; }, 4000);
+    }
     const statusClass = st => st === "In Progress" ? "st-InProgress" : st === "Pending" ? "st-Pending" : "st-Completed";
     const getUniqueDates = () => [...new Set(rows.map(r => r.date).filter(Boolean))].sort((a, b) => b.localeCompare(a));
-    function syncDateSelectors(forceRangeSync = false) { const t = I18N[lang], dates = getUniqueDates(); const filterDate = document.getElementById("filterDate"), prevFilter = filterDate.value || "ALL"; filterDate.innerHTML = `<option value="ALL">${t.allDates}</option>` + dates.map(d => `<option value="${d}">${fmtDate(d)}</option>`).join(""); filterDate.value = dates.includes(prevFilter) ? prevFilter : "ALL"; const singleSel = document.getElementById("reportSingleDate"), prevSingle = singleSel.value || dates[0] || ""; singleSel.innerHTML = dates.map(d => `<option value="${d}">${fmtDate(d)}</option>`).join(""); if (dates.length) singleSel.value = dates.includes(prevSingle) ? prevSingle : dates[0]; const fromInp = document.getElementById("reportFromDate"), toInp = document.getElementById("reportToDate"); if (forceRangeSync || !fromInp.value || !dates.includes(fromInp.value)) fromInp.value = dates.length ? dates[dates.length - 1] : ""; if (forceRangeSync || !toInp.value || !dates.includes(toInp.value)) toInp.value = dates.length ? dates[0] : ""; }
-    function rebuildCategorySelects() { const t = I18N[lang]; const filterCat = document.getElementById("filterCat"), prevFilter = filterCat.value || "ALL"; filterCat.innerHTML = `<option value="ALL">${t.allCats}</option>` + CATS.map(c => `<option value="${c}">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</option>`).join(""); filterCat.value = prevFilter; const mCat = document.getElementById("mCat"), prevMCat = mCat.value || CATS[0]; mCat.innerHTML = CATS.map(c => `<option value="${c}">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</option>`).join(""); mCat.value = prevMCat; }
-    function applyLanguage() { const t = I18N[lang], isBrand = document.body.classList.contains("ajr-brand-mode"); document.getElementById("btnLangEn").classList.toggle("active", lang === "en"); document.getElementById("btnLangBn").classList.toggle("active", lang === "bn"); document.getElementById("txtCompany").textContent = lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD."; document.getElementById("txtLiveLabel").textContent = t.live; document.getElementById("txtSub").textContent = t.sub; document.getElementById("btnTheme").textContent = isBrand ? t.darkMode : t.lightMode; document.getElementById("btnCopySummary").textContent = t.copy; document.getElementById("btnExportCsv").textContent = t.csv; document.getElementById("btnDownloadReport").textContent = t.dl; document.getElementById("btnPrintReport").textContent = t.print; document.getElementById("btnResetData").textContent = t.reset; document.getElementById("btnOpenAdd").textContent = t.add; document.getElementById("tabDashboard").textContent = t.dashboard; document.getElementById("txtLogTab").textContent = t.logTab; document.getElementById("lblDate").textContent = t.lblDate; document.getElementById("lblCat").textContent = t.lblCat; document.getElementById("lblSearch").textContent = t.lblSearch; document.getElementById("searchBox").placeholder = t.searchPh; syncDateSelectors(); rebuildCategorySelects(); document.getElementById("kpiLblTotal").textContent = t.kpiTotal; document.getElementById("kpiSubTotal").textContent = t.kpiSubTotal; document.getElementById("kpiLblDone").textContent = t.kpiDone; document.getElementById("kpiSubDone").textContent = t.kpiSubDone; document.getElementById("kpiLblActive").textContent = t.kpiActive; document.getElementById("kpiSubActive").textContent = t.kpiSubActive; document.getElementById("kpiLblRate").textContent = t.kpiRate; document.getElementById("barTitle").textContent = t.barTitle; document.getElementById("barSub").textContent = t.barSub; document.getElementById("barBadge").textContent = t.barBadge; document.getElementById("donutTitle").textContent = t.donutTitle; document.getElementById("donutSub").textContent = t.donutSub; document.getElementById("stLblDone").textContent = t.stDone; document.getElementById("stLblProg").textContent = t.stProg; document.getElementById("stLblPend").textContent = t.stPend; document.getElementById("mapTitle").textContent = t.mapTitle; document.getElementById("mapSub").textContent = t.mapSub; document.getElementById("mapBadgeLabel").textContent = t.mapBadge; document.getElementById("radHubLbl").textContent = t.radHub; document.getElementById("radVolumeLbl").textContent = t.radVol; document.getElementById("radFocusLbl").textContent = t.radFocus; document.getElementById("btnToggleTour").textContent = autoTour ? (lang === "bn" ? "▶ অটো সাইকেল: চালু" : "▶ Auto Cycle: ON") : (lang === "bn" ? "⏸ অটো সাইকেল: বন্ধ" : "⏸ Auto Cycle: OFF"); document.getElementById("svgDhaka").textContent = lang === "bn" ? "ঢাকা" : "Dhaka"; document.getElementById("svgMym").textContent = lang === "bn" ? "ময়মনসিংহ" : "Mymensingh"; document.getElementById("svgRan").textContent = lang === "bn" ? "রংপুর" : "Rangpur"; document.getElementById("svgRaj").textContent = lang === "bn" ? "রাজশাহী" : "Rajshahi"; document.getElementById("svgSyl").textContent = lang === "bn" ? "সিলেট" : "Sylhet"; document.getElementById("svgCtg").textContent = lang === "bn" ? "চট্টগ্রাম" : "Chattogram"; document.getElementById("svgBar").textContent = lang === "bn" ? "বরিশাল" : "Barishal"; document.getElementById("svgKhu").textContent = lang === "bn" ? "খুলনা" : "Khulna"; document.getElementById("stFilterAll").textContent = t.stFilterAll; document.getElementById("stFilterDone").textContent = t.stFilterDone; document.getElementById("stFilterProg").textContent = t.stFilterProg; document.getElementById("stFilterPend").textContent = t.stFilterPend; document.getElementById("tableHeading").textContent = activeTab === "dashboard" ? t.tableDash : t.tableLog; document.getElementById("tableSub").textContent = t.tableSub; document.getElementById("thDate").textContent = t.thDate; document.getElementById("thCat").textContent = t.thCat; document.getElementById("thEmp").textContent = t.thEmp; document.getElementById("thId").textContent = t.thId; document.getElementById("thDesc").textContent = t.thDesc; document.getElementById("thCount").textContent = t.thCount; document.getElementById("thStatus").textContent = t.thStatus; document.getElementById("thActions").textContent = t.thActions; document.getElementById("txtFooter").innerHTML = t.footer; syncUserHeader(); if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview(); renderDivisions(); render(); }
+
+    function syncDateSelectors(forceRangeSync = false) {
+      const t = I18N[lang], dates = getUniqueDates();
+      const filterDate = document.getElementById("filterDate"), prevFilter = filterDate.value || "ALL";
+      filterDate.innerHTML = `<option value="ALL">${t.allDates}</option>` + dates.map(d => `<option value="${d}">${fmtDate(d)}</option>`).join("");
+      filterDate.value = dates.includes(prevFilter) ? prevFilter : "ALL";
+      const singleSel = document.getElementById("reportSingleDate"), prevSingle = singleSel.value || dates[0] || "";
+      singleSel.innerHTML = dates.map(d => `<option value="${d}">${fmtDate(d)}</option>`).join("");
+      if (dates.length) singleSel.value = dates.includes(prevSingle) ? prevSingle : dates[0];
+      const fromInp = document.getElementById("reportFromDate"), toInp = document.getElementById("reportToDate");
+      if (forceRangeSync || !fromInp.value || !dates.includes(fromInp.value)) fromInp.value = dates.length ? dates[dates.length - 1] : "";
+      if (forceRangeSync || !toInp.value || !dates.includes(toInp.value)) toInp.value = dates.length ? dates[0] : "";
+    }
+
+    function rebuildCategorySelects() {
+      const t = I18N[lang];
+      const filterCat = document.getElementById("filterCat"), prevFilter = filterCat.value || "ALL";
+      filterCat.innerHTML = `<option value="ALL">${t.allCats}</option>` + CATS.map(c => `<option value="${c}">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</option>`).join("");
+      filterCat.value = prevFilter;
+      const mCat = document.getElementById("mCat"), prevMCat = mCat.value || CATS[0];
+      mCat.innerHTML = CATS.map(c => `<option value="${c}">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</option>`).join("");
+      mCat.value = prevMCat;
+    }
+
+    function applyLanguage() {
+      const t = I18N[lang], isBrand = document.body.classList.contains("ajr-brand-mode");
+      document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnLangBn").classList.toggle("active", lang === "bn");
+      document.getElementById("txtCompany").textContent = lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD.";
+      document.getElementById("txtLiveLabel").textContent = t.live; document.getElementById("txtSub").textContent = t.sub;
+      document.getElementById("btnTheme").textContent = isBrand ? t.darkMode : t.lightMode;
+      document.getElementById("btnCopySummary").textContent = t.copy; document.getElementById("btnExportCsv").textContent = t.csv;
+      document.getElementById("btnDownloadReport").textContent = t.dl; document.getElementById("btnPrintReport").textContent = t.print;
+      document.getElementById("btnResetData").textContent = t.reset; document.getElementById("btnOpenAdd").textContent = t.add;
+      document.getElementById("tabDashboard").textContent = t.dashboard; document.getElementById("txtLogTab").textContent = t.logTab;
+      document.getElementById("lblDate").textContent = t.lblDate; document.getElementById("lblCat").textContent = t.lblCat;
+      document.getElementById("lblSearch").textContent = t.lblSearch; document.getElementById("searchBox").placeholder = t.searchPh;
+      syncDateSelectors(); rebuildCategorySelects();
+      document.getElementById("kpiLblTotal").textContent = t.kpiTotal; document.getElementById("kpiSubTotal").textContent = t.kpiSubTotal;
+      document.getElementById("kpiLblDone").textContent = t.kpiDone; document.getElementById("kpiSubDone").textContent = t.kpiSubDone;
+      document.getElementById("kpiLblActive").textContent = t.kpiActive; document.getElementById("kpiSubActive").textContent = t.kpiSubActive;
+      document.getElementById("kpiLblRate").textContent = t.kpiRate;
+      document.getElementById("barTitle").textContent = t.barTitle; document.getElementById("barSub").textContent = t.barSub; document.getElementById("barBadge").textContent = t.barBadge;
+      document.getElementById("donutTitle").textContent = t.donutTitle; document.getElementById("donutSub").textContent = t.donutSub;
+      document.getElementById("stLblDone").textContent = t.stDone; document.getElementById("stLblProg").textContent = t.stProg; document.getElementById("stLblPend").textContent = t.stPend;
+      document.getElementById("mapTitle").textContent = t.mapTitle; document.getElementById("mapSub").textContent = t.mapSub; document.getElementById("mapBadgeLabel").textContent = t.mapBadge;
+      document.getElementById("radHubLbl").textContent = t.radHub; document.getElementById("radVolumeLbl").textContent = t.radVol; document.getElementById("radFocusLbl").textContent = t.radFocus;
+      document.getElementById("svgDhaka").textContent = lang === "bn" ? "ঢাকা" : "Dhaka";
+      document.getElementById("svgMym").textContent = lang === "bn" ? "ময়মনসিংহ" : "Mymensingh";
+      document.getElementById("svgRan").textContent = lang === "bn" ? "রংপুর" : "Rangpur";
+      document.getElementById("svgRaj").textContent = lang === "bn" ? "রাজশাহী" : "Rajshahi";
+      document.getElementById("svgSyl").textContent = lang === "bn" ? "সিলেট" : "Sylhet";
+      document.getElementById("svgCtg").textContent = lang === "bn" ? "চট্টগ্রাম" : "Chattogram";
+      document.getElementById("svgBar").textContent = lang === "bn" ? "বরিশাল" : "Barishal";
+      document.getElementById("svgKhu").textContent = lang === "bn" ? "খুলনা" : "Khulna";
+      document.getElementById("stFilterAll").textContent = t.stFilterAll;
+      document.getElementById("stFilterDone").textContent = t.stFilterDone;
+      document.getElementById("stFilterProg").textContent = t.stFilterProg;
+      document.getElementById("stFilterPend").textContent = t.stFilterPend;
+      document.getElementById("tableHeading").textContent = activeTab === "dashboard" ? t.tableDash : t.tableLog;
+      document.getElementById("tableSub").textContent = t.tableSub;
+      document.getElementById("thDate").textContent = t.thDate; document.getElementById("thCat").textContent = t.thCat; document.getElementById("thEmp").textContent = t.thEmp;
+      document.getElementById("thId").textContent = t.thId; document.getElementById("thDesc").textContent = t.thDesc; document.getElementById("thCount").textContent = t.thCount;
+      document.getElementById("thStatus").textContent = t.thStatus; document.getElementById("thActions").textContent = t.thActions;
+      document.getElementById("txtFooter").innerHTML = t.footer;
+      syncUserHeader();
+      if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
+      renderDivisions(); render();
+    }
+
     function renderDivisions() {
       const t = I18N[lang], chips = ["ALL", ...DIVISIONS.map(d => d.name)];
-      document.getElementById("divChips").innerHTML = chips.map(name => { const divObj = DIVISIONS.find(d => d.name === name); const label = name === "ALL" ? t.allDivs : (lang === "bn" ? divObj.bn : divObj.name); return `<button type="button" class="div-chip ${selectedDivision === name ? "active" : ""}" onclick="selectDiv('${name}', true)">${label}</button>`; }).join("");
+      document.getElementById("divChips").innerHTML = chips.map(name => {
+        const divObj = DIVISIONS.find(d => d.name === name);
+        const label = name === "ALL" ? t.allDivs : (lang === "bn" ? divObj.bn : divObj.name);
+        return `<button type="button" class="div-chip ${selectedDivision === name ? "active" : ""}" onclick="selectDiv('${name}')">${label}</button>`;
+      }).join("");
       const activeCards = selectedDivision === "ALL" ? DIVISIONS : DIVISIONS.filter(d => d.name === selectedDivision);
       document.getElementById("radTotalParcels").textContent = activeCards.reduce((a, d) => a + d.parcels, 0).toLocaleString();
       const selectedObj = DIVISIONS.find(d => d.name === selectedDivision);
       document.getElementById("radSelectedZone").textContent = selectedDivision === "ALL" ? t.allDivs : (lang === "bn" ? selectedObj.bn : selectedObj.name);
-      document.querySelectorAll(".bd-corridor").forEach(el => { const zone = el.id.replace("corr-", ""); el.classList.toggle("focused", selectedDivision === zone); el.classList.toggle("dimmed", selectedDivision !== "ALL" && selectedDivision !== zone); });
-      document.querySelectorAll(".node-group").forEach(el => { const zone = el.id.replace("node-", ""); el.classList.toggle("focused", selectedDivision === zone); el.classList.toggle("dimmed", selectedDivision !== "ALL" && selectedDivision !== zone && zone !== "Dhaka"); });
-      document.getElementById("divCards").innerHTML = activeCards.map(d => ` <div class="div-card ${selectedDivision === d.name ? "active" : ""}" onclick="selectDiv('${d.name}', true)"> <div><strong>${lang === "bn" ? d.bn : d.name}</strong><div style="font-size:0.71rem;color:var(--muted);">${d.parcels.toLocaleString()} ${t.parcels}</div></div> <span class="st-pill st-Completed">${lang === "bn" ? d.statusBn : d.status}</span> </div>`).join("");
+      document.querySelectorAll(".bd-corridor").forEach(el => {
+        const zone = el.id.replace("corr-", "");
+        el.classList.toggle("focused", selectedDivision === zone);
+        el.classList.toggle("dimmed", selectedDivision !== "ALL" && selectedDivision !== zone);
+      });
+      document.querySelectorAll(".node-group").forEach(el => {
+        const zone = el.id.replace("node-", "");
+        el.classList.toggle("focused", selectedDivision === zone);
+        el.classList.toggle("dimmed", selectedDivision !== "ALL" && selectedDivision !== zone && zone !== "Dhaka");
+      });
+      document.getElementById("divCards").innerHTML = activeCards.map(d => `
+        <div class="div-card ${selectedDivision === d.name ? "active" : ""}" onclick="selectDiv('${d.name}')">
+          <div><strong>${lang === "bn" ? d.bn : d.name}</strong><div style="font-size:0.71rem;color:var(--muted);">${d.parcels.toLocaleString()} ${t.parcels}</div></div>
+          <span class="st-pill st-Completed">${lang === "bn" ? d.statusBn : d.status}</span>
+        </div>`).join("");
     }
-    function selectDiv(name, manual = false) { if (manual) { autoTour = false; document.getElementById("btnToggleTour").textContent = lang === "bn" ? "⏸ অটো সাইকেল: বন্ধ" : "⏸ Auto Cycle: OFF"; } selectedDivision = name; renderDivisions(); }
-    setInterval(() => { if (!autoTour || activeTab !== "dashboard") return; selectedDivision = DIVISIONS[tourIndex % DIVISIONS.length].name; tourIndex++; renderDivisions(); }, 2400);
+    function selectDiv(name) { selectedDivision = name; renderDivisions(); }
 
-    function filtered() { const d = document.getElementById("filterDate").value, c = document.getElementById("filterCat").value, q = document.getElementById("searchBox").value.trim().toLowerCase(); return rows.filter(r => { if (d !== "ALL" && r.date !== d) return false; if (c !== "ALL" && r.cat !== c) return false; if (statusFilter !== "ALL" && r.status !== statusFilter) return false; if (q && !`${r.date} ${r.cat} ${r.empName} ${r.empNameBn || ""} ${r.empId} ${r.desc} ${r.descBn || ""} ${r.status}`.toLowerCase().includes(q)) return false; return true; }); }
-    function getReportSelection() { const scope = document.getElementById("reportScope").value; if (scope === "ALL") return { list: [...rows], tag: "All_Dates", label: lang === "bn" ? "সব তারিখ" : "All Dates" }; if (scope === "SINGLE") { const d = document.getElementById("reportSingleDate").value; return { list: rows.filter(r => r.date === d), tag: d || "Selected_Date", label: d ? fmtDate(d) : (lang === "bn" ? "নির্বাচিত তারিখ" : "Selected Date") }; } if (scope === "RANGE") { let from = document.getElementById("reportFromDate").value, to = document.getElementById("reportToDate").value; if (from && to && from > to) [from, to] = [to, from]; return { list: rows.filter(r => (!from || r.date >= from) && (!to || r.date <= to)), tag: `${from || "Start"}_to_${to || "End"}`, label: `${from ? fmtDate(from) : "Start"} → ${to ? fmtDate(to) : "End"}` }; } const fDate = document.getElementById("filterDate").value; return { list: filtered(), tag: fDate === "ALL" ? "Filtered" : fDate, label: fDate === "ALL" ? (lang === "bn" ? "ফিল্টারকৃত" : "Current Filter") : fmtDate(fDate) }; }
-    function fmtDate(iso) { if (!iso) return ""; const p = iso.split("-"); if (p.length < 3) return iso; const mEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; const mBn = ["জানু","ফেব্রু","মার্চ","এপ্রি","মে","জুন","জুলা","আগ","সেপ্ট","অক্টো","নভে","ডিসে"]; return `${Number(p[2])} ${lang === "bn" ? mBn[Math.max(0, Math.min(11, Number(p[1]) - 1))] : mEn[Math.max(0, Math.min(11, Number(p[1]) - 1))]} ${p[0]}`; }
+    function filtered() {
+      const d = document.getElementById("filterDate").value, c = document.getElementById("filterCat").value, q = document.getElementById("searchBox").value.trim().toLowerCase();
+      return rows.filter(r => {
+        if (d !== "ALL" && r.date !== d) return false;
+        if (c !== "ALL" && r.cat !== c) return false;
+        if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
+        if (q && !`${r.date} ${r.cat} ${r.empName} ${r.empNameBn || ""} ${r.empId} ${r.desc} ${r.descBn || ""} ${r.status}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function getReportSelection() {
+      const scope = document.getElementById("reportScope").value;
+      if (scope === "ALL") return { list: [...rows], tag: "All_Dates", label: lang === "bn" ? "সব তারিখ" : "All Dates" };
+      if (scope === "SINGLE") {
+        const d = document.getElementById("reportSingleDate").value;
+        return { list: rows.filter(r => r.date === d), tag: d || "Selected_Date", label: d ? fmtDate(d) : (lang === "bn" ? "নির্বাচিত তারিখ" : "Selected Date") };
+      }
+      if (scope === "RANGE") {
+        let from = document.getElementById("reportFromDate").value, to = document.getElementById("reportToDate").value;
+        if (from && to && from > to) [from, to] = [to, from];
+        return { list: rows.filter(r => (!from || r.date >= from) && (!to || r.date <= to)), tag: `${from || "Start"}_to_${to || "End"}`, label: `${from ? fmtDate(from) : "Start"} → ${to ? fmtDate(to) : "End"}` };
+      }
+      const fDate = document.getElementById("filterDate").value;
+      return { list: filtered(), tag: fDate === "ALL" ? "Filtered" : fDate, label: fDate === "ALL" ? (lang === "bn" ? "ফিল্টারকৃত" : "Current Filter") : fmtDate(fDate) };
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const p = iso.split("-"); if (p.length < 3) return iso;
+      const mEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const mBn = ["জানু","ফেব্রু","মার্চ","এপ্রি","মে","জুন","জুলা","আগ","সেপ্ট","অক্টো","নভে","ডিসে"];
+      return `${Number(p[2])} ${lang === "bn" ? mBn[Math.max(0, Math.min(11, Number(p[1]) - 1))] : mEn[Math.max(0, Math.min(11, Number(p[1]) - 1))]} ${p[0]}`;
+    }
     const statusLabel = st => lang !== "bn" ? st : st === "Completed" ? "সম্পন্ন" : st === "In Progress" ? "চলমান" : "অপেক্ষমাণ";
-    function render() { const t = I18N[lang], list = filtered(); document.getElementById("logCount").textContent = rows.length; document.getElementById("recordsBadge").textContent = `${list.length} ${t.records}`; const total = list.reduce((a, b) => a + Number(b.count || 0), 0); const doneList = list.filter(r => r.status === "Completed"), progList = list.filter(r => r.status === "In Progress"), pendList = list.filter(r => r.status === "Pending"); const done = doneList.reduce((a, b) => a + Number(b.count || 0), 0), prog = progList.reduce((a, b) => a + Number(b.count || 0), 0), pend = pendList.reduce((a, b) => a + Number(b.count || 0), 0); const rate = total ? Math.round((done / total) * 100) : 0; document.getElementById("kpiTotal").textContent = total; document.getElementById("kpiEntries").textContent = list.length; document.getElementById("kpiDone").textContent = done; document.getElementById("kpiDoneTasks").textContent = doneList.length; document.getElementById("kpiActive").textContent = prog + pend; document.getElementById("kpiActiveTasks").textContent = progList.length + pendList.length; document.getElementById("kpiRate").textContent = `${rate}%`; document.getElementById("kpiBar").style.width = `${rate}%`; document.getElementById("stCompleted").textContent = done; document.getElementById("stProgress").textContent = prog; document.getElementById("stPending").textContent = pend; const colors = ["#0284c7","#ef4444","#10b981","#6366f1","#f59e0b","#06b6d4"]; const vals = CATS.map(c => list.filter(r => r.cat === c).reduce((a, b) => a + Number(b.count || 0), 0)); const maxV = Math.max(16, ...vals); document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i] / maxV) * 84)}px;background:${colors[i]};"></div></div><div class="bar-label">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</div></div>`).join("")}</div>`; const circ = 2 * Math.PI * 72, sum = Math.max(1, done + prog + pend); const dLen = (done / sum) * circ, pLen = (prog / sum) * circ, peLen = (pend / sum) * circ; document.getElementById("donutSvg").innerHTML = ` <circle cx="110" cy="110" r="72" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="26" /> <circle cx="110" cy="110" r="72" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="${dLen} ${circ}" transform="rotate(-90 110 110)" /> <circle cx="110" cy="110" r="72" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="${pLen} ${circ}" stroke-dashoffset="${-dLen}" transform="rotate(-90 110 110)" /> <circle cx="110" cy="110" r="72" fill="none" stroke="#ef4444" stroke-width="26" stroke-dasharray="${peLen} ${circ}" stroke-dashoffset="${-(dLen + pLen)}" transform="rotate(-90 110 110)" /> `; if (!list.length) { document.getElementById("rowsBody").innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">${t.noRecords}</td></tr>`; return; } document.getElementById("rowsBody").innerHTML = list.map(r => ` <tr> <td>${fmtDate(r.date)}</td> <td><span class="cat-pill">${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</span></td> <td><strong>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</strong></td> <td><span class="pill-count">${r.empId}</span></td> <td style="max-width:340px;">${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td> <td><strong style="color:var(--accent-glow);">${r.count}</strong></td> <td><button class="st-pill ${statusClass(r.status)}" type="button" onclick="cycleStatus(${r.id})">● ${statusLabel(r.status)}</button></td> <td class="no-print"><button class="icon-btn" type="button" onclick="editRow(${r.id})" title="Edit">✎</button><button class="icon-btn" type="button" onclick="deleteRow(${r.id})" title="Delete">🗑</button></td> </tr>`).join(""); }
-    async function cycleStatus(id) { const order = ["Pending", "In Progress", "Completed"], item = rows.find(r => r.id === id); if (!item) return; item.status = order[(order.indexOf(item.status) + 1) % order.length]; await upsertRowCloud(item); render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated."); }
-    function editRow(id) { const item = rows.find(r => r.id === id); if (!item) return; editingId = id; document.getElementById("entryModalTitle").textContent = lang === "bn" ? "কাজ সম্পাদনা করুন" : "Edit Work Log"; document.getElementById("mDate").value = item.date; document.getElementById("mCat").value = item.cat; document.getElementById("mEmpName").value = lang === "bn" ? (item.empNameBn || item.empName) : (item.empName || item.empNameBn); document.getElementById("mEmpId").value = item.empId; document.getElementById("mCount").value = item.count; document.getElementById("mStatus").value = item.status; document.getElementById("mDesc").value = lang === "bn" ? (item.descBn || item.desc) : (item.desc || item.descBn); document.getElementById("entryModal").classList.remove("hidden"); }
-    async function deleteRow(id) { rows = rows.filter(r => r.id !== id); await deleteRowCloud(id); syncDateSelectors(true); render(); toast(lang === "bn" ? "এন্ট্রি মুছে ফেলা হয়েছে।" : "Entry removed."); }
-    function applyPrintPageSetup() { const paper = document.getElementById("printPaper").value || "A4", orient = document.getElementById("printOrient").value || "portrait"; document.getElementById("dynamicPrintStyle").textContent = `@page { size: ${paper} ${orient}; margin: 12mm; }`; return { paper, orient }; }
-    function buildReportHtml(list, metaLabel = "") { const t = I18N[lang], p = getActiveProfile(), { paper, orient } = applyPrintPageSetup(); const total = list.reduce((a, b) => a + Number(b.count || 0), 0); const done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0); const roleLine = p.department ? `${p.designation}, ${p.department}` : p.designation; const body = ` <div class="report-header-bar" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:12px;"> <div> <h2 style="margin:0;">${lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD."}</h2> <p style="margin:2px 0 0;font-weight:700;color:var(--accent-glow);">${lang === "bn" ? `দৈনিক এইচআর কাজের রিপোর্ট • ${p.name} (${roleLine})` : `Daily Work Report • ${p.name} (${roleLine})`}</p> ${metaLabel ? `<div style="font-size:12px;margin-top:4px;"><strong>${lang === "bn" ? "রিপোর্ট পিরিয়ড" : "Report Period"}:</strong> ${metaLabel}</div>` : ""} </div> <div style="text-align:right;font-size:12px;"> <div><strong>${lang === "bn" ? "তৈরির সময়" : "Generated"}:</strong> ${new Date().toLocaleString()}</div> <div><strong>${t.kpiTotal}:</strong> ${total} | <strong>${t.kpiDone}:</strong> ${done} | <strong>${t.kpiActive}:</strong> ${total - done}</div> </div> </div> <table> <thead><tr><th>${t.thDate}</th><th>${t.thCat}</th><th>${t.thEmp}</th><th>${t.thId}</th><th>${t.thDesc}</th><th>${t.thCount}</th><th>${t.thStatus}</th></tr></thead> <tbody>${list.length ? list.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</td><td>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</td><td>${r.empId}</td><td>${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td><td>${r.count}</td><td>${statusLabel(r.status)}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;">${lang === "bn" ? "নির্বাচিত তারিখে কোনো রিপোর্ট পাওয়া যায়নি।" : "No work records found for the selected date."}</td></tr>`}</tbody> </table> <div class="sig-grid"> <div class="sig-box"><div class="sig-line">${t.prepLabel}: ${t.prepName}</div><div class="sig-role">${t.prepRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div> <div class="sig-box right"><div class="sig-line">${t.appLabel}</div><div class="sig-role">${t.appRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div> </div> <p class="report-foot">${t.reportFooter}</p>`; const full = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>AJR Report</title><style>@page{size:${paper} ${orient};margin:12mm;}body{font-family:Arial,sans-serif;padding:16px;background:#ffffff;color:#0f172a;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#e0f2fe;color:#071e3d;}.sig-grid{display:flex;justify-content:space-between;gap:32px;margin-top:44px;}.sig-box{flex:1 1 220px;}.sig-box.right{text-align:right;}.sig-line{border-top:1.5px solid #0f172a;padding-top:6px;font-size:13px;font-weight:700;}.sig-role{font-size:11px;color:#475569;margin-top:2px;}.report-foot{margin-top:16px;text-align:center;font-size:9.5px;line-height:1.35;color:#475569;white-space:pre-line;}@media print{html,body{background:#ffffff!important;color:#000000!important;padding:0!important;}*{background:transparent!important;color:#000000!important;box-shadow:none!important;}th,td{border:1px solid #000000!important;color:#000000!important;}th{background:#f2f2f2!important;}.sig-line{border-top:1px solid #000000!important;}.report-foot{font-size:9px!important;color:#222222!important;}}</style></head><body>${body}</body></html>`; return { body, full }; }
-    function syncScopeControls() { const scope = document.getElementById("reportScope").value; document.getElementById("reportSingleDate").classList.toggle("hidden", scope !== "SINGLE"); const isRange = scope === "RANGE"; document.getElementById("reportFromDate").classList.toggle("hidden", !isRange); document.getElementById("reportToDate").classList.toggle("hidden", !isRange); }
-    function refreshPrintPreview() { syncScopeControls(); const { list, label } = getReportSelection(); document.getElementById("printRecordCount").textContent = `${list.length} ${I18N[lang].records}`; document.getElementById("printBody").innerHTML = buildReportHtml(list, label).body; }
-    function openPrintModal(defaultScope = "FILTERED") { syncDateSelectors(); const fDate = document.getElementById("filterDate").value, scopeSel = document.getElementById("reportScope"); if (defaultScope === "SINGLE" && fDate !== "ALL") { scopeSel.value = "SINGLE"; document.getElementById("reportSingleDate").value = fDate; } else scopeSel.value = defaultScope; refreshPrintPreview(); document.getElementById("printModal").classList.remove("hidden"); }
-    function openPrintTab() { const { list, label } = getReportSelection(); if (!list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; } const { full } = buildReportHtml(list, label); const out = full.replace("</body>", "<script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},220);<\/script></body>"); const url = URL.createObjectURL(new Blob([out], { type: "text/html;charset=utf-8;" })); const win = window.open(url, "_blank", "noopener,noreferrer"); if (!win) toast(lang === "bn" ? "পপ-আপ ব্লকড। ডাউনলোড HTML ব্যবহার করুন।" : "Pop-up blocked. Use Download HTML."); setTimeout(() => URL.revokeObjectURL(url), 15000); }
-    function exportCsvForSelection() { const t = I18N[lang], { list, tag } = getReportSelection(); if (!list.length) { toast(lang === "bn" ? "এক্সপোর্ট করার মতো কোনো ডাটা নেই।" : "No records to export for selected date."); return; } const lines = [[t.thDate, t.thCat, t.thEmp, t.thId, t.thDesc, t.thCount, t.thStatus], ...list.map(r => [r.date, lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en, lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn)), r.empId, lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn)), r.count, statusLabel(r.status)])].map(l => l.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")); const csv = "\uFEFF" + lines.join("\n"), fname = `AJR_Daily_Work_Report_${tag}.csv`; if (!downloadFile(csv, "text/csv;charset=utf-8;", fname)) window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank"); }
-    function exportHtmlForSelection() { const { list, tag, label } = getReportSelection(); if (!list.length) { toast(lang === "bn" ? "ডাউনলোড করার মতো কোনো ডাটা নেই।" : "No records to download for selected date."); return; } const { full } = buildReportHtml(list, label), fname = `AJR_Daily_Work_Report_${tag}.html`; if (!downloadFile(full, "text/html;charset=utf-8;", fname)) openPrintTab(); }
-    function downloadFile(content, mime, filename) { try { const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1200); toast(`Downloaded ${filename}`); return true; } catch (e) { return false; } }
 
-    document.getElementById("btnToggleTour").addEventListener("click", () => { autoTour = !autoTour; if (autoTour) selectedDivision = DIVISIONS[tourIndex % DIVISIONS.length].name; applyLanguage(); });
+    function render() {
+      const t = I18N[lang], list = filtered();
+      document.getElementById("logCount").textContent = rows.length;
+      document.getElementById("recordsBadge").textContent = `${list.length} ${t.records}`;
+      const total = list.reduce((a, b) => a + Number(b.count || 0), 0);
+      const doneList = list.filter(r => r.status === "Completed"), progList = list.filter(r => r.status === "In Progress"), pendList = list.filter(r => r.status === "Pending");
+      const done = doneList.reduce((a, b) => a + Number(b.count || 0), 0), prog = progList.reduce((a, b) => a + Number(b.count || 0), 0), pend = pendList.reduce((a, b) => a + Number(b.count || 0), 0);
+      const rate = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("kpiTotal").textContent = total; document.getElementById("kpiEntries").textContent = list.length;
+      document.getElementById("kpiDone").textContent = done; document.getElementById("kpiDoneTasks").textContent = doneList.length;
+      document.getElementById("kpiActive").textContent = prog + pend; document.getElementById("kpiActiveTasks").textContent = progList.length + pendList.length;
+      document.getElementById("kpiRate").textContent = `${rate}%`; document.getElementById("kpiBar").style.width = `${rate}%`;
+      document.getElementById("stCompleted").textContent = done; document.getElementById("stProgress").textContent = prog; document.getElementById("stPending").textContent = pend;
+
+      const colors = ["#0284c7","#ef4444","#10b981","#6366f1","#f59e0b","#06b6d4"];
+      const vals = CATS.map(c => list.filter(r => r.cat === c).reduce((a, b) => a + Number(b.count || 0), 0));
+      const maxV = Math.max(16, ...vals);
+      document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i] / maxV) * 84)}px;background:${colors[i]};"></div></div><div class="bar-label">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</div></div>`).join("")}</div>`;
+
+      const circ = 2 * Math.PI * 72, sum = Math.max(1, done + prog + pend);
+      const dLen = (done / sum) * circ, pLen = (prog / sum) * circ, peLen = (pend / sum) * circ;
+      document.getElementById("donutSvg").innerHTML = `
+        <circle cx="110" cy="110" r="72" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="26" />
+        <circle cx="110" cy="110" r="72" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="${dLen} ${circ}" transform="rotate(-90 110 110)" />
+        <circle cx="110" cy="110" r="72" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="${pLen} ${circ}" stroke-dashoffset="${-dLen}" transform="rotate(-90 110 110)" />
+        <circle cx="110" cy="110" r="72" fill="none" stroke="#ef4444" stroke-width="26" stroke-dasharray="${peLen} ${circ}" stroke-dashoffset="${-(dLen + pLen)}" transform="rotate(-90 110 110)" />
+      `;
+
+      if (!list.length) {
+        document.getElementById("rowsBody").innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">${t.noRecords}</td></tr>`;
+        return;
+      }
+      document.getElementById("rowsBody").innerHTML = list.map(r => `
+        <tr>
+          <td>${fmtDate(r.date)}</td>
+          <td><span class="cat-pill">${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</span></td>
+          <td><strong>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</strong></td>
+          <td><span class="pill-count">${r.empId}</span></td>
+          <td style="max-width:340px;">${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td>
+          <td><strong style="color:var(--accent-glow);">${r.count}</strong></td>
+          <td><button class="st-pill ${statusClass(r.status)}" type="button" onclick="cycleStatus(${r.id})">● ${statusLabel(r.status)}</button></td>
+          <td class="no-print"><button class="icon-btn" type="button" onclick="editRow(${r.id})" title="Edit">✎</button><button class="icon-btn" type="button" onclick="deleteRow(${r.id})" title="Delete">🗑</button></td>
+        </tr>`).join("");
+    }
+
+    async function cycleStatus(id) {
+      const order = ["Pending", "In Progress", "Completed"], item = rows.find(r => r.id === id);
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      await upsertRowCloud(item);
+      render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated.");
+    }
+    function editRow(id) {
+      const item = rows.find(r => r.id === id); if (!item) return;
+      editingId = id;
+      document.getElementById("entryModalTitle").textContent = lang === "bn" ? "কাজ সম্পাদনা করুন" : "Edit Work Log";
+      document.getElementById("mDate").value = item.date; document.getElementById("mCat").value = item.cat;
+      document.getElementById("mEmpName").value = lang === "bn" ? (item.empNameBn || item.empName) : (item.empName || item.empNameBn);
+      document.getElementById("mEmpId").value = item.empId; document.getElementById("mCount").value = item.count; document.getElementById("mStatus").value = item.status;
+      document.getElementById("mDesc").value = lang === "bn" ? (item.descBn || item.desc) : (item.desc || item.descBn);
+      document.getElementById("entryModal").classList.remove("hidden");
+    }
+    async function deleteRow(id) {
+      rows = rows.filter(r => r.id !== id);
+      await deleteRowCloud(id);
+      syncDateSelectors(true); render(); toast(lang === "bn" ? "এন্ট্রি মুছে ফেলা হয়েছে।" : "Entry removed.");
+    }
+
+    function applyPrintPageSetup() {
+      const paper = document.getElementById("printPaper").value || "A4", orient = document.getElementById("printOrient").value || "portrait";
+      document.getElementById("dynamicPrintStyle").textContent = `@page { size: ${paper} ${orient}; margin: 12mm; }`;
+      return { paper, orient };
+    }
+
+    function buildReportHtml(list, metaLabel = "") {
+      const t = I18N[lang], p = getActiveProfile(), { paper, orient } = applyPrintPageSetup();
+      const total = list.reduce((a, b) => a + Number(b.count || 0), 0);
+      const done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0);
+      const roleLine = p.department ? `${p.designation}, ${p.department}` : p.designation;
+      const body = `
+        <div class="report-header-bar" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">${lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD."}</h2>
+            <p style="margin:2px 0 0;font-weight:700;color:var(--accent-glow);">${lang === "bn" ? `দৈনিক এইচআর কাজের রিপোর্ট • ${p.name} (${roleLine})` : `Daily Work Report • ${p.name} (${roleLine})`}</p>
+            ${metaLabel ? `<div style="font-size:12px;margin-top:4px;"><strong>${lang === "bn" ? "রিপোর্ট পিরিয়ড" : "Report Period"}:</strong> ${metaLabel}</div>` : ""}
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div><strong>${lang === "bn" ? "তৈরির সময়" : "Generated"}:</strong> ${new Date().toLocaleString()}</div>
+            <div><strong>${t.kpiTotal}:</strong> ${total} | <strong>${t.kpiDone}:</strong> ${done} | <strong>${t.kpiActive}:</strong> ${total - done}</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>${t.thDate}</th><th>${t.thCat}</th><th>${t.thEmp}</th><th>${t.thId}</th><th>${t.thDesc}</th><th>${t.thCount}</th><th>${t.thStatus}</th></tr></thead>
+          <tbody>${list.length ? list.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</td><td>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</td><td>${r.empId}</td><td>${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td><td>${r.count}</td><td>${statusLabel(r.status)}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;">${lang === "bn" ? "নির্বাচিত তারিখে কোনো রিপোর্ট পাওয়া যায়নি।" : "No work records found for the selected date."}</td></tr>`}</tbody>
+        </table>
+        <div class="sig-grid">
+          <div class="sig-box"><div class="sig-line">${t.prepLabel}: ${t.prepName}</div><div class="sig-role">${t.prepRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div>
+          <div class="sig-box right"><div class="sig-line">${t.appLabel}</div><div class="sig-role">${t.appRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div>
+        </div>
+        <p class="report-foot">${t.reportFooter}</p>`;
+      const full = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>AJR Report</title><style>@page{size:${paper} ${orient};margin:12mm;}body{font-family:Arial,sans-serif;padding:16px;background:#ffffff;color:#0f172a;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#e0f2fe;color:#071e3d;}.sig-grid{display:flex;justify-content:space-between;gap:32px;margin-top:44px;}.sig-box{flex:1 1 220px;}.sig-box.right{text-align:right;}.sig-line{border-top:1.5px solid #0f172a;padding-top:6px;font-size:13px;font-weight:700;}.sig-role{font-size:11px;color:#475569;margin-top:2px;}.report-foot{margin-top:16px;text-align:center;font-size:9.5px;line-height:1.35;color:#475569;white-space:pre-line;}@media print{html,body{background:#ffffff!important;color:#000000!important;padding:0!important;}*{background:transparent!important;color:#000000!important;box-shadow:none!important;}th,td{border:1px solid #000000!important;color:#000000!important;}th{background:#f2f2f2!important;}.sig-line{border-top:1px solid #000000!important;}.report-foot{font-size:9px!important;color:#222222!important;}}</style></head><body>${body}</body></html>`;
+      return { body, full };
+    }
+
+    function syncScopeControls() {
+      const scope = document.getElementById("reportScope").value;
+      document.getElementById("reportSingleDate").classList.toggle("hidden", scope !== "SINGLE");
+      const isRange = scope === "RANGE";
+      document.getElementById("reportFromDate").classList.toggle("hidden", !isRange);
+      document.getElementById("reportToDate").classList.toggle("hidden", !isRange);
+    }
+    function refreshPrintPreview() {
+      syncScopeControls();
+      const { list, label } = getReportSelection();
+      document.getElementById("printRecordCount").textContent = `${list.length} ${I18N[lang].records}`;
+      document.getElementById("printBody").innerHTML = buildReportHtml(list, label).body;
+    }
+    function openPrintModal(defaultScope = "FILTERED") {
+      syncDateSelectors();
+      const fDate = document.getElementById("filterDate").value, scopeSel = document.getElementById("reportScope");
+      if (defaultScope === "SINGLE" && fDate !== "ALL") { scopeSel.value = "SINGLE"; document.getElementById("reportSingleDate").value = fDate; }
+      else scopeSel.value = defaultScope;
+      refreshPrintPreview(); document.getElementById("printModal").classList.remove("hidden");
+    }
+    function openPrintTab() {
+      const { list, label } = getReportSelection();
+      if (!list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; }
+      const { full } = buildReportHtml(list, label);
+      const out = full.replace("</body>", "<script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},220);<\/script></body>");
+      const url = URL.createObjectURL(new Blob([out], { type: "text/html;charset=utf-8;" }));
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) toast(lang === "bn" ? "পপ-আপ ব্লকড। ডাউনলোড HTML ব্যবহার করুন।" : "Pop-up blocked. Use Download HTML.");
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    }
+    function exportCsvForSelection() {
+      const t = I18N[lang], { list, tag } = getReportSelection();
+      if (!list.length) { toast(lang === "bn" ? "এক্সপোর্ট করার মতো কোনো ডাটা নেই।" : "No records to export for selected date."); return; }
+      const lines = [[t.thDate, t.thCat, t.thEmp, t.thId, t.thDesc, t.thCount, t.thStatus], ...list.map(r => [r.date, lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en, lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn)), r.empId, lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn)), r.count, statusLabel(r.status)])].map(l => l.map(v => `"${String(v).replaceAll('"', '""')}"`).join(","));
+      const csv = "\uFEFF" + lines.join("\n"), fname = `AJR_Daily_Work_Report_${tag}.csv`;
+      if (!downloadFile(csv, "text/csv;charset=utf-8;", fname)) window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank");
+    }
+    function exportHtmlForSelection() {
+      const { list, tag, label } = getReportSelection();
+      if (!list.length) { toast(lang === "bn" ? "ডাউনলোড করার মতো কোনো ডাটা নেই।" : "No records to download for selected date."); return; }
+      const { full } = buildReportHtml(list, label), fname = `AJR_Daily_Work_Report_${tag}.html`;
+      if (!downloadFile(full, "text/html;charset=utf-8;", fname)) openPrintTab();
+    }
+    function downloadFile(content, mime, filename) {
+      try {
+        const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200); toast(`Downloaded ${filename}`); return true;
+      } catch (e) { return false; }
+    }
+
     document.getElementById("btnOpenManual").addEventListener("click", openManualModal);
     document.getElementById("btnCloseManual").addEventListener("click", closeManualModal);
     document.getElementById("btnCloseManualTop").addEventListener("click", closeManualModal);
+
     document.getElementById("authTabLogin").addEventListener("click", () => switchAuthMode("login"));
     document.getElementById("authTabSignup").addEventListener("click", () => switchAuthMode("signup"));
-    document.getElementById("authForm").addEventListener("submit", async e => { e.preventDefault(); if (!sbClient) { setAuthMsg("Supabase key/SDK check korun.", true); return; } const email = document.getElementById("authEmail").value.trim(); const password = document.getElementById("authPassword").value; setAuthMsg("Processing..."); if (authMode === "signup") { pendingManualForNewUser = true; const { data, error } = await sbClient.auth.signUp({ email, password, options: { emailRedirectTo: SITE_REDIRECT_URL, data: { full_name: document.getElementById("authName").value.trim(), designation: document.getElementById("authDesig").value.trim(), emp_id: document.getElementById("authEmpId").value.trim().toUpperCase(), department: document.getElementById("authDept").value.trim() } } }); if (error) { pendingManualForNewUser = false; setAuthMsg(error.message, true); return; } if (data?.session) { await applyAuthUi(data.session); return; } document.getElementById("otpBox").classList.remove("hidden"); setAuthMsg("Account created. Gmail-e code/link check korun ba OTP verify korun."); } else { const { data, error } = await sbClient.auth.signInWithPassword({ email, password }); if (error) { setAuthMsg(error.message, true); return; } await applyAuthUi(data.session); } });
-    document.getElementById("btnVerifyOtp").addEventListener("click", async () => { if (!sbClient) return; const email = document.getElementById("authEmail").value.trim(); const token = document.getElementById("authOtp").value.trim(); const { data, error } = await sbClient.auth.verifyOtp({ email, token, type: "signup" }); if (error) { setAuthMsg(error.message, true); return; } await applyAuthUi(data.session); });
-    document.getElementById("btnSignOut").addEventListener("click", async () => { if (sbClient) await sbClient.auth.signOut(); await applyAuthUi(null); });
+    document.getElementById("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!sbClient) { setAuthMsg("Supabase key/SDK check korun.", true); return; }
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      setAuthMsg("Processing...");
+      if (authMode === "signup") {
+        pendingManualForNewUser = true;
+        const { data, error } = await sbClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: SITE_REDIRECT_URL,
+            data: {
+              full_name: document.getElementById("authName").value.trim(),
+              designation: document.getElementById("authDesig").value.trim(),
+              emp_id: document.getElementById("authEmpId").value.trim().toUpperCase(),
+              department: document.getElementById("authDept").value.trim()
+            }
+          }
+        });
+        if (error) { pendingManualForNewUser = false; setAuthMsg(error.message, true); return; }
+        if (data?.session) { await applyAuthUi(data.session); return; }
+        document.getElementById("otpBox").classList.remove("hidden");
+        setAuthMsg("Account created. Gmail-e code/link check korun ba OTP verify korun.");
+      } else {
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error) { setAuthMsg(error.message, true); return; }
+        await applyAuthUi(data.session);
+      }
+    });
+    document.getElementById("btnVerifyOtp").addEventListener("click", async () => {
+      if (!sbClient) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const token = document.getElementById("authOtp").value.trim();
+      const { data, error } = await sbClient.auth.verifyOtp({ email, token, type: "signup" });
+      if (error) { setAuthMsg(error.message, true); return; }
+      await applyAuthUi(data.session);
+    });
+    document.getElementById("btnSignOut").addEventListener("click", async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      await applyAuthUi(null);
+    });
+
     document.getElementById("btnLangEn").addEventListener("click", () => { lang = "en"; applyLanguage(); });
     document.getElementById("btnLangBn").addEventListener("click", () => { lang = "bn"; applyLanguage(); });
     document.getElementById("btnTheme").addEventListener("click", () => { document.body.classList.toggle("ajr-brand-mode"); applyLanguage(); });
-    document.querySelectorAll(".st-filter-btn").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); statusFilter = btn.dataset.status; render(); }));
-    document.getElementById("btnResetData").addEventListener("click", () => { statusFilter = "ALL"; document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL")); document.getElementById("filterDate").value = "ALL"; document.getElementById("filterCat").value = "ALL"; document.getElementById("searchBox").value = ""; selectedDivision = "ALL"; syncDateSelectors(true); renderDivisions(); render(); if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview(); toast(lang === "bn" ? "ফিল্টার ডিফল্টে ফিরেছে (কোনো ডাটা মোছেনি)।" : "Filters reset to default (no data deleted)."); });
-    document.getElementById("btnCopySummary").addEventListener("click", async () => { const list = filtered(), total = list.reduce((a, b) => a + Number(b.count || 0), 0), done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0); const text = lang === "bn" ? `এজেআর পার্সেল সারসংক্ষেপ: ${list.length} এন্ট্রি, ${total} ফাইল/কাজ, ${done} সম্পন্ন।` : `AJR Parcel & Courier Service Ltd. Daily HR Summary: ${list.length} entries, ${total} files/tasks, ${done} completed.`; try { await navigator.clipboard.writeText(text); toast(lang === "bn" ? "সারসংক্ষেপ কপি হয়েছে।" : "Summary copied."); } catch (e) { toast("Copy not permitted in iframe."); } });
-    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => { if (!btn.dataset.tab) return; document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); activeTab = btn.dataset.tab; document.getElementById("dashboardCharts").classList.toggle("hidden", activeTab !== "dashboard"); applyLanguage(); }));
+    document.querySelectorAll(".st-filter-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); statusFilter = btn.dataset.status; render();
+    }));
+
+    document.getElementById("btnResetData").addEventListener("click", () => {
+      statusFilter = "ALL";
+      document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL"));
+      document.getElementById("filterDate").value = "ALL";
+      document.getElementById("filterCat").value = "ALL";
+      document.getElementById("searchBox").value = "";
+      selectedDivision = "ALL";
+      syncDateSelectors(true);
+      renderDivisions();
+      render();
+      if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
+      toast(lang === "bn" ? "ফিল্টার ডিফল্টে ফিরেছে (কোনো ডাটা মোছেনি)।" : "Filters reset to default (no data deleted).");
+    });
+
+    document.getElementById("btnCopySummary").addEventListener("click", async () => {
+      const list = filtered(), total = list.reduce((a, b) => a + Number(b.count || 0), 0), done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0);
+      const text = lang === "bn" ? `এজেআর পার্সেল সারসংক্ষেপ: ${list.length} এন্ট্রি, ${total} ফাইল/কাজ, ${done} সম্পন্ন।` : `AJR Parcel & Courier Service Ltd. Daily HR Summary: ${list.length} entries, ${total} files/tasks, ${done} completed.`;
+      try { await navigator.clipboard.writeText(text); toast(lang === "bn" ? "সারসংক্ষেপ কপি হয়েছে।" : "Summary copied."); } catch (e) { toast("Copy not permitted in iframe."); }
+    });
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+      if (!btn.dataset.tab) return;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+      activeTab = btn.dataset.tab; document.getElementById("dashboardCharts").classList.toggle("hidden", activeTab !== "dashboard"); applyLanguage();
+    }));
     ["filterDate", "filterCat", "searchBox"].forEach(id => { document.getElementById(id).addEventListener("input", render); document.getElementById(id).addEventListener("change", render); });
-    document.getElementById("btnOpenAdd").addEventListener("click", () => { editingId = null; document.getElementById("entryModalTitle").textContent = lang === "bn" ? "নতুন কাজ যোগ করুন" : "Add Work Log"; document.getElementById("entryForm").reset(); document.getElementById("mDate").value = new Date().toISOString().slice(0, 10); document.getElementById("mCount").value = 1; document.getElementById("entryModal").classList.remove("hidden"); });
+    document.getElementById("btnOpenAdd").addEventListener("click", () => {
+      editingId = null; document.getElementById("entryModalTitle").textContent = lang === "bn" ? "নতুন কাজ যোগ করুন" : "Add Work Log";
+      document.getElementById("entryForm").reset(); document.getElementById("mDate").value = new Date().toISOString().slice(0, 10); document.getElementById("mCount").value = 1;
+      document.getElementById("entryModal").classList.remove("hidden");
+    });
     ["btnCloseEntry", "btnCancelEntry"].forEach(id => document.getElementById(id).addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden")));
-    document.getElementById("entryForm").addEventListener("submit", async e => { e.preventDefault(); const rawEmp = document.getElementById("mEmpName").value.trim(), rawDesc = document.getElementById("mDesc").value.trim(); const payload = { date: document.getElementById("mDate").value, cat: document.getElementById("mCat").value, empName: transliterateToEn(rawEmp), empNameBn: transliterateToBn(rawEmp), empId: document.getElementById("mEmpId").value.trim().toUpperCase(), count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value, desc: transliterateToEn(rawDesc), descBn: transliterateToBn(rawDesc) }; let targetItem; if (editingId) { targetItem = { id: editingId, ...payload }; rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r); toast(lang === "bn" ? "এন্ট্রি আপডেট হয়েছে।" : "Entry updated."); } else { targetItem = { id: Date.now(), ...payload }; rows.unshift(targetItem); toast(lang === "bn" ? "নতুন লগ যুক্ত হয়েছে।" : "New work log added."); } await upsertRowCloud(targetItem); syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render(); });
+    document.getElementById("entryForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const rawEmp = document.getElementById("mEmpName").value.trim(), rawDesc = document.getElementById("mDesc").value.trim();
+      const payload = { date: document.getElementById("mDate").value, cat: document.getElementById("mCat").value, empName: transliterateToEn(rawEmp), empNameBn: transliterateToBn(rawEmp), empId: document.getElementById("mEmpId").value.trim().toUpperCase(), count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value, desc: transliterateToEn(rawDesc), descBn: transliterateToBn(rawDesc) };
+      let targetItem;
+      if (editingId) {
+        targetItem = { id: editingId, ...payload };
+        rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r);
+        toast(lang === "bn" ? "এন্ট্রি আপডেট হয়েছে।" : "Entry updated.");
+      } else {
+        targetItem = { id: Date.now(), ...payload };
+        rows.unshift(targetItem);
+        toast(lang === "bn" ? "নতুন লগ যুক্ত হয়েছে।" : "New work log added.");
+      }
+      await upsertRowCloud(targetItem);
+      syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render();
+    });
     document.getElementById("btnExportCsv").addEventListener("click", exportCsvForSelection);
     document.getElementById("btnDownloadReport").addEventListener("click", () => openPrintModal("SINGLE"));
     document.getElementById("btnPrintReport").addEventListener("click", () => openPrintModal("FILTERED"));
@@ -887,13 +1399,21 @@
     document.getElementById("entryModal").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden"); });
     document.getElementById("printModal").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden"); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") { document.getElementById("entryModal").classList.add("hidden"); document.getElementById("printModal").classList.add("hidden"); closeManualModal(); } });
-    document.getElementById("btnPrintNow").addEventListener("click", () => { refreshPrintPreview(); if (!getReportSelection().list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; } if (window.self !== window.top) { try { window.print(); } catch (e) { openPrintTab(); } } else window.print(); });
+    document.getElementById("btnPrintNow").addEventListener("click", () => {
+      refreshPrintPreview();
+      if (!getReportSelection().list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; }
+      if (window.self !== window.top) { try { window.print(); } catch (e) { openPrintTab(); } } else window.print();
+    });
     document.getElementById("btnPrintNewTab").addEventListener("click", openPrintTab);
     window.addEventListener("beforeprint", applyPrintPageSetup);
 
-    startDigitalMeshCanvas();
     applyLanguage();
-    if (sbClient) { sbClient.auth.getSession().then(({ data }) => applyAuthUi(data.session)); sbClient.auth.onAuthStateChange((_ev, session) => applyAuthUi(session)); } else { applyAuthUi(null); }
+    if (sbClient) {
+      sbClient.auth.getSession().then(({ data }) => applyAuthUi(data.session));
+      sbClient.auth.onAuthStateChange((_ev, session) => applyAuthUi(session));
+    } else {
+      applyAuthUi(null);
+    }
   </script>
 </body>
 </html>
