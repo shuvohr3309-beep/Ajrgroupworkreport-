@@ -18,16 +18,10 @@
       --accent-2: #10b981;
       --pill-bg: rgba(14,165,233,0.16);
       --pill-text: #7dd3fc;
-      --map-bg: radial-gradient(circle at 50% 42%, rgba(56,189,248,0.22), rgba(14,165,233,0.08) 52%, #030914 95%);
+      --map-bg: radial-gradient(circle at 50% 42%, rgba(56,189,248,0.24), rgba(14,165,233,0.08) 54%, #020814 95%);
       --map-border: #38bdf8;
-      --map-river: #bae6fd;
-      --map-land-1: #133666;
-      --map-land-2: #071429;
-      --map-grid: rgba(56,189,248,0.18);
-      --map-sweep-a: rgba(56,189,248,0.52);
-      --map-sweep-b: rgba(16,185,129,0.14);
       --map-label: #f8fafc;
-      --map-label-bg: rgba(2,12,27,0.82);
+      --map-label-bg: rgba(2,12,27,0.86);
       --glass: rgba(9, 18, 36, 0.94);
     }
     body.ajr-brand-mode {
@@ -44,14 +38,8 @@
       --pill-text: #075985;
       --map-bg: radial-gradient(circle at 50% 42%, #dbeafe, #eff6ff 58%, #f8fbff 95%);
       --map-border: #0284c7;
-      --map-river: #ffffff;
-      --map-land-1: #60a5fa;
-      --map-land-2: #1d4ed8;
-      --map-grid: rgba(3,105,161,0.16);
-      --map-sweep-a: rgba(2,132,199,0.34);
-      --map-sweep-b: rgba(15,118,110,0.08);
       --map-label: #0b223f;
-      --map-label-bg: rgba(255,255,255,0.92);
+      --map-label-bg: rgba(255,255,255,0.94);
       --glass: rgba(255, 255, 255, 0.96);
     }
     * { box-sizing: border-box; }
@@ -158,7 +146,17 @@
       align-items: center;
       justify-content: center;
       min-height: 490px;
-      box-shadow: inset 0 0 60px rgba(56,189,248,0.14), 0 16px 34px rgba(2, 12, 27, 0.24);
+      box-shadow: inset 0 0 70px rgba(56,189,248,0.18), 0 18px 38px rgba(2, 12, 27, 0.28);
+    }
+    .bd-map-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(56,189,248,0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,189,248,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
     }
     .bd-map-stage {
       position: relative;
@@ -169,27 +167,34 @@
     .bd-shape-halo {
       position: absolute;
       inset: 0;
-      background: url("bd-map.png") center / contain no-repeat;
-      filter: drop-shadow(0 0 14px var(--accent-glow)) drop-shadow(0 0 28px rgba(56,189,248,0.35));
-      opacity: 0.24;
+      background: url("bd-map.svg") center / contain no-repeat;
+      filter: drop-shadow(0 0 14px rgba(56,189,248,0.85)) drop-shadow(0 0 32px rgba(14,165,233,0.45));
+      opacity: 0.92;
       pointer-events: none;
+      z-index: 1;
     }
     .bd-shape-mask {
       position: absolute;
       inset: 0;
-      -webkit-mask-image: url("bd-map.png");
-      mask-image: url("bd-map.png");
+      -webkit-mask-image: url("bd-map.svg");
+      mask-image: url("bd-map.svg");
       -webkit-mask-size: contain;
       mask-size: contain;
       -webkit-mask-repeat: no-repeat;
       mask-repeat: no-repeat;
       -webkit-mask-position: center;
       mask-position: center;
-      background: linear-gradient(155deg, rgba(14,165,233,0.32), rgba(2,12,27,0.9));
+      background: linear-gradient(165deg, rgba(56,189,248,0.34), rgba(14,165,233,0.14) 55%, rgba(16,185,129,0.18));
       overflow: hidden;
+      z-index: 2;
+    }
+    .bd-shape-mask.no-mask {
+      -webkit-mask-image: none;
+      mask-image: none;
+      background: transparent;
     }
     body.ajr-brand-mode .bd-shape-mask {
-      background: linear-gradient(155deg, rgba(2,132,199,0.86), rgba(15,23,42,0.92));
+      background: linear-gradient(165deg, rgba(2,132,199,0.84), rgba(15,23,42,0.92));
     }
     #bdMeshCanvas { width: 100%; height: 100%; display: block; }
     .bd-overlay-svg {
@@ -202,15 +207,15 @@
     }
     .bd-overlay-svg .node-group { pointer-events: auto; cursor: pointer; }
 
-    .bd-corridor { stroke-dasharray: 9 6; animation: corridorFlow 1.25s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
-    .bd-corridor.dimmed { opacity: 0.18; }
-    .bd-corridor.focused { opacity: 1; stroke-width: 3.6; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+    .bd-corridor { stroke-dasharray: 9 6; animation: corridorFlow 1.15s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .bd-corridor.dimmed { opacity: 0.16; }
+    .bd-corridor.focused { opacity: 1; stroke-width: 3.8; filter: drop-shadow(0 0 8px var(--accent-glow)); }
     @keyframes corridorFlow { to { stroke-dashoffset: -30; } }
-    .div-wave { transform-box: fill-box; transform-origin: center; animation: divWaveExpand 2.4s ease-out infinite; }
-    @keyframes divWaveExpand { 0% { transform: scale(0.55); opacity: 0.92; } 100% { transform: scale(2.8); opacity: 0; } }
+    .div-wave { transform-box: fill-box; transform-origin: center; animation: divWaveExpand 2.2s ease-out infinite; }
+    @keyframes divWaveExpand { 0% { transform: scale(0.55); opacity: 0.95; } 100% { transform: scale(3.1); opacity: 0; } }
     .node-group { cursor: pointer; transition: opacity 0.2s ease; }
-    .node-group.dimmed { opacity: 0.48; }
-    .node-group.focused .div-core { stroke: #ffffff; stroke-width: 2.8; }
+    .node-group.dimmed { opacity: 0.45; }
+    .node-group.focused .div-core { stroke: #ffffff; stroke-width: 3; }
     .map-pill-bg { fill: var(--map-label-bg); stroke: var(--border); stroke-width: 0.85; }
 
     .div-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -224,7 +229,7 @@
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .div-card:hover { border-color: var(--accent-glow); transform: translateY(-1px); }
-    .div-card.active { border-color: var(--accent-glow); box-shadow: 0 0 0 1px rgba(2,132,199,0.38); }
+    .div-card.active { border-color: var(--accent-glow); box-shadow: 0 0 0 1px rgba(2,132,199,0.45); }
 
     .bar-row { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 10px; align-items: end; padding-top: 4px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; }
@@ -289,7 +294,7 @@
       .sig-grid { page-break-inside: avoid; break-inside: avoid; }
       .sig-line { border-top: 1px solid #000000 !important; color: #000000 !important; }
       .sig-role { color: #222222 !important; }
-      .report-foot { font-size: 9px!important; color: #222222!important; margin-top: 14px!important; }
+      .report-foot { font-size: 9px !important; color: #222222 !important; margin-top: 14px !important; }
     }
   </style>
 </head>
@@ -496,14 +501,14 @@
         <div class="bd-map-grid">
           <div class="bd-map-box">
             <div class="bd-map-stage">
-              <div class="bd-shape-halo"></div>
-              <div class="bd-shape-mask">
+              <div class="bd-shape-halo" id="bdShapeHalo"></div>
+              <div class="bd-shape-mask" id="bdShapeMask">
                 <canvas id="bdMeshCanvas" width="420" height="560"></canvas>
               </div>
               <svg class="bd-overlay-svg" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid meet">
                 <defs>
                   <filter id="glowSoft" x="-60%" y="-60%" width="220%" height="220%">
-                    <feGaussianBlur stdDeviation="3" result="b" />
+                    <feGaussianBlur stdDeviation="3.2" result="b" />
                     <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                   </filter>
                 </defs>
@@ -515,56 +520,57 @@
                 <path id="corr-Barishal" class="bd-corridor" d="M210,290 Q208,342 204,382" fill="none" stroke="#a78bfa" stroke-width="2.0" />
                 <path id="corr-Khulna" class="bd-corridor" d="M210,290 Q162,334 128,368" fill="none" stroke="#2dd4bf" stroke-width="2.1" />
 
-                <circle r="4.2" fill="#ffffff" filter="url(#glowSoft)"><animateMotion dur="2.2s" repeatCount="indefinite" path="M210,290 Q296,356 352,416" /></circle>
-                <circle r="3.9" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.7s" repeatCount="indefinite" path="M210,290 Q282,226 340,174" /></circle>
-                <circle r="3.8" fill="#7dd3fc" filter="url(#glowSoft)"><animateMotion dur="3.0s" repeatCount="indefinite" path="M210,290 Q144,244 88,204" /></circle>
-                <circle r="3.8" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="3.3s" repeatCount="indefinite" path="M210,290 Q150,180 105,78" /></circle>
-                <circle r="3.5" fill="#2dd4bf" filter="url(#glowSoft)"><animateMotion dur="2.9s" repeatCount="indefinite" path="M210,290 Q162,334 128,368" /></circle>
+                <circle r="4.5" fill="#ffffff" filter="url(#glowSoft)"><animateMotion dur="2.0s" repeatCount="indefinite" path="M210,290 Q296,356 352,416" /></circle>
+                <circle r="4.1" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.5s" repeatCount="indefinite" path="M210,290 Q282,226 340,174" /></circle>
+                <circle r="4.0" fill="#7dd3fc" filter="url(#glowSoft)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M210,290 Q144,244 88,204" /></circle>
+                <circle r="4.0" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="3.1s" repeatCount="indefinite" path="M210,290 Q150,180 105,78" /></circle>
+                <circle r="3.7" fill="#2dd4bf" filter="url(#glowSoft)"><animateMotion dur="2.7s" repeatCount="indefinite" path="M210,290 Q162,334 128,368" /></circle>
+                <circle r="3.6" fill="#c4b5fd" filter="url(#glowSoft)"><animateMotion dur="2.4s" repeatCount="indefinite" path="M210,290 Q208,342 204,382" /></circle>
 
                 <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka', true)">
-                  <circle class="div-wave" cx="210" cy="290" r="13" fill="none" stroke="#38bdf8" stroke-width="2.2" />
-                  <circle class="div-core" cx="210" cy="290" r="7.5" fill="#ffffff" stroke="#0284c7" stroke-width="3" filter="url(#glowSoft)" />
+                  <circle class="div-wave" cx="210" cy="290" r="14" fill="none" stroke="#38bdf8" stroke-width="2.3" />
+                  <circle class="div-core" cx="210" cy="290" r="8" fill="#ffffff" stroke="#0284c7" stroke-width="3" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="222" y="279" width="58" height="20" rx="6" />
                   <text x="230" y="293" fill="var(--map-label)" font-size="11" font-weight="850" id="svgDhaka">Dhaka</text>
                 </g>
                 <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur', true)">
-                  <circle class="div-wave" cx="105" cy="78" r="9" fill="none" stroke="#38bdf8" stroke-width="1.6" style="animation-delay:0.4s" />
+                  <circle class="div-wave" cx="105" cy="78" r="9" fill="none" stroke="#38bdf8" stroke-width="1.6" style="animation-delay:0.35s" />
                   <circle class="div-core" cx="105" cy="78" r="5" fill="#38bdf8" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="116" y="68" width="64" height="18" rx="5" />
                   <text x="122" y="81" fill="var(--map-label)" font-size="10" font-weight="750" id="svgRan">Rangpur</text>
                 </g>
                 <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh', true)">
-                  <circle class="div-wave" cx="226" cy="184" r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" style="animation-delay:0.8s" />
+                  <circle class="div-wave" cx="226" cy="184" r="9" fill="none" stroke="#7dd3fc" stroke-width="1.6" style="animation-delay:0.7s" />
                   <circle class="div-core" cx="226" cy="184" r="5" fill="#7dd3fc" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="237" y="174" width="84" height="18" rx="5" />
                   <text x="243" y="187" fill="var(--map-label)" font-size="10" font-weight="750" id="svgMym">Mymensingh</text>
                 </g>
                 <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi', true)">
-                  <circle class="div-wave" cx="88" cy="204" r="9" fill="none" stroke="#60a5fa" stroke-width="1.6" style="animation-delay:1.2s" />
+                  <circle class="div-wave" cx="88" cy="204" r="9" fill="none" stroke="#60a5fa" stroke-width="1.6" style="animation-delay:1.05s" />
                   <circle class="div-core" cx="88" cy="204" r="5" fill="#60a5fa" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="16" y="194" width="64" height="18" rx="5" />
                   <text x="22" y="207" fill="var(--map-label)" font-size="10" font-weight="750" id="svgRaj">Rajshahi</text>
                 </g>
                 <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet', true)">
-                  <circle class="div-wave" cx="340" cy="174" r="9" fill="none" stroke="#10b981" stroke-width="1.6" style="animation-delay:1.6s" />
+                  <circle class="div-wave" cx="340" cy="174" r="9" fill="none" stroke="#10b981" stroke-width="1.6" style="animation-delay:1.4s" />
                   <circle class="div-core" cx="340" cy="174" r="5" fill="#10b981" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="294" y="148" width="54" height="18" rx="5" />
                   <text x="301" y="161" fill="var(--map-label)" font-size="10" font-weight="750" id="svgSyl">Sylhet</text>
                 </g>
                 <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram', true)">
-                  <circle class="div-wave" cx="352" cy="416" r="10" fill="none" stroke="#0ea5e9" stroke-width="1.8" style="animation-delay:2.0s" />
+                  <circle class="div-wave" cx="352" cy="416" r="10" fill="none" stroke="#0ea5e9" stroke-width="1.8" style="animation-delay:1.75s" />
                   <circle class="div-core" cx="352" cy="416" r="5.5" fill="#0ea5e9" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="262" y="406" width="80" height="18" rx="5" />
                   <text x="268" y="419" fill="var(--map-label)" font-size="10" font-weight="750" id="svgCtg">Chattogram</text>
                 </g>
                 <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal', true)">
-                  <circle class="div-wave" cx="204" cy="382" r="9" fill="none" stroke="#a78bfa" stroke-width="1.6" style="animation-delay:2.4s" />
+                  <circle class="div-wave" cx="204" cy="382" r="9" fill="none" stroke="#a78bfa" stroke-width="1.6" style="animation-delay:2.1s" />
                   <circle class="div-core" cx="204" cy="382" r="5" fill="#a78bfa" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="216" y="372" width="60" height="18" rx="5" />
                   <text x="223" y="385" fill="var(--map-label)" font-size="10" font-weight="750" id="svgBar">Barishal</text>
                 </g>
                 <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna', true)">
-                  <circle class="div-wave" cx="128" cy="368" r="9" fill="none" stroke="#2dd4bf" stroke-width="1.6" style="animation-delay:2.8s" />
+                  <circle class="div-wave" cx="128" cy="368" r="9" fill="none" stroke="#2dd4bf" stroke-width="1.6" style="animation-delay:2.45s" />
                   <circle class="div-core" cx="128" cy="368" r="5" fill="#2dd4bf" filter="url(#glowSoft)" />
                   <rect class="map-pill-bg" x="58" y="358" width="58" height="18" rx="5" />
                   <text x="66" y="371" fill="var(--map-label)" font-size="10" font-weight="750" id="svgKhu">Khulna</text>
@@ -722,28 +728,74 @@
 
     function startDigitalMeshCanvas() {
       const canvas = document.getElementById("bdMeshCanvas");
+      const halo = document.getElementById("bdShapeHalo");
+      const maskBox = document.getElementById("bdShapeMask");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height, COUNT = 88;
+      const W = canvas.width, H = canvas.height, COUNT = 92;
+
+      const svgProbe = new Image();
+      let svgLoaded = false;
+      svgProbe.onload = () => { svgLoaded = true; };
+      svgProbe.onerror = () => {
+        svgLoaded = false;
+        if (halo) halo.style.opacity = "0";
+        if (maskBox) maskBox.classList.add("no-mask");
+      };
+      svgProbe.src = "./bd-map.svg?v=" + Date.now();
+
       const nodes = Array.from({ length: COUNT }, () => ({
         x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.44, vy: (Math.random() - 0.5) * 0.44,
-        r: 1.2 + Math.random() * 1.9
+        vx: (Math.random() - 0.5) * 0.48, vy: (Math.random() - 0.5) * 0.48,
+        r: 1.2 + Math.random() * 2.0
       }));
+      let sweepAngle = 0;
+
       function frame() {
         ctx.clearRect(0, 0, W, H);
         const isLight = document.body.classList.contains("ajr-brand-mode");
         const lineRgb = isLight ? "125, 211, 252" : "56, 189, 248";
         const dotRgb = isLight ? "255, 255, 255" : "186, 230, 253";
 
+        if (svgLoaded) {
+          ctx.save();
+          ctx.globalAlpha = isLight ? 0.25 : 0.14;
+          ctx.drawImage(svgProbe, 0, 0, W, H);
+          ctx.restore();
+        }
+
+        const hubX = 210, hubY = 290;
+        sweepAngle = (sweepAngle + 0.014) % (Math.PI * 2);
+        const sweepGrad = ctx.createConicalGradient ? null : null;
+        ctx.save();
+        ctx.translate(hubX, hubY);
+        ctx.rotate(sweepAngle);
+        const beam = ctx.createLinearGradient(0, 0, 220, 0);
+        beam.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+        beam.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 220, -0.22, 0.22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
         const activeDiv = selectedDivision === "ALL" ? null : DIVISIONS.find(d => d.name === selectedDivision);
         if (activeDiv) {
-          const pulseR = 54 + Math.sin(Date.now() * 0.005) * 16;
+          const tNow = Date.now() * 0.005;
+          const pulseR = 54 + Math.sin(tNow) * 18;
           const grad = ctx.createRadialGradient(activeDiv.x, activeDiv.y, 4, activeDiv.x, activeDiv.y, pulseR);
-          grad.addColorStop(0, `rgba(${activeDiv.color.join(",")}, 0.62)`);
+          grad.addColorStop(0, `rgba(${activeDiv.color.join(",")}, 0.68)`);
           grad.addColorStop(1, `rgba(${activeDiv.color.join(",")}, 0)`);
           ctx.fillStyle = grad;
           ctx.beginPath(); ctx.arc(activeDiv.x, activeDiv.y, pulseR, 0, Math.PI * 2); ctx.fill();
+
+          const ringR = ((Date.now() * 0.055) % 85) + 8;
+          const ringAlpha = Math.max(0, 1 - ringR / 93) * 0.55;
+          ctx.strokeStyle = `rgba(${activeDiv.color.join(",")}, ${ringAlpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(activeDiv.x, activeDiv.y, ringR, 0, Math.PI * 2); ctx.stroke();
         }
 
         for (let i = 0; i < COUNT; i++) {
@@ -753,14 +805,14 @@
           if (a.y < 0 || a.y > H) a.vy *= -1;
           for (let j = i + 1; j < COUNT; j++) {
             const b = nodes[j], dist = Math.hypot(a.x - b.x, a.y - b.y);
-            if (dist < 78) {
+            if (dist < 82) {
               ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - dist / 78) * 0.68})`;
+              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - dist / 82) * 0.68})`;
               ctx.lineWidth = 0.85; ctx.stroke();
             }
           }
           ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${dotRgb}, 0.92)`; ctx.fill();
+          ctx.fillStyle = `rgba(${dotRgb}, 0.94)`; ctx.fill();
         }
         requestAnimationFrame(frame);
       }
