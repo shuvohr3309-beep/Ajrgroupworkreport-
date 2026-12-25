@@ -329,12 +329,12 @@
 
       <form id="authForm" style="display:grid;gap:10px;">
         <div id="signupFields" class="hidden" style="display:grid;gap:10px;">
-          <div><label class="flabel">Full Name</label><input type="text" id="authName" placeholder="e.g. Shirin Akhter" /></div>
+          <div><label class="flabel">Full Name</label><input type="text" id="authName" placeholder="Your Name" /></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div><label class="flabel">Designation</label><input type="text" id="authDesig" placeholder="Assistant Manager, HR" /></div>
-            <div><label class="flabel">Employee ID</label><input type="text" id="authEmpId" placeholder="AJR-1001" /></div>
+            <div><label class="flabel">Designation</label><input type="text" id="authDesig" placeholder="Your Designation" /></div>
+            <div><label class="flabel">Employee ID</label><input type="text" id="authEmpId" placeholder="Your Employee ID" /></div>
           </div>
-          <div><label class="flabel">Department</label><input type="text" id="authDept" placeholder="HR & Admin" /></div>
+          <div><label class="flabel">Department</label><input type="text" id="authDept" placeholder="Your Department" /></div>
         </div>
         <div><label class="flabel">Email (Gmail)</label><input type="email" id="authEmail" required placeholder="name@gmail.com" /></div>
         <div><label class="flabel">Password</label><input type="password" id="authPassword" required minlength="6" placeholder="••••••••" /></div>
@@ -370,7 +370,7 @@
             <h1 id="txtCompany">AJR PARCEL &amp; COURIER SERVICE LTD.</h1>
             <span class="live-badge" id="txtLive"><span class="live-dot"></span><span id="txtLiveLabel">LIVE REPORT</span></span>
           </div>
-          <div class="sub-line" id="txtSub">Shirin Akhter • Assistant Manager, HR • Daily Tracking System</div>
+          <div class="sub-line" id="txtSub">Your Name • Your Designation • Daily Tracking System</div>
         </div>
       </div>
       <div class="actions">
@@ -690,6 +690,34 @@
 
     let authMode = "login", currentUser = null;
 
+    function getActiveProfile() {
+      const meta = currentUser?.user_metadata || {};
+      const isBn = lang === "bn";
+      return {
+        name: (meta.full_name || "").trim() || (isBn ? "আপনার নাম" : "Your Name"),
+        designation: (meta.designation || "").trim() || (isBn ? "আপনার পদবি" : "Your Designation"),
+        department: (meta.department || "").trim(),
+        empId: (meta.emp_id || "").trim()
+      };
+    }
+
+    function syncUserHeader() {
+      const t = I18N[lang];
+      const p = getActiveProfile();
+      const parts = [p.name, p.designation];
+      if (p.department) parts.push(p.department);
+      if (p.empId) parts.push(lang === "bn" ? `আইডি: ${p.empId}` : `ID: ${p.empId}`);
+      parts.push(lang === "bn" ? "ডেইলি ট্র্যাকিং সিস্টেম" : "Daily Tracking System");
+      document.getElementById("txtSub").textContent = parts.join(" • ");
+
+      const pill = document.getElementById("authUserPill");
+      if (currentUser) {
+        pill.textContent = p.empId ? `${p.name} (${p.empId})` : (p.name || currentUser.email);
+      }
+      t.prepName = p.name;
+      t.prepRole = p.department ? `${p.designation}, ${p.department}` : p.designation;
+    }
+
     function setAuthMsg(msg, isErr = false) {
       const el = document.getElementById("authMsg");
       el.textContent = msg;
@@ -710,12 +738,12 @@
       }
       if (currentUser) {
         gate.classList.add("hidden");
-        const meta = currentUser.user_metadata || {};
-        pill.textContent = meta.full_name ? `${meta.full_name} (${meta.emp_id || currentUser.email})` : currentUser.email;
+        syncUserHeader();
         pill.classList.remove("hidden");
         outBtn.classList.remove("hidden");
       } else {
         gate.classList.remove("hidden");
+        syncUserHeader();
         pill.classList.add("hidden");
         outBtn.classList.add("hidden");
       }
@@ -797,7 +825,7 @@
 
     const I18N = {
       en: {
-        live: "LIVE REPORT", sub: "Shirin Akhter • Assistant Manager, HR • Daily Tracking System",
+        live: "LIVE REPORT", sub: "Your Name • Your Designation • Daily Tracking System",
         lightMode: "☀ Light Mode", darkMode: "🌙 Dark Mode", copy: "📋 Copy Summary", csv: "⬇ Export CSV",
         dl: "⬇ Download Report", print: "🖨 Print Report", reset: "↺ Reset", add: "+ Add Work Log",
         dashboard: "Dashboard", logTab: "Daily HR Log", lblDate: "FILTER BY DATE", allDates: "All Dates",
@@ -817,13 +845,13 @@
         records: "Records Shown", noRecords: "No records found for the selected filter.",
         thDate: "DATE", thCat: "HR CATEGORY", thEmp: "EMPLOYEE NAME", thId: "ID NUMBER",
         thDesc: "TASK DESCRIPTION", thCount: "FILES / COUNT", thStatus: "STATUS", thActions: "ACTIONS",
-        prepLabel: "Prepared By", prepName: "Shirin Akhter", prepRole: "Assistant Manager, HR",
+        prepLabel: "Prepared By", prepName: "Your Name", prepRole: "Your Designation",
         appLabel: "Approved By", appRole: "Authorized Signatory",
         footer: '<div class="foot-line"><span class="foot-brand">© 2026 AJR Group</span></div><div class="foot-line"><span class="foot-sep">•</span><span>Prepared By</span><span class="foot-name">Md Abdur Rakib Shuvo</span></div>',
         reportFooter: "© 2026 AJR Group\nPrepared By Md Abdur Rakib Shuvo"
       },
       bn: {
-        live: "লাইভ রিপোর্ট", sub: "শিরিন আক্তার • সহকারী ব্যবস্থাপক, এইচআর • ডেইলি ট্র্যাকিং সিস্টেম",
+        live: "লাইভ রিপোর্ট", sub: "আপনার নাম • আপনার পদবি • ডেইলি ট্র্যাকিং সিস্টেম",
         lightMode: "☀ লাইট মোড", darkMode: "🌙 ডার্ক মোড", copy: "📋 সারসংক্ষেপ কপি", csv: "⬇ CSV এক্সপোর্ট",
         dl: "⬇ রিপোর্ট ডাউনলোড", print: "🖨 প্রিন্ট রিপোর্ট", reset: "↺ রিসেট", add: "+ কাজ যোগ করুন",
         dashboard: "ড্যাশবোর্ড", logTab: "দৈনিক এইচআর লগ", lblDate: "তারিখ অনুযায়ী ফিল্টার", allDates: "সব তারিখ",
@@ -843,7 +871,7 @@
         records: "টি রেকর্ড দেখানো হচ্ছে", noRecords: "নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।",
         thDate: "তারিখ", thCat: "ক্যাটাগরি", thEmp: "কর্মীর নাম", thId: "আইডি নম্বর",
         thDesc: "কাজের বিবরণ", thCount: "ফাইল / সংখ্যা", thStatus: "স্ট্যাটাস", thActions: "অ্যাকশন",
-        prepLabel: "প্রস্তুতকারী", prepName: "শিরিন আক্তার", prepRole: "সহকারী ব্যবস্থাপক, এইচআর",
+        prepLabel: "প্রস্তুতকারী", prepName: "আপনার নাম", prepRole: "আপনার পদবি",
         appLabel: "অনুমোদনকারী", appRole: "অনুমোদিত স্বাক্ষরকারী",
         footer: '<div class="foot-line"><span class="foot-brand">© ২০২৬ এজেআর গ্রুপ</span></div><div class="foot-line"><span class="foot-sep">•</span><span>প্রস্তুতকারী</span><span class="foot-name">মো. আবদুর রাকিব শুভ</span></div>',
         reportFooter: "© ২০২৬ এজেআর গ্রুপ\nপ্রস্তুতকারী মো. আবদুর রাকিব শুভ"
@@ -931,6 +959,7 @@
       document.getElementById("thId").textContent = t.thId; document.getElementById("thDesc").textContent = t.thDesc; document.getElementById("thCount").textContent = t.thCount;
       document.getElementById("thStatus").textContent = t.thStatus; document.getElementById("thActions").textContent = t.thActions;
       document.getElementById("txtFooter").innerHTML = t.footer;
+      syncUserHeader();
       if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
       renderDivisions(); render();
     }
@@ -1073,14 +1102,15 @@
     }
 
     function buildReportHtml(list, metaLabel = "") {
-      const t = I18N[lang], { paper, orient } = applyPrintPageSetup();
+      const t = I18N[lang], p = getActiveProfile(), { paper, orient } = applyPrintPageSetup();
       const total = list.reduce((a, b) => a + Number(b.count || 0), 0);
       const done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0);
+      const roleLine = p.department ? `${p.designation}, ${p.department}` : p.designation;
       const body = `
         <div class="report-header-bar" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:12px;">
           <div>
             <h2 style="margin:0;">${lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD."}</h2>
-            <p style="margin:2px 0 0;font-weight:700;color:var(--accent-glow);">${lang === "bn" ? "দৈনিক এইচআর কাজের রিপোর্ট • শিরিন আক্তার (সহকারী ব্যবস্থাপক)" : "Daily Work Report • Shirin Akhter (Assistant Manager, HR)"}</p>
+            <p style="margin:2px 0 0;font-weight:700;color:var(--accent-glow);">${lang === "bn" ? `দৈনিক এইচআর কাজের রিপোর্ট • ${p.name} (${roleLine})` : `Daily Work Report • ${p.name} (${roleLine})`}</p>
             ${metaLabel ? `<div style="font-size:12px;margin-top:4px;"><strong>${lang === "bn" ? "রিপোর্ট পিরিয়ড" : "Report Period"}:</strong> ${metaLabel}</div>` : ""}
           </div>
           <div style="text-align:right;font-size:12px;">
