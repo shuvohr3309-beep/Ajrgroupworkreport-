@@ -18,20 +18,16 @@
       --accent-2: #10b981;
       --pill-bg: rgba(14,165,233,0.16);
       --pill-text: #7dd3fc;
-      --map-bg: radial-gradient(circle at 50% 42%, rgba(56,189,248,0.14), rgba(16,185,129,0.06) 48%, #040b16 92%);
-      --map-land-1: #0d1f2d;
-      --map-land-2: #07121c;
-      --map-outline: rgba(56,189,248,0.72);
-      --map-outline-soft: rgba(16,185,129,0.22);
-      --map-dot: #34d399;
-      --map-dot-alt: #38bdf8;
-      --map-pin: #f59e0b;
-      --map-ring: #38bdf8;
-      --map-sweep-a: rgba(56,189,248,0.34);
-      --map-sweep-b: rgba(16,185,129,0.10);
-      --map-label: #f0f9ff;
-      --map-label-bg: rgba(7, 18, 36, 0.88);
-      --map-label-border: rgba(56, 189, 248, 0.55);
+      --map-bg: radial-gradient(circle at 50% 45%, rgba(14,165,233,0.22), #040c1a 88%);
+      --map-border: #38bdf8;
+      --map-river: #bae6fd;
+      --map-land-1: #133666;
+      --map-land-2: #071429;
+      --map-grid: rgba(56,189,248,0.18);
+      --map-sweep-a: rgba(56,189,248,0.52);
+      --map-sweep-b: rgba(16,185,129,0.14);
+      --map-label: #f8fafc;
+      --map-label-bg: rgba(2,12,27,0.78);
       --glass: rgba(9, 18, 36, 0.94);
     }
     body.ajr-brand-mode {
@@ -46,31 +42,32 @@
       --accent-2: #0f766e;
       --pill-bg: #e0f2fe;
       --pill-text: #075985;
-      --map-bg: radial-gradient(circle at 50% 42%, #e0f2fe, #eefbf6 56%, #f8fbff 95%);
-      --map-land-1: #16324f;
-      --map-land-2: #0d2137;
-      --map-outline: #0284c7;
-      --map-outline-soft: rgba(2,132,199,0.24);
-      --map-dot: #10b981;
-      --map-dot-alt: #38bdf8;
-      --map-pin: #f59e0b;
-      --map-ring: #0284c7;
-      --map-sweep-a: rgba(2,132,199,0.24);
-      --map-sweep-b: rgba(16,185,129,0.08);
+      --map-bg: radial-gradient(circle at 50% 45%, #e0f2fe, #f8fbff 88%);
+      --map-border: #0284c7;
+      --map-river: #ffffff;
+      --map-land-1: #60a5fa;
+      --map-land-2: #1d4ed8;
+      --map-grid: rgba(3,105,161,0.16);
+      --map-sweep-a: rgba(2,132,199,0.34);
+      --map-sweep-b: rgba(15,118,110,0.08);
       --map-label: #0b223f;
-      --map-label-bg: rgba(255, 255, 255, 0.94);
-      --map-label-border: rgba(2, 132, 199, 0.55);
+      --map-label-bg: rgba(255,255,255,0.9);
       --glass: rgba(255, 255, 255, 0.96);
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background:
         radial-gradient(circle at 12% 0%, rgba(14,165,233,0.14), transparent 36%),
         radial-gradient(circle at 88% 8%, rgba(16,185,129,0.08), transparent 34%),
         var(--bg);
-      color: var(--text); line-height: 1.45; transition: background-color 0.2s ease, color 0.2s ease;
+      color: var(--text);
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .wrap { width: 100%; max-width: none; margin: 0 auto; padding: 15px 22px; }
     @media (max-width: 720px) { .wrap { padding: 11px; } }
@@ -155,51 +152,55 @@
 
     .bd-map-box {
       background: var(--map-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px;
-      position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      box-shadow: inset 0 0 60px rgba(56,189,248,0.08), 0 16px 34px rgba(2, 12, 27, 0.24);
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      perspective: 1100px;
+      box-shadow: inset 0 0 42px rgba(14,165,233,0.14), 0 14px 30px rgba(2, 12, 27, 0.16);
     }
-    .map-top-bar {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      position: relative; z-index: 2; margin-bottom: 4px;
+    .bd-map-box::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--map-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--map-grid) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.45;
     }
-    .net-live-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
-      background: var(--map-label-bg); border: 1px solid var(--map-label-border);
-      color: var(--map-label); font-size: 0.78rem; font-weight: 800; backdrop-filter: blur(8px);
+    .radar-3d-stage {
+      width: 100%; display: flex; align-items: center; justify-content: center;
+      transform-style: preserve-3d; animation: mapFloat3D 7s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); position: relative; z-index: 1;
     }
-    .net-live-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--map-dot);
-      box-shadow: 0 0 10px var(--map-dot); animation: dotPulse 1.6s ease-in-out infinite;
+    .bd-map-box:hover .radar-3d-stage {
+      animation-play-state: paused;
+      transform: rotateX(8deg) rotateY(-3deg) translateZ(12px) scale(1.015);
     }
-    @keyframes dotPulse { 0%, 100% { transform: scale(0.9); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
-    .map-foot-note {
-      width: 100%; font-size: 0.71rem; color: var(--muted); position: relative; z-index: 2;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-top: 6px;
+    @keyframes mapFloat3D {
+      0%, 100% { transform: rotateX(11deg) rotateY(0deg) translateY(0px); }
+      50% { transform: rotateX(8deg) rotateY(2.5deg) translateY(-4px); }
     }
     .bd-map-svg {
-      width: 100%; max-height: 530px; height: auto; aspect-ratio: 560 / 620;
-      display: block; position: relative; z-index: 1;
-      filter: drop-shadow(0 14px 28px rgba(2, 12, 27, 0.45));
+      width: 100%; max-height: 510px; height: auto; aspect-ratio: 460 / 480;
+      display: block; filter: drop-shadow(0 18px 24px rgba(2, 132, 199, 0.22));
     }
+    .radar-cone { transform-box: fill-box; transform-origin: 222px 245px; animation: radarSweep 4.2s linear infinite; will-change: transform; }
+    .radar-gyro-1 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpin 24s linear infinite; }
+    .radar-gyro-2 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpinRev 18s linear infinite; }
+    .radar-pulse-wave { transform-box: fill-box; transform-origin: 222px 245px; animation: radarWave 3.2s ease-out infinite; }
+    .radar-pulse-wave-2 { transform-box: fill-box; transform-origin: 222px 245px; animation: radarWave 3.2s ease-out 1.6s infinite; }
+    @keyframes radarSweep { to { transform: rotate(360deg); } }
+    @keyframes gyroSpin { to { transform: rotate(360deg); } }
+    @keyframes gyroSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes radarWave { 0% { transform: scale(0.22); opacity: 0.78; } 100% { transform: scale(1.16); opacity: 0; } }
 
-    /* Premium Theme-Synced Animations */
-    .net-dot { animation: dotTwinkle 3.4s ease-in-out infinite; }
-    @keyframes dotTwinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.98; } }
-    .radar-sweep-sector { transform-box: fill-box; transform-origin: 268px 318px; animation: radarRotate 7s linear infinite; }
-    @keyframes radarRotate { to { transform: rotate(360deg); } }
-    .hub-halo-1 { transform-box: fill-box; transform-origin: 268px 318px; animation: haloExpand 3s ease-out infinite; }
-    .hub-halo-2 { transform-box: fill-box; transform-origin: 268px 318px; animation: haloExpand 3s ease-out 1.5s infinite; }
-    @keyframes haloExpand { 0% { transform: scale(0.45); opacity: 0.92; } 100% { transform: scale(2.7); opacity: 0; } }
-    .div-halo { transform-box: fill-box; transform-origin: center; animation: divHaloPulse 3.6s ease-in-out infinite; }
-    @keyframes divHaloPulse { 0%, 100% { opacity: 0.25; transform: scale(0.92); } 50% { opacity: 0.72; transform: scale(1.18); } }
-    .bd-corridor { stroke-dasharray: 6 6; animation: corridorDash 1.5s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
-    .bd-corridor.dimmed { opacity: 0.14; }
-    .bd-corridor.focused { opacity: 1; stroke-width: 3.2; }
-    @keyframes corridorDash { to { stroke-dashoffset: -24; } }
+    .bd-corridor { stroke-dasharray: 9 6; animation: corridorFlow 1.25s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .bd-corridor.dimmed { opacity: 0.22; }
+    .bd-corridor.focused { opacity: 1; stroke-width: 3.8; }
+    @keyframes corridorFlow { to { stroke-dashoffset: -30; } }
+    .hub-ring { transform-box: fill-box; transform-origin: center; animation: hubPulse 1.9s ease-out infinite; }
+    @keyframes hubPulse { 0% { transform: scale(0.65); opacity: 0.95; } 100% { transform: scale(3.4); opacity: 0; } }
     .node-group { cursor: pointer; transition: opacity 0.2s ease; }
-    .node-group.dimmed { opacity: 0.42; }
-    .node-group.focused circle.div-pin { stroke: #ffffff; stroke-width: 2.5; }
-    .map-label-box { fill: var(--map-label-bg); stroke: var(--map-label-border); stroke-width: 0.9; }
+    .node-group.dimmed { opacity: 0.48; }
+    .node-group.focused circle:first-child { stroke: #ffffff; stroke-width: 2.6; }
+    .map-pill-bg { fill: var(--map-label-bg); stroke: var(--border); stroke-width: 0.8; }
 
     .div-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .div-chip { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
@@ -263,9 +264,11 @@
     @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
     .hidden { display: none !important; }
 
+    /* Manual Modal */
     .manual-modal { z-index: 2500; }
     .manual-list { margin: 10px 0 16px; padding-left: 18px; display: grid; gap: 8px; font-size: 0.9rem; }
 
+    /* Auth Gate */
     .auth-gate {
       position: fixed; inset: 0; z-index: 2000;
       background: radial-gradient(circle at 20% 10%, rgba(14,165,233,0.22), #020610 72%);
@@ -494,8 +497,8 @@
       <section class="panel">
         <div class="table-head">
           <div>
-            <h2 class="chart-title" id="mapTitle">AJR Live Network Radar</h2>
-            <p class="chart-sub" id="mapSub">Precision Boundary Telemetry • Theme-Synced Dotted Grid, Halos &amp; Corridors</p>
+            <h2 class="chart-title" id="mapTitle">AJR Robotic Dispatch Radar</h2>
+            <p class="chart-sub" id="mapSub">Dual-Mode Telemetry • Orbital Sweep, Corridor Lock &amp; Live Hub Status</p>
           </div>
           <span class="live-badge" id="mapBadge"><span class="live-dot"></span><span id="mapBadgeLabel">8 DIVISIONS ACTIVE</span></span>
         </div>
@@ -507,132 +510,93 @@
         <div class="div-chips" id="divChips"></div>
         <div class="bd-map-grid">
           <div class="bd-map-box">
-            <div class="map-top-bar">
-              <span class="net-live-pill"><span class="net-live-dot"></span><span id="netLiveText">Network live</span></span>
-              <span class="pill-count" id="mapZonePill">BD-GEO • 8 HUBS</span>
-            </div>
-
-            <svg class="bd-map-svg" viewBox="0 0 560 620" preserveAspectRatio="xMidYMid meet">
-              <defs>
-                <linearGradient id="bdLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="var(--map-land-1)" />
-                  <stop offset="100%" stop-color="var(--map-land-2)" />
-                </linearGradient>
-                <radialGradient id="radarConeGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="var(--map-sweep-a)" />
-                  <stop offset="70%" stop-color="var(--map-sweep-b)" />
-                  <stop offset="100%" stop-color="rgba(56,189,248,0)" />
-                </radialGradient>
-                <!-- High-precision Bangladesh boundary polygon -->
-                <path id="bdExactPath" d="
-                  M146,28 L156,36 L160,54 L168,62 L176,78 L192,90 L204,108 L218,120 L236,136
-                  L258,144 L290,152 L322,158 L354,156 L384,154 L418,150 L452,156 L474,168 L484,186
-                  L472,202 L456,214 L438,220 L416,226 L396,238 L378,256 L372,276 L384,296 L406,314
-                  L428,332 L448,358 L466,396 L480,446 L496,512 L512,568 L502,586 L492,568 L480,526
-                  L466,482 L450,442 L432,404 L414,376 L396,356 L376,348 L362,366 L354,394 L344,432
-                  L332,474 L318,512 L304,524 L290,506 L278,522 L262,506 L248,524 L232,504 L216,522
-                  L198,500 L180,518 L162,494 L144,474 L126,448 L112,418 L102,386 L92,354 L82,324
-                  L70,296 L64,266 L72,240 L84,218 L76,196 L64,174 L68,150 L82,126 L98,100 L114,72 L130,44 Z" />
-                <clipPath id="bdExactClip"><use href="#bdExactPath" /></clipPath>
-              </defs>
-
-              <!-- Outer soft glow border -->
-              <use href="#bdExactPath" fill="none" stroke="var(--map-outline-soft)" stroke-width="8" />
-              <!-- Land body -->
-              <use href="#bdExactPath" fill="url(#bdLandGrad)" stroke="var(--map-outline)" stroke-width="2.1" />
-
-              <g clip-path="url(#bdExactClip)">
-                <!-- Procedural dots inside exact polygon -->
-                <g id="exactDotMatrix"></g>
-                <!-- Rotating radar sweep -->
-                <path class="radar-sweep-sector" d="M268,318 L268,40 A278,278 0 0,1 516,184 Z" fill="url(#radarConeGrad)" />
-              </g>
-
-              <!-- Network Corridors from Dhaka HQ (268, 318) -->
-              <path id="corr-Rangpur" class="bd-corridor" d="M268,318 Q212,204 166,116" fill="none" stroke="var(--map-dot)" stroke-width="2" />
-              <path id="corr-Mymensingh" class="bd-corridor" d="M268,318 Q276,256 286,214" fill="none" stroke="var(--map-dot-alt)" stroke-width="2" />
-              <path id="corr-Rajshahi" class="bd-corridor" d="M268,318 Q182,276 118,242" fill="none" stroke="var(--map-dot-alt)" stroke-width="2" />
-              <path id="corr-Sylhet" class="bd-corridor" d="M268,318 Q364,258 438,200" fill="none" stroke="var(--map-dot)" stroke-width="2.2" />
-              <path id="corr-Chattogram" class="bd-corridor" d="M268,318 Q366,392 436,456" fill="none" stroke="var(--map-dot-alt)" stroke-width="2.4" />
-              <path id="corr-Barishal" class="bd-corridor" d="M268,318 Q276,374 282,418" fill="none" stroke="var(--map-dot)" stroke-width="2" />
-              <path id="corr-Khulna" class="bd-corridor" d="M268,318 Q222,366 202,406" fill="none" stroke="var(--map-dot-alt)" stroke-width="2" />
-
-              <!-- Animated parcel pulses -->
-              <circle r="4.2" fill="#fde047"><animateMotion dur="2.6s" repeatCount="indefinite" path="M268,318 Q366,392 436,456" /></circle>
-              <circle r="3.8" fill="#34d399"><animateMotion dur="3.1s" repeatCount="indefinite" path="M268,318 Q364,258 438,200" /></circle>
-              <circle r="3.6" fill="#38bdf8"><animateMotion dur="3.4s" repeatCount="indefinite" path="M268,318 Q182,276 118,242" /></circle>
-              <circle r="3.6" fill="#34d399"><animateMotion dur="3.7s" repeatCount="indefinite" path="M268,318 Q212,204 166,116" /></circle>
-
-              <!-- Dhaka HQ Hub -->
-              <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka')">
-                <circle class="hub-halo-1" cx="268" cy="318" r="18" fill="none" stroke="var(--map-ring)" stroke-width="2.2" />
-                <circle class="hub-halo-2" cx="268" cy="318" r="18" fill="none" stroke="var(--map-dot)" stroke-width="1.6" />
-                <circle cx="268" cy="318" r="13" fill="rgba(245,158,11,0.22)" />
-                <circle class="div-pin" cx="268" cy="318" r="7" fill="var(--map-pin)" stroke="#0f172a" stroke-width="2" />
-                <rect class="map-label-box" x="288" y="306" width="82" height="22" rx="6" />
-                <text x="296" y="321" fill="var(--map-label)" font-size="11.5" font-weight="850" id="svgDhaka">Dhaka HQ</text>
-              </g>
-
-              <!-- Rangpur -->
-              <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur')">
-                <circle class="div-halo" cx="166" cy="116" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
-                <circle class="div-pin" cx="166" cy="116" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="178" y="105" width="78" height="20" rx="5" />
-                <text x="185" y="119" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgRan">Rangpur</text>
-              </g>
-
-              <!-- Mymensingh -->
-              <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh')">
-                <circle class="div-halo" cx="286" cy="214" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
-                <circle class="div-pin" cx="286" cy="214" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="298" y="203" width="98" height="20" rx="5" />
-                <text x="305" y="217" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgMym">Mymensingh</text>
-              </g>
-
-              <!-- Rajshahi -->
-              <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi')">
-                <circle class="div-halo" cx="118" cy="242" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
-                <circle class="div-pin" cx="118" cy="242" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="22" y="231" width="82" height="20" rx="5" />
-                <text x="29" y="245" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgRaj">Rajshahi</text>
-              </g>
-
-              <!-- Sylhet -->
-              <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet')">
-                <circle class="div-halo" cx="438" cy="200" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
-                <circle class="div-pin" cx="438" cy="200" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="398" y="172" width="72" height="20" rx="5" />
-                <text x="406" y="186" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgSyl">Sylhet</text>
-              </g>
-
-              <!-- Chattogram -->
-              <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram')">
-                <circle class="div-halo" cx="436" cy="456" r="14" fill="none" stroke="var(--map-pin)" stroke-width="1.6" />
-                <circle class="div-pin" cx="436" cy="456" r="6" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="336" y="446" width="88" height="20" rx="5" />
-                <text x="343" y="460" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgCtg">Chattogram</text>
-              </g>
-
-              <!-- Barishal -->
-              <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal')">
-                <circle class="div-halo" cx="282" cy="418" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
-                <circle class="div-pin" cx="282" cy="418" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="294" y="408" width="76" height="20" rx="5" />
-                <text x="301" y="422" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgBar">Barishal</text>
-              </g>
-
-              <!-- Khulna -->
-              <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna')">
-                <circle class="div-halo" cx="202" cy="406" r="13" fill="none" stroke="var(--map-pin)" stroke-width="1.5" />
-                <circle class="div-pin" cx="202" cy="406" r="5.5" fill="var(--map-pin)" stroke="#0f172a" stroke-width="1.6" />
-                <rect class="map-label-box" x="114" y="396" width="74" height="20" rx="5" />
-                <text x="122" y="410" fill="var(--map-label)" font-size="10.5" font-weight="800" id="svgKhu">Khulna</text>
-              </g>
-            </svg>
-
-            <div class="map-foot-note">
-              <span id="mapFootLeft">Routes shown are illustrative • Click any hub</span>
-              <span>geoBoundaries • 8 Divisions</span>
+            <div class="radar-3d-stage">
+              <svg class="bd-map-svg" viewBox="0 0 460 480" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="bdLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--map-land-1)" stop-opacity="0.96" />
+                    <stop offset="100%" stop-color="var(--map-land-2)" stop-opacity="0.98" />
+                  </linearGradient>
+                  <linearGradient id="radarSweepGrad" x1="0" y1="0" x2="1" y2="0.45">
+                    <stop offset="0%" stop-color="var(--map-sweep-a)" />
+                    <stop offset="58%" stop-color="var(--map-sweep-b)" />
+                    <stop offset="100%" stop-color="rgba(56,189,248,0)" />
+                  </linearGradient>
+                  <path id="bdShapePath" d="M108,22 L126,18 L142,30 L158,34 L172,48 L194,66 L206,82 L222,94 L236,104 L268,112 L292,118 L322,128 L348,136 L378,134 L402,146 L412,164 L394,180 L374,188 L352,196 L336,208 L326,222 L338,242 L354,264 L374,282 L396,296 L414,322 L426,356 L420,392 L416,422 L408,452 L398,464 L392,452 L386,422 L378,396 L362,368 L348,348 L334,332 L322,312 L308,308 L296,326 L284,352 L274,380 L262,394 L250,378 L238,398 L224,386 L212,402 L198,384 L184,398 L170,382 L156,396 L140,376 L124,360 L108,340 L94,316 L84,286 L74,262 L66,232 L58,202 L68,176 L80,152 L66,130 L56,106 L74,78 L92,50 Z" />
+                  <clipPath id="bdClipFull"><use href="#bdShapePath" /></clipPath>
+                </defs>
+                <circle cx="222" cy="245" r="76" fill="none" stroke="var(--map-grid)" stroke-dasharray="3 6" />
+                <circle cx="222" cy="245" r="140" fill="none" stroke="var(--map-grid)" stroke-dasharray="6 7" />
+                <circle class="radar-gyro-1" cx="222" cy="245" r="198" fill="none" stroke="var(--map-border)" stroke-width="1.6" stroke-dasharray="16 8 4 8" opacity="0.55" />
+                <circle class="radar-gyro-2" cx="222" cy="245" r="215" fill="none" stroke="#10b981" stroke-width="1.2" stroke-dasharray="8 14" opacity="0.45" />
+                <circle class="radar-pulse-wave" cx="222" cy="245" r="176" fill="none" stroke="var(--map-border)" stroke-width="1.8" />
+                <circle class="radar-pulse-wave-2" cx="222" cy="245" r="176" fill="none" stroke="#10b981" stroke-width="1.3" />
+                <use href="#bdShapePath" transform="translate(0, 12)" fill="#051633" opacity="0.45" />
+                <use href="#bdShapePath" transform="translate(0, 6)" fill="#0c2c5e" stroke="var(--map-border)" stroke-width="1.1" opacity="0.72" />
+                <use href="#bdShapePath" fill="url(#bdLandGrad)" stroke="var(--map-border)" stroke-width="2.4" />
+                <g clip-path="url(#bdClipFull)">
+                  <path d="M168,52 L176,136 L172,202 L222,258 L266,322 L274,394" fill="none" stroke="var(--map-river)" stroke-width="4.2" stroke-linecap="round" opacity="0.75" />
+                  <path d="M72,188 L172,202" fill="none" stroke="var(--map-river)" stroke-width="2.6" stroke-linecap="round" opacity="0.68" />
+                  <path d="M180,148 L294,162 L386,144" fill="none" stroke="var(--map-river)" stroke-width="2.1" opacity="0.64" />
+                  <path d="M172,202 L126,272 L134,376" fill="none" stroke="var(--map-river)" stroke-width="2.0" opacity="0.58" />
+                  <path d="M222,258 L208,386" fill="none" stroke="var(--map-river)" stroke-width="2.1" opacity="0.6" />
+                  <path d="M326,222 L344,292 L374,380" fill="none" stroke="var(--map-river)" stroke-width="2.0" opacity="0.58" />
+                  <path class="radar-cone" d="M222,245 L222,12 A233,233 0 0,1 428,150 Z" fill="url(#radarSweepGrad)" />
+                  <line class="radar-cone" x1="222" y1="245" x2="222" y2="12" stroke="var(--map-border)" stroke-width="2" opacity="0.92" />
+                </g>
+                <path id="corr-Rangpur" class="bd-corridor" d="M222,245 Q150,136 138,76" fill="none" stroke="#0ea5e9" stroke-width="2.4" />
+                <path id="corr-Mymensingh" class="bd-corridor" d="M222,245 Q204,174 218,142" fill="none" stroke="#38bdf8" stroke-width="2.3" />
+                <path id="corr-Rajshahi" class="bd-corridor" d="M222,245 Q148,200 106,184" fill="none" stroke="#60a5fa" stroke-width="2.4" />
+                <path id="corr-Sylhet" class="bd-corridor" d="M222,245 Q306,176 364,158" fill="none" stroke="#10b981" stroke-width="2.5" />
+                <path id="corr-Chattogram" class="bd-corridor" d="M222,245 Q326,294 378,348" fill="none" stroke="#0284c7" stroke-width="2.8" />
+                <path id="corr-Barishal" class="bd-corridor" d="M222,245 Q214,310 212,354" fill="none" stroke="#8b5cf6" stroke-width="2.4" />
+                <path id="corr-Khulna" class="bd-corridor" d="M222,245 Q158,296 126,326" fill="none" stroke="#14b8a6" stroke-width="2.4" />
+                <circle r="5.2" fill="#38bdf8"><animateMotion dur="2.3s" repeatCount="indefinite" path="M222,245 Q326,294 378,348" /></circle>
+                <circle r="4.6" fill="#10b981"><animateMotion dur="2.9s" repeatCount="indefinite" path="M222,245 Q306,176 364,158" /></circle>
+                <circle r="4.4" fill="#e0f2fe"><animateMotion dur="3.1s" repeatCount="indefinite" path="M222,245 Q148,200 106,184" /></circle>
+                <circle r="4.4" fill="#60a5fa"><animateMotion dur="3.4s" repeatCount="indefinite" path="M222,245 Q150,136 138,76" /></circle>
+                <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka')">
+                  <circle class="hub-ring" cx="222" cy="245" r="14" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                  <circle cx="222" cy="245" r="8.5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" />
+                  <rect class="map-pill-bg" x="234" y="233" width="62" height="20" rx="6" />
+                  <text x="242" y="247" fill="var(--map-label)" font-size="12" font-weight="850" id="svgDhaka">Dhaka</text>
+                </g>
+                <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur')">
+                  <circle cx="138" cy="76" r="5.5" fill="#0ea5e9" />
+                  <rect class="map-pill-bg" x="148" y="65" width="66" height="18" rx="5" />
+                  <text x="154" y="78" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgRan">Rangpur</text>
+                </g>
+                <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh')">
+                  <circle cx="218" cy="142" r="5.5" fill="#38bdf8" />
+                  <rect class="map-pill-bg" x="228" y="131" width="88" height="18" rx="5" />
+                  <text x="234" y="144" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgMym">Mymensingh</text>
+                </g>
+                <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi')">
+                  <circle cx="106" cy="184" r="5.5" fill="#60a5fa" />
+                  <rect class="map-pill-bg" x="30" y="173" width="66" height="18" rx="5" />
+                  <text x="36" y="186" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgRaj">Rajshahi</text>
+                </g>
+                <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet')">
+                  <circle cx="364" cy="158" r="5.5" fill="#10b981" />
+                  <rect class="map-pill-bg" x="322" y="132" width="58" height="18" rx="5" />
+                  <text x="330" y="145" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgSyl">Sylhet</text>
+                </g>
+                <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram')">
+                  <circle cx="378" cy="348" r="6" fill="#0284c7" />
+                  <rect class="map-pill-bg" x="296" y="358" width="86" height="18" rx="5" />
+                  <text x="302" y="371" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgCtg">Chattogram</text>
+                </g>
+                <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal')">
+                  <circle cx="212" cy="354" r="5.5" fill="#8b5cf6" />
+                  <rect class="map-pill-bg" x="168" y="365" width="66" height="18" rx="5" />
+                  <text x="175" y="378" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgBar">Barishal</text>
+                </g>
+                <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna')">
+                  <circle cx="126" cy="326" r="5.5" fill="#14b8a6" />
+                  <rect class="map-pill-bg" x="56" y="325" width="60" height="18" rx="5" />
+                  <text x="63" y="338" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgKhu">Khulna</text>
+                </g>
+              </svg>
             </div>
           </div>
           <div class="div-list" id="divCards"></div>
@@ -784,29 +748,53 @@
       el.classList.toggle("err", isErr);
     }
 
-    function openManualModal() { document.getElementById("manualModal").classList.remove("hidden"); }
-    function closeManualModal() { document.getElementById("manualModal").classList.add("hidden"); pendingManualForNewUser = false; }
+    function openManualModal() {
+      document.getElementById("manualModal").classList.remove("hidden");
+    }
+    function closeManualModal() {
+      document.getElementById("manualModal").classList.add("hidden");
+      pendingManualForNewUser = false;
+    }
 
     async function applyAuthUi(session) {
       const prevUserId = currentUser?.id || null;
       currentUser = session?.user || null;
-      const gate = document.getElementById("authGate"), pill = document.getElementById("authUserPill"), outBtn = document.getElementById("btnSignOut");
+      const gate = document.getElementById("authGate");
+      const pill = document.getElementById("authUserPill");
+      const outBtn = document.getElementById("btnSignOut");
+
       if (!sbClient) {
-        gate.classList.remove("hidden"); syncUserHeader(); pill.classList.add("hidden"); outBtn.classList.add("hidden");
-        setAuthMsg("Supabase SDK ba API key check korun.", true); return;
+        gate.classList.remove("hidden");
+        syncUserHeader();
+        pill.classList.add("hidden");
+        outBtn.classList.add("hidden");
+        setAuthMsg("Supabase SDK ba API key check korun.", true);
+        return;
       }
+
       if (currentUser) {
-        gate.classList.add("hidden"); syncUserHeader(); pill.classList.remove("hidden"); outBtn.classList.remove("hidden");
+        gate.classList.add("hidden");
+        syncUserHeader();
+        pill.classList.remove("hidden");
+        outBtn.classList.remove("hidden");
         if (prevUserId !== currentUser.id) {
           await loadUserRows();
           if (pendingManualForNewUser) {
             const seenKey = `AJR_MANUAL_SHOWN_${currentUser.id}`;
-            if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, "1"); openManualModal(); }
+            if (!localStorage.getItem(seenKey)) {
+              localStorage.setItem(seenKey, "1");
+              openManualModal();
+            }
           }
         }
       } else {
-        rows = []; gate.classList.remove("hidden"); syncUserHeader(); pill.classList.add("hidden"); outBtn.classList.add("hidden");
-        syncDateSelectors(true); render();
+        rows = [];
+        gate.classList.remove("hidden");
+        syncUserHeader();
+        pill.classList.add("hidden");
+        outBtn.classList.add("hidden");
+        syncDateSelectors(true);
+        render();
       }
     }
 
@@ -819,6 +807,7 @@
       setAuthMsg("");
     }
 
+    const INITIAL_DATA = [];
     const CAT_MAP = {
       "Employee File & Issues": { en: "Employee File & Issues", bn: "কর্মী ফাইল ও সমস্যা" },
       "Undertaking & Guarantor": { en: "Undertaking & Guarantor", bn: "অঙ্গীকারনামা ও জামিনদার" },
@@ -854,7 +843,8 @@
     const hasBangla = text => /[\u0980-\u09FF]/.test(text || "");
     const transliterateToBn = text => {
       const cleaned = String(text || "").replace(/\s+/g, " ").trim();
-      if (!cleaned) return ""; if (hasBangla(cleaned)) return cleaned;
+      if (!cleaned) return "";
+      if (hasBangla(cleaned)) return cleaned;
       let out = cleaned.toLowerCase();
       for (const [en, bn] of WORD_DICT) out = out.replace(new RegExp(`\\b${en}\\b`, "gi"), bn);
       for (const [dg, bn] of DIGRAPH_BN) out = out.replace(new RegExp(dg, "g"), bn);
@@ -862,7 +852,8 @@
     };
     const transliterateToEn = text => {
       const cleaned = String(text || "").replace(/\s+/g, " ").trim();
-      if (!cleaned) return ""; if (!hasBangla(cleaned)) return cleaned;
+      if (!cleaned) return "";
+      if (!hasBangla(cleaned)) return cleaned;
       let out = cleaned;
       for (const [en, bn] of WORD_DICT) out = out.replaceAll(bn, en.charAt(0).toUpperCase() + en.slice(1));
       return [...out].map(ch => BN_TO_EN_MAP[ch] ?? ch).join("").replace(/\s+/g, " ").trim();
@@ -882,9 +873,8 @@
         kpiRate: "COMPLETION RATE", barTitle: "Tasks & Files by HR Category", barSub: "Compact workload distribution",
         barBadge: "Volume", donutTitle: "Status Overview", donutSub: "Live progress breakdown",
         stDone: "COMPLETED", stProg: "IN PROGRESS", stPend: "PENDING",
-        mapTitle: "AJR Live Network Radar", mapSub: "Precision Boundary Telemetry • Theme-Synced Dotted Grid, Halos & Corridors",
-        mapBadge: "8 DIVISIONS ACTIVE", netLive: "Network live", mapFootLeft: "Routes shown are illustrative • Click any hub",
-        radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
+        mapTitle: "AJR Robotic Dispatch Radar", mapSub: "Dual-Mode Telemetry • Orbital Sweep, Corridor Lock & Live Hub Status",
+        mapBadge: "8 DIVISIONS ACTIVE", radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
         allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report",
         tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts",
         stFilterAll: "All", stFilterDone: "Completed", stFilterProg: "In Progress", stFilterPend: "Pending",
@@ -909,9 +899,8 @@
         kpiRate: "সম্পন্নের হার", barTitle: "এইচআর ক্যাটাগরি অনুযায়ী কাজ ও ফাইল", barSub: "সংক্ষিপ্ত কাজের বণ্টন",
         barBadge: "পরিমাণ", donutTitle: "স্ট্যাটাস ওভারভিউ", donutSub: "লাইভ অগ্রগতির বিবরণ",
         stDone: "সম্পন্ন", stProg: "চলমান", stPend: "অপেক্ষমাণ",
-        mapTitle: "এজেআর লাইভ নেটওয়ার্ক রাডার", mapSub: "নিখুঁত সীমানা টেলিমেট্রি • থিম-সিঙ্কড ডটেড গ্রিড, হ্যালো ও করিডর",
-        mapBadge: "৮ বিভাগ সক্রিয়", netLive: "নেটওয়ার্ক লাইভ", mapFootLeft: "রুটগুলো উদাহরণস্বরূপ • যেকোনো হাবে ক্লিক করুন",
-        radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
+        mapTitle: "এজেআর রোবটিক ডিসপ্যাচ রাডার", mapSub: "ডুয়াল-মোড টেলিমেট্রি • অরবিটাল সুইপ ও করিডর লক",
+        mapBadge: "৮ বিভাগ সক্রিয়", radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
         allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট",
         tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে",
         stFilterAll: "সব", stFilterDone: "সম্পন্ন", stFilterProg: "চলমান", stFilterPend: "অপেক্ষমাণ",
@@ -926,10 +915,17 @@
     };
 
     const CATS = Object.keys(CAT_MAP);
-    function userStorageKey() { return currentUser ? `AJR_WORK_LOG_USER_${currentUser.id}` : "AJR_WORK_LOG_GUEST"; }
-    function saveLocalBackup() { try { localStorage.setItem(userStorageKey(), JSON.stringify(rows)); } catch (e) {} }
+    function userStorageKey() {
+      return currentUser ? `AJR_WORK_LOG_USER_${currentUser.id}` : "AJR_WORK_LOG_GUEST";
+    }
+    function saveLocalBackup() {
+      try { localStorage.setItem(userStorageKey(), JSON.stringify(rows)); } catch (e) {}
+    }
     function loadLocalBackup() {
-      try { const raw = localStorage.getItem(userStorageKey()); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch (e) {}
+      try {
+        const raw = localStorage.getItem(userStorageKey());
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch (e) {}
       return [];
     }
 
@@ -937,25 +933,48 @@
       if (!currentUser) { rows = []; render(); return; }
       const localRows = loadLocalBackup();
       if (!sbClient) { rows = localRows; syncDateSelectors(true); render(); return; }
-      const { data, error } = await sbClient.from("work_logs").select("*").eq("user_id", currentUser.id).order("log_date", { ascending: false }).order("id", { ascending: false });
-      if (error) rows = localRows;
-      else {
+      const { data, error } = await sbClient
+        .from("work_logs")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("log_date", { ascending: false })
+        .order("id", { ascending: false });
+      if (error) {
+        rows = localRows;
+      } else {
         rows = (data || []).map(d => ({
-          id: d.id, date: d.log_date, cat: d.cat, empName: d.emp_name, empNameBn: d.emp_name_bn || "",
-          empId: d.emp_id, desc: d.description, descBn: d.description_bn || "", count: d.count, status: d.status
+          id: d.id,
+          date: d.log_date,
+          cat: d.cat,
+          empName: d.emp_name,
+          empNameBn: d.emp_name_bn || "",
+          empId: d.emp_id,
+          desc: d.description,
+          descBn: d.description_bn || "",
+          count: d.count,
+          status: d.status
         }));
         saveLocalBackup();
       }
-      syncDateSelectors(true); render();
+      syncDateSelectors(true);
+      render();
     }
 
     async function upsertRowCloud(item) {
       saveLocalBackup();
       if (!sbClient || !currentUser) return;
       const { error } = await sbClient.from("work_logs").upsert({
-        id: item.id, user_id: currentUser.id, log_date: item.date, cat: item.cat,
-        emp_name: item.empName, emp_name_bn: item.empNameBn || "", emp_id: item.empId,
-        description: item.desc, description_bn: item.descBn || "", count: Number(item.count || 1), status: item.status
+        id: item.id,
+        user_id: currentUser.id,
+        log_date: item.date,
+        cat: item.cat,
+        emp_name: item.empName,
+        emp_name_bn: item.empNameBn || "",
+        emp_id: item.empId,
+        description: item.desc,
+        description_bn: item.descBn || "",
+        count: Number(item.count || 1),
+        status: item.status
       });
       if (error) toast("Local backup saved (Supabase table check korun).");
     }
@@ -967,30 +986,6 @@
     }
 
     let rows = [], editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en";
-
-    function buildExactDotMatrix() {
-      const layer = document.getElementById("exactDotMatrix");
-      const pathEl = document.getElementById("bdExactPath");
-      if (!layer || !pathEl || layer.childElementCount) return;
-      const svg = pathEl.ownerSVGElement;
-      const pt = svg.createSVGPoint();
-      let html = "";
-      const step = 13;
-      for (let y = 38; y <= 575; y += step) {
-        for (let x = 70; x <= 505; x += step) {
-          pt.x = x + ((y * 5 + x * 3) % 5) - 2;
-          pt.y = y + ((x * 7 + y * 11) % 5) - 2;
-          if (pathEl.isPointInFill(pt)) {
-            const isAlt = (x + y) % 26 === 0;
-            const delay = (((x * 3 + y) % 34) / 10).toFixed(1);
-            const fill = isAlt ? "var(--map-dot-alt)" : "var(--map-dot)";
-            const r = isAlt ? "1.65" : "1.35";
-            html += `<circle class="net-dot" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" style="animation-delay:${delay}s" />`;
-          }
-        }
-      }
-      layer.innerHTML = html;
-    }
 
     function toast(msg) {
       const el = document.getElementById("toast"); el.textContent = msg;
@@ -1044,9 +1039,8 @@
       document.getElementById("donutTitle").textContent = t.donutTitle; document.getElementById("donutSub").textContent = t.donutSub;
       document.getElementById("stLblDone").textContent = t.stDone; document.getElementById("stLblProg").textContent = t.stProg; document.getElementById("stLblPend").textContent = t.stPend;
       document.getElementById("mapTitle").textContent = t.mapTitle; document.getElementById("mapSub").textContent = t.mapSub; document.getElementById("mapBadgeLabel").textContent = t.mapBadge;
-      document.getElementById("netLiveText").textContent = t.netLive; document.getElementById("mapFootLeft").textContent = t.mapFootLeft;
       document.getElementById("radHubLbl").textContent = t.radHub; document.getElementById("radVolumeLbl").textContent = t.radVol; document.getElementById("radFocusLbl").textContent = t.radFocus;
-      document.getElementById("svgDhaka").textContent = lang === "bn" ? "ঢাকা HQ" : "Dhaka HQ";
+      document.getElementById("svgDhaka").textContent = lang === "bn" ? "ঢাকা" : "Dhaka";
       document.getElementById("svgMym").textContent = lang === "bn" ? "ময়মনসিংহ" : "Mymensingh";
       document.getElementById("svgRan").textContent = lang === "bn" ? "রংপুর" : "Rangpur";
       document.getElementById("svgRaj").textContent = lang === "bn" ? "রাজশাহী" : "Rajshahi";
@@ -1183,7 +1177,8 @@
       const order = ["Pending", "In Progress", "Completed"], item = rows.find(r => r.id === id);
       if (!item) return;
       item.status = order[(order.indexOf(item.status) + 1) % order.length];
-      await upsertRowCloud(item); render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated.");
+      await upsertRowCloud(item);
+      render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated.");
     }
     function editRow(id) {
       const item = rows.find(r => r.id === id); if (!item) return;
@@ -1196,7 +1191,8 @@
       document.getElementById("entryModal").classList.remove("hidden");
     }
     async function deleteRow(id) {
-      rows = rows.filter(r => r.id !== id); await deleteRowCloud(id);
+      rows = rows.filter(r => r.id !== id);
+      await deleteRowCloud(id);
       syncDateSelectors(true); render(); toast(lang === "bn" ? "এন্ট্রি মুছে ফেলা হয়েছে।" : "Entry removed.");
     }
 
@@ -1296,12 +1292,14 @@
     document.getElementById("authForm").addEventListener("submit", async e => {
       e.preventDefault();
       if (!sbClient) { setAuthMsg("Supabase key/SDK check korun.", true); return; }
-      const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPassword").value;
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
       setAuthMsg("Processing...");
       if (authMode === "signup") {
         pendingManualForNewUser = true;
         const { data, error } = await sbClient.auth.signUp({
-          email, password,
+          email,
+          password,
           options: {
             emailRedirectTo: SITE_REDIRECT_URL,
             data: {
@@ -1324,7 +1322,8 @@
     });
     document.getElementById("btnVerifyOtp").addEventListener("click", async () => {
       if (!sbClient) return;
-      const email = document.getElementById("authEmail").value.trim(), token = document.getElementById("authOtp").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const token = document.getElementById("authOtp").value.trim();
       const { data, error } = await sbClient.auth.verifyOtp({ email, token, type: "signup" });
       if (error) { setAuthMsg(error.message, true); return; }
       await applyAuthUi(data.session);
@@ -1345,8 +1344,13 @@
     document.getElementById("btnResetData").addEventListener("click", () => {
       statusFilter = "ALL";
       document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL"));
-      document.getElementById("filterDate").value = "ALL"; document.getElementById("filterCat").value = "ALL"; document.getElementById("searchBox").value = "";
-      selectedDivision = "ALL"; syncDateSelectors(true); renderDivisions(); render();
+      document.getElementById("filterDate").value = "ALL";
+      document.getElementById("filterCat").value = "ALL";
+      document.getElementById("searchBox").value = "";
+      selectedDivision = "ALL";
+      syncDateSelectors(true);
+      renderDivisions();
+      render();
       if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
       toast(lang === "bn" ? "ফিল্টার ডিফল্টে ফিরেছে (কোনো ডাটা মোছেনি)।" : "Filters reset to default (no data deleted).");
     });
@@ -1373,9 +1377,17 @@
       const rawEmp = document.getElementById("mEmpName").value.trim(), rawDesc = document.getElementById("mDesc").value.trim();
       const payload = { date: document.getElementById("mDate").value, cat: document.getElementById("mCat").value, empName: transliterateToEn(rawEmp), empNameBn: transliterateToBn(rawEmp), empId: document.getElementById("mEmpId").value.trim().toUpperCase(), count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value, desc: transliterateToEn(rawDesc), descBn: transliterateToBn(rawDesc) };
       let targetItem;
-      if (editingId) { targetItem = { id: editingId, ...payload }; rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r); toast(lang === "bn" ? "এন্ট্রি আপডেট হয়েছে।" : "Entry updated."); }
-      else { targetItem = { id: Date.now(), ...payload }; rows.unshift(targetItem); toast(lang === "bn" ? "নতুন লগ যুক্ত হয়েছে।" : "New work log added."); }
-      await upsertRowCloud(targetItem); syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render();
+      if (editingId) {
+        targetItem = { id: editingId, ...payload };
+        rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r);
+        toast(lang === "bn" ? "এন্ট্রি আপডেট হয়েছে।" : "Entry updated.");
+      } else {
+        targetItem = { id: Date.now(), ...payload };
+        rows.unshift(targetItem);
+        toast(lang === "bn" ? "নতুন লগ যুক্ত হয়েছে।" : "New work log added.");
+      }
+      await upsertRowCloud(targetItem);
+      syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render();
     });
     document.getElementById("btnExportCsv").addEventListener("click", exportCsvForSelection);
     document.getElementById("btnDownloadReport").addEventListener("click", () => openPrintModal("SINGLE"));
@@ -1395,7 +1407,6 @@
     document.getElementById("btnPrintNewTab").addEventListener("click", openPrintTab);
     window.addEventListener("beforeprint", applyPrintPageSetup);
 
-    buildExactDotMatrix();
     applyLanguage();
     if (sbClient) {
       sbClient.auth.getSession().then(({ data }) => applyAuthUi(data.session));
