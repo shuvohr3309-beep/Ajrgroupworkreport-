@@ -3,175 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AJR Parcel &amp; Courier Service Ltd. — Work Report Portal</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>AJR Parcel &amp; Courier Service Ltd. — Daily Tracking System</title>
   <style id="dynamicPrintStyle">@page { size: A4 portrait; margin: 12mm; }</style>
   <style>
     :root {
-      --bg: #020610; --surface: #091224; --surface-2: #0f1d38; --border: #1d3a6c;
-      --text: #eef6ff; --muted: #8faed8; --accent: #0ea5e9; --accent-glow: #38bdf8;
-      --pill-bg: rgba(14,165,233,0.16); --pill-text: #7dd3fc;
+      --bg: #020610;
+      --surface: #091224;
+      --surface-2: #0f1d38;
+      --border: #1d3a6c;
+      --text: #eef6ff;
+      --muted: #8faed8;
+      --accent: #0ea5e9;
+      --accent-glow: #38bdf8;
+      --accent-2: #10b981;
+      --pill-bg: rgba(14,165,233,0.16);
+      --pill-text: #7dd3fc;
       --map-bg: radial-gradient(circle at 50% 45%, rgba(14,165,233,0.22), #040c1a 88%);
-      --map-border: #38bdf8; --map-river: #bae6fd; --map-land-1: #133666; --map-land-2: #071429;
-      --map-label: #f8fafc; --map-label-bg: rgba(2,12,27,0.82); --glass: rgba(9, 18, 36, 0.94);
+      --map-border: #38bdf8;
+      --map-river: #bae6fd;
+      --map-land-1: #133666;
+      --map-land-2: #071429;
+      --map-grid: rgba(56,189,248,0.18);
+      --map-sweep-a: rgba(56,189,248,0.52);
+      --map-sweep-b: rgba(16,185,129,0.14);
+      --map-label: #f8fafc;
+      --map-label-bg: rgba(2,12,27,0.78);
+      --glass: rgba(9, 18, 36, 0.94);
     }
     body.ajr-brand-mode {
-      --bg: #edf4fc; --surface: #ffffff; --surface-2: #f1f7fe; --border: #93c5fd;
-      --text: #0b223f; --muted: #3b5b82; --accent: #0284c7; --accent-glow: #0369a1;
-      --pill-bg: #e0f2fe; --pill-text: #075985;
+      --bg: #edf4fc;
+      --surface: #ffffff;
+      --surface-2: #f1f7fe;
+      --border: #93c5fd;
+      --text: #0b223f;
+      --muted: #3b5b82;
+      --accent: #0284c7;
+      --accent-glow: #0369a1;
+      --accent-2: #0f766e;
+      --pill-bg: #e0f2fe;
+      --pill-text: #075985;
       --map-bg: radial-gradient(circle at 50% 45%, #e0f2fe, #f8fbff 88%);
-      --map-border: #0284c7; --map-river: #ffffff; --map-land-1: #60a5fa; --map-land-2: #1d4ed8;
-      --map-label: #0b223f; --map-label-bg: rgba(255,255,255,0.92); --glass: rgba(255, 255, 255, 0.96);
+      --map-border: #0284c7;
+      --map-river: #ffffff;
+      --map-land-1: #60a5fa;
+      --map-land-2: #1d4ed8;
+      --map-grid: rgba(3,105,161,0.16);
+      --map-sweep-a: rgba(2,132,199,0.34);
+      --map-sweep-b: rgba(15,118,110,0.08);
+      --map-label: #0b223f;
+      --map-label-bg: rgba(255,255,255,0.9);
+      --glass: rgba(255, 255, 255, 0.96);
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: radial-gradient(circle at 12% 0%, rgba(14,165,233,0.14), transparent 36%), radial-gradient(circle at 88% 8%, rgba(16,185,129,0.08), transparent 34%), var(--bg);
-      color: var(--text); line-height: 1.45;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(14,165,233,0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(16,185,129,0.08), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .wrap { width: 100%; padding: 15px 22px; }
+    .wrap { width: 100%; max-width: none; margin: 0 auto; padding: 15px 22px; }
     @media (max-width: 720px) { .wrap { padding: 11px; } }
-    .auth-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .auth-card { width: min(480px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 18px 40px rgba(2,12,27,0.28); }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .topbar {
-      background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px;
-      padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 13px; box-shadow: 0 12px 28px rgba(2, 12, 27, 0.14);
     }
     .brand-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 280px; }
-    .logo-box { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 15px; background: #000; border: 1px solid rgba(56,189,248,0.75); display: grid; place-items: center; }
+    .logo-box {
+      width: 56px; height: 56px; flex: 0 0 56px; border-radius: 16px;
+      background: #000000; border: 1px solid rgba(56,189,248,0.75);
+      display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 20px rgba(37,150,244,0.35);
+    }
     .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .title-row h1 { margin: 0; font-size: clamp(0.98rem, 2.2vw, 1.18rem); font-weight: 850; color: var(--text); }
-    .live-badge { display: inline-flex; align-items: center; gap: 7px; background: rgba(16,185,129,0.16); color: #047857; border: 1px solid rgba(16,185,129,0.55); font-size: 0.7rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+    .title-row h1 { margin: 0; font-size: clamp(0.98rem, 2.2vw, 1.2rem); letter-spacing: 0.02em; font-weight: 850; color: var(--text); }
+    .live-badge {
+      position: relative; display: inline-flex; align-items: center; gap: 7px; overflow: hidden;
+      background: rgba(16, 185, 129, 0.16); color: #047857; border: 1px solid rgba(16, 185, 129, 0.55);
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; padding: 4px 11px; border-radius: 999px; white-space: nowrap;
+    }
     body:not(.ajr-brand-mode) .live-badge { color: #34d399; }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex: 0 0 8px; }
+    .live-dot::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #10b981;
+      animation: liveSonar 1.8s ease-out infinite;
+    }
+    @keyframes liveSonar { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.3); opacity: 0; } }
     .sub-line { color: var(--muted); font-size: 0.82rem; margin-top: 2px; font-weight: 600; }
     .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-    .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.81rem; font-weight: 700; cursor: pointer; }
-    .btn:hover { border-color: var(--accent-glow); }
-    .btn-add { background: linear-gradient(135deg, #0284c7, #38bdf8); border: none; color: #fff; }
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 0.81rem; font-weight: 700; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent-glow); transform: translateY(-1px); }
+    .btn-add { background: linear-gradient(135deg, #0284c7, #38bdf8); border: none; color: #ffffff; }
     .lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
     .lang-btn { border: none; background: transparent; color: var(--text); padding: 8px 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
-    .lang-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
+    .lang-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff; }
     .tabs { display: flex; gap: 8px; margin-bottom: 13px; flex-wrap: wrap; }
     .tab { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 15px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .tab.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border-color: transparent; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px 18px; margin-bottom: 13px; }
+    .tab.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff; border-color: transparent; }
+    .tab-count { background: rgba(255,255,255,0.24); padding: 1px 7px; border-radius: 999px; font-size: 0.75rem; margin-left: 5px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px 18px; margin-bottom: 13px; min-width: 0; box-shadow: 0 10px 24px rgba(2, 12, 27, 0.08); }
     .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
     .filter-full { grid-column: 1 / -1; }
     @media (max-width: 720px) { .filter-grid { grid-template-columns: 1fr; } }
-    label.flabel { display: block; font-size: 0.71rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+    label.flabel { display: block; font-size: 0.71rem; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 5px; }
     select, input, textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 12px; font: inherit; font-size: 0.89rem; }
+    .print-select { width: auto; min-width: 115px; padding: 6px 10px; font-size: 0.8rem; }
+    select option { background: var(--surface); color: var(--text); }
+    .print-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
+    .print-meta { font-size: 0.78rem; font-weight: 700; color: var(--accent-glow); margin-left: auto; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 13px; }
     @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
-    .kpi-label { font-size: 0.71rem; color: var(--muted); font-weight: 800; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; position: relative; overflow: hidden; min-width: 0; }
+    .kpi-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #0284c7, #38bdf8, #10b981); }
+    .kpi-label { font-size: 0.71rem; color: var(--muted); font-weight: 800; letter-spacing: 0.05em; }
     .kpi-num { font-size: clamp(1.5rem, 2.9vw, 2rem); font-weight: 850; margin-top: 4px; color: var(--text); }
     .kpi-sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
     .progress-track { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.28); overflow: hidden; margin-top: 9px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8, #10b981); border-radius: 999px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8, #10b981); border-radius: 999px; transition: width 0.35s ease; }
+
     .compact-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 13px; margin-bottom: 13px; }
     @media (max-width: 960px) { .compact-grid { grid-template-columns: 1fr; } }
+    .compact-panel { margin-bottom: 0; padding: 13px 16px; }
     .chart-title { margin: 0; font-size: 0.98rem; font-weight: 800; color: var(--text); }
+    .chart-sub { margin: 2px 0 9px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
     .donut-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
     .status-strip { flex: 1 1 220px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .status-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 6px; text-align: center; }
     .status-box strong { display: block; font-size: 1.02rem; }
-    .status-box span { font-size: 0.65rem; color: var(--muted); font-weight: 700; }
-    .bd-map-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; }
+    .status-box span { font-size: 0.65rem; color: var(--muted); font-weight: 700; letter-spacing: 0.03em; }
+
+    .radar-meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .radar-metric { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 0.74rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+    .radar-metric strong { color: var(--accent-glow); }
+    .bd-map-grid { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
     @media (max-width: 920px) { .bd-map-grid { grid-template-columns: 1fr; } }
-    .bd-map-box { background: var(--map-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px; position: relative; overflow: hidden; perspective: 1100px; }
-    .radar-3d-stage { transform-style: preserve-3d; animation: mapFloat3D 7s ease-in-out infinite; }
-    @keyframes mapFloat3D { 0%,100% { transform: rotateX(11deg) translateY(0); } 50% { transform: rotateX(8deg) translateY(-4px); } }
-    .bd-map-svg { width: 100%; max-height: 490px; height: auto; aspect-ratio: 460 / 480; display: block; }
-    .radar-cone { transform-box: fill-box; transform-origin: 222px 245px; animation: radarSweep 4.2s linear infinite; }
+
+    .bd-map-box {
+      background: var(--map-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      perspective: 1100px;
+      box-shadow: inset 0 0 42px rgba(14,165,233,0.14), 0 14px 30px rgba(2, 12, 27, 0.16);
+    }
+    .bd-map-box::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--map-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--map-grid) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.45;
+    }
+    .radar-3d-stage {
+      width: 100%; display: flex; align-items: center; justify-content: center;
+      transform-style: preserve-3d; animation: mapFloat3D 7s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); position: relative; z-index: 1;
+    }
+    .bd-map-box:hover .radar-3d-stage {
+      animation-play-state: paused;
+      transform: rotateX(8deg) rotateY(-3deg) translateZ(12px) scale(1.015);
+    }
+    @keyframes mapFloat3D {
+      0%, 100% { transform: rotateX(11deg) rotateY(0deg) translateY(0px); }
+      50% { transform: rotateX(8deg) rotateY(2.5deg) translateY(-4px); }
+    }
+    .bd-map-svg {
+      width: 100%; max-height: 510px; height: auto; aspect-ratio: 460 / 480;
+      display: block; filter: drop-shadow(0 18px 24px rgba(2, 132, 199, 0.22));
+    }
+    .radar-cone { transform-box: fill-box; transform-origin: 222px 245px; animation: radarSweep 4.2s linear infinite; will-change: transform; }
     .radar-gyro-1 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpin 24s linear infinite; }
+    .radar-gyro-2 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpinRev 18s linear infinite; }
+    .radar-pulse-wave { transform-box: fill-box; transform-origin: 222px 245px; animation: radarWave 3.2s ease-out infinite; }
+    .radar-pulse-wave-2 { transform-box: fill-box; transform-origin: 222px 245px; animation: radarWave 3.2s ease-out 1.6s infinite; }
     @keyframes radarSweep { to { transform: rotate(360deg); } }
     @keyframes gyroSpin { to { transform: rotate(360deg); } }
+    @keyframes gyroSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes radarWave { 0% { transform: scale(0.22); opacity: 0.78; } 100% { transform: scale(1.16); opacity: 0; } }
+
+    .bd-corridor { stroke-dasharray: 9 6; animation: corridorFlow 1.25s linear infinite; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .bd-corridor.dimmed { opacity: 0.22; }
+    .bd-corridor.focused { opacity: 1; stroke-width: 3.8; }
+    @keyframes corridorFlow { to { stroke-dashoffset: -30; } }
+    .hub-ring { transform-box: fill-box; transform-origin: center; animation: hubPulse 1.9s ease-out infinite; }
+    @keyframes hubPulse { 0% { transform: scale(0.65); opacity: 0.95; } 100% { transform: scale(3.4); opacity: 0; } }
+    .node-group { cursor: pointer; transition: opacity 0.2s ease; }
+    .node-group.dimmed { opacity: 0.48; }
+    .node-group.focused circle:first-child { stroke: #ffffff; stroke-width: 2.6; }
     .map-pill-bg { fill: var(--map-label-bg); stroke: var(--border); stroke-width: 0.8; }
+
+    .div-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .div-chip { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .div-chip.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff; border-color: transparent; }
     .div-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
     @media (max-width: 560px) { .div-list { grid-template-columns: 1fr; } }
-    .div-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; font-size: 0.81rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text); }
-    .bar-row { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 10px; align-items: end; }
+    .div-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; font-size: 0.81rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; color: var(--text);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .div-card:hover { border-color: var(--accent-glow); transform: translateY(-1px); }
+    .div-card.active { border-color: var(--accent-glow); box-shadow: 0 0 0 1px rgba(2,132,199,0.38); }
+
+    .bar-row { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 10px; align-items: end; padding-top: 4px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; }
     .bar-track { height: 92px; display: flex; align-items: flex-end; }
-    .bar-fill { width: 34px; border-radius: 7px 7px 0 0; }
+    .bar-fill { width: 34px; border-radius: 7px 7px 0 0; transition: height 0.3s ease; }
     .bar-label { font-size: 0.69rem; font-weight: 700; color: var(--text); text-align: center; margin-top: 5px; }
+
     .table-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .status-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .st-filter-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
-    .st-filter-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .st-filter-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.73rem; font-weight: 800; cursor: pointer;
+    }
+    .st-filter-btn.active { background: var(--accent); color: #ffffff; border-color: transparent; }
     .pill-count { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
-    .table-wrap { width: 100%; overflow-x: auto; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 760px; color: var(--text); }
-    th { text-align: left; font-size: 0.71rem; color: var(--muted); border-bottom: 1px solid var(--border); padding: 9px 8px; font-weight: 800; }
-    td { border-bottom: 1px solid var(--border); padding: 9px 8px; color: var(--text); }
+    th { text-align: left; font-size: 0.71rem; letter-spacing: 0.05em; color: var(--muted); border-bottom: 1px solid var(--border); padding: 9px 8px; white-space: nowrap; font-weight: 800; }
+    td { border-bottom: 1px solid var(--border); padding: 9px 8px; vertical-align: middle; color: var(--text); }
     td strong { color: var(--text); }
-    .cat-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; background: var(--pill-bg); color: var(--pill-text); border: 1px solid var(--border); font-weight: 700; }
-    .st-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+    .cat-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; background: var(--pill-bg); color: var(--pill-text); border: 1px solid var(--border); white-space: nowrap; font-weight: 700; }
+    .st-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
     .st-Completed { background: rgba(16,185,129,0.18); color: #047857; border-color: rgba(16,185,129,0.45); }
     .st-InProgress { background: rgba(245,158,11,0.18); color: #b45309; border-color: rgba(245,158,11,0.45); }
     .st-Pending { background: rgba(239,68,68,0.18); color: #b91c1c; border-color: rgba(239,68,68,0.45); }
     body:not(.ajr-brand-mode) .st-Completed { color: #34d399; }
     body:not(.ajr-brand-mode) .st-InProgress { color: #fbbf24; }
     body:not(.ajr-brand-mode) .st-Pending { color: #f87171; }
-    .icon-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 4px 6px; }
+    .icon-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 4px 6px; font-size: 0.92rem; }
+    .icon-btn:hover { color: var(--accent-glow); }
     .toast { font-size: 0.84rem; color: #047857; margin-bottom: 8px; min-height: 18px; font-weight: 700; }
     body:not(.ajr-brand-mode) .toast { color: #34d399; }
-    footer.foot { text-align: center; color: var(--muted); font-size: 0.84rem; font-weight: 600; padding: 14px 8px; }
+
+    footer.foot { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; text-align: center; color: var(--muted); font-size: clamp(0.76rem, 2.3vw, 0.86rem); font-weight: 600; letter-spacing: 0.03em; padding: 16px 8px 10px; }
+    .foot-line { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .foot-sep { color: var(--accent-glow); opacity: 0.95; }
     .foot-name { color: var(--text); font-weight: 800; }
+
+    .report-foot { margin-top: 16px; text-align: center; font-size: 9.5px; line-height: 1.35; color: var(--muted); white-space: pre-line; letter-spacing: 0.02em; }
+    .sig-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 42px; padding-top: 12px; }
+    .sig-box { flex: 1 1 220px; min-width: 190px; }
+    .sig-box.right { text-align: right; }
+    .sig-line { border-top: 1.5px solid var(--border); padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--text); }
+    .sig-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.74); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
-    .modal-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; width: min(640px, 100%); max-height: 90vh; overflow: auto; padding: 18px; }
+    .modal-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; width: min(980px, 100%); max-height: 90vh; overflow: auto; padding: 18px; }
     .modal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
     .hidden { display: none !important; }
+
     @media print {
-      .no-print, #authShell { display: none !important; }
-      body, body.ajr-brand-mode { background: #fff !important; color: #000 !important; }
-      th, td { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; }
+      html, body, body.ajr-brand-mode { background: #ffffff !important; color: #000000 !important; background-image: none !important; overflow: visible !important; }
+      * { background: transparent !important; color: #000000 !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
+      .wrap, .no-print { display: none !important; }
+      .modal-bg { position: static !important; padding: 0 !important; display: block !important; background: #ffffff !important; }
+      .modal-card { background: #ffffff !important; color: #000000 !important; border: none !important; max-height: none !important; padding: 0 !important; width: 100% !important; }
+      .report-header-bar { border-bottom: 1.5px solid #000000 !important; }
+      table { width: 100% !important; font-size: 11px !important; min-width: 0 !important; border-collapse: collapse !important; }
+      th, td { border: 1px solid #000000 !important; color: #000000 !important; background: #ffffff !important; padding: 6px !important; }
+      th { background: #f2f2f2 !important; font-weight: 700 !important; }
+      .sig-grid { page-break-inside: avoid; break-inside: avoid; }
+      .sig-line { border-top: 1px solid #000000 !important; color: #000000 !important; }
+      .sig-role { color: #222222 !important; }
+      .report-foot { font-size: 9px !important; color: #222222 !important; margin-top: 14px !important; }
     }
   </style>
 </head>
 <body>
-  <div id="authShell" class="auth-shell">
-    <div class="auth-card">
-      <div class="title-row" style="margin-bottom:6px;">
-        <h1>AJR Work Report Portal</h1>
-        <span class="live-badge"><span class="live-dot"></span><span>MULTI-USER</span></span>
-      </div>
-      <p class="sub-line" style="margin:0 0 14px;">Sign up with Name, Designation, Department &amp; ID — or sign in with Gmail &amp; Password.</p>
-      <div class="auth-tabs">
-        <button type="button" class="btn btn-add" id="tabAuthIn">Sign In</button>
-        <button type="button" class="btn" id="tabAuthUp">Create Account</button>
-      </div>
-      <form id="authForm" style="display:grid;gap:10px;">
-        <div id="signupExtra" class="hidden" style="display:grid;gap:10px;">
-          <input id="regName" placeholder="Full Name (e.g. Shirin Akhter)" />
-          <input id="regDesig" placeholder="Designation (e.g. Assistant Manager)" />
-          <input id="regDept" placeholder="Department (e.g. HR & Admin)" />
-          <input id="regEmpId" placeholder="Employee ID (e.g. AJR-1001)" />
-        </div>
-        <input id="authEmail" type="email" required placeholder="Gmail / Email Address" />
-        <input id="authPassword" type="password" required minlength="6" placeholder="Password (min 6 chars)" />
-        <button type="submit" class="btn btn-add" id="authSubmitBtn">Sign In</button>
-      </form>
-      <div id="otpPanel" class="hidden" style="margin-top:12px;display:grid;gap:8px;">
-        <input id="otpInput" placeholder="Enter verification/login code from Gmail" />
-        <button type="button" class="btn btn-add" id="btnVerifyOtp">Verify Code</button>
-      </div>
-      <div class="toast" id="authMsg" style="margin-top:10px;"></div>
-    </div>
-  </div>
-
-  <div id="appShell" class="wrap hidden">
+  <div class="wrap">
     <header class="topbar">
       <div class="brand-left">
-        <div class="logo-box">
-          <svg viewBox="0 0 200 200" width="50" height="50">
+        <div class="logo-box" aria-label="AJR Monogram Logo">
+          <svg viewBox="0 0 200 200" width="52" height="52">
             <rect width="200" height="200" fill="#000000" />
             <g fill="#2699f4" fill-rule="evenodd">
               <path d="M56,126 L56,74 C56,49 71,36 89,36 C106,36 118,47 118,64 L118,125 L103,125 L103,65 C103,56 97,50 89,50 C80,50 74,56 74,66 L74,126 Z" />
+              <path d="M56,80 L76,80 L76,128 L56,141 Z" />
               <path d="M36,75 L136,75 C154,75 164,84 164,98 C164,109 156,117 144,120 L165,144 L147,151 L126,125 L118,125 L118,111 L138,111 C145,111 149,106 149,99 C149,92 145,89 136,89 L36,89 Z" />
               <path d="M103,75 L119,75 L119,138 C119,157 106,168 84,170 L79,157 C95,156 103,149 103,134 Z" />
             </g>
@@ -179,86 +298,209 @@
         </div>
         <div>
           <div class="title-row">
-            <h1>AJR PARCEL &amp; COURIER SERVICE LTD.</h1>
-            <span class="live-badge"><span class="live-dot"></span><span>LIVE REPORT</span></span>
+            <h1 id="txtCompany">AJR PARCEL &amp; COURIER SERVICE LTD.</h1>
+            <span class="live-badge" id="txtLive"><span class="live-dot"></span><span id="txtLiveLabel">LIVE REPORT</span></span>
           </div>
-          <div class="sub-line" id="txtSub">Loading profile...</div>
+          <div class="sub-line" id="txtSub">Shirin Akhter • Assistant Manager, HR • Daily Tracking System</div>
         </div>
       </div>
-      <div class="actions no-print">
-        <div class="lang-toggle">
+      <div class="actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
           <button class="lang-btn active" id="btnLangEn" type="button">EN</button>
           <button class="lang-btn" id="btnLangBn" type="button">BN</button>
         </div>
         <button class="btn" id="btnTheme" type="button">☀ Light Mode</button>
+        <button class="btn" id="btnCopySummary" type="button">📋 Copy Summary</button>
         <button class="btn" id="btnExportCsv" type="button">⬇ Export CSV</button>
-        <button class="btn" id="btnPrint" type="button">🖨 Print</button>
+        <button class="btn" id="btnDownloadReport" type="button">⬇ Download Report</button>
+        <button class="btn" id="btnPrintReport" type="button">🖨 Print Report</button>
+        <button class="btn" id="btnResetData" type="button">↺ Reset</button>
         <button class="btn btn-add" id="btnOpenAdd" type="button">+ Add Work Log</button>
-        <button class="btn" id="btnLogout" type="button">Sign Out</button>
       </div>
     </header>
 
     <div class="toast" id="toast"></div>
 
-    <nav class="tabs no-print">
+    <nav class="tabs">
       <button class="tab active" data-tab="dashboard" id="tabDashboard" type="button">Dashboard</button>
-      <button class="tab" data-tab="log" id="tabLog" type="button">Daily HR Log <span id="logCount">0</span></button>
+      <button class="tab" data-tab="log" id="tabLog" type="button"><span id="txtLogTab">Daily HR Log</span> <span class="tab-count" id="logCount">10</span></button>
     </nav>
 
-    <section class="panel no-print">
+    <section class="panel">
       <div class="filter-grid">
-        <div><label class="flabel" for="filterDate">FILTER BY DATE</label><select id="filterDate"></select></div>
-        <div><label class="flabel" for="filterCat">HR CATEGORY</label><select id="filterCat"></select></div>
-        <div class="filter-full"><label class="flabel" for="searchBox">SEARCH</label><input id="searchBox" type="search" placeholder="Search ID or task description..." /></div>
+        <div>
+          <label class="flabel" for="filterDate" id="lblDate">FILTER BY DATE</label>
+          <select id="filterDate"></select>
+        </div>
+        <div>
+          <label class="flabel" for="filterCat" id="lblCat">HR CATEGORY</label>
+          <select id="filterCat"></select>
+        </div>
+        <div class="filter-full">
+          <label class="flabel" for="searchBox" id="lblSearch">SEARCH EMPLOYEE, ID, OR TASK</label>
+          <input id="searchBox" type="search" placeholder="Search by Employee Name, ID (e.g. AJR-1001), or description..." />
+        </div>
       </div>
     </section>
 
     <section class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">TOTAL FILES / TASKS</div><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-sub"><span id="kpiEntries">0</span> entries</div></div>
-      <div class="kpi-card"><div class="kpi-label">COMPLETED</div><div class="kpi-num" style="color:#059669;" id="kpiDone">0</div><div class="kpi-sub">Closed &amp; verified</div></div>
-      <div class="kpi-card"><div class="kpi-label">PENDING / ACTIVE</div><div class="kpi-num" style="color:#d97706;" id="kpiActive">0</div><div class="kpi-sub">In Progress / Pending</div></div>
-      <div class="kpi-card"><div class="kpi-label">COMPLETION RATE</div><div class="kpi-num" id="kpiRate">0%</div><div class="progress-track"><div class="progress-fill" id="kpiBar" style="width:0%;"></div></div></div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiLblTotal">TOTAL FILES / TASKS</div>
+        <div class="kpi-num" style="color:var(--accent-glow);" id="kpiTotal">34</div>
+        <div class="kpi-sub"><span id="kpiEntries">10</span> <span id="kpiSubTotal">entries • Total volume handled</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiLblDone">COMPLETED</div>
+        <div class="kpi-num" style="color:#059669;" id="kpiDone">27</div>
+        <div class="kpi-sub"><span id="kpiDoneTasks">6</span> <span id="kpiSubDone">tasks • Closed &amp; verified</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiLblActive">PENDING / ACTIVE</div>
+        <div class="kpi-num" style="color:#d97706;" id="kpiActive">7</div>
+        <div class="kpi-sub"><span id="kpiActiveTasks">4</span> <span id="kpiSubActive">tasks • In Progress / Pending</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiLblRate">COMPLETION RATE</div>
+        <div class="kpi-num" id="kpiRate">79%</div>
+        <div class="progress-track"><div class="progress-fill" id="kpiBar" style="width:79%;"></div></div>
+      </div>
     </section>
 
     <div id="dashboardCharts">
       <div class="compact-grid">
-        <section class="panel"><h2 class="chart-title">Tasks &amp; Files by Category</h2><div id="barChartWrap" class="table-wrap"></div></section>
-        <section class="panel">
-          <h2 class="chart-title">Status Overview</h2>
+        <section class="panel compact-panel">
+          <div class="table-head" style="margin-bottom:4px;">
+            <div>
+              <h2 class="chart-title" id="barTitle">Tasks &amp; Files by HR Category</h2>
+              <p class="chart-sub" id="barSub" style="margin-bottom:4px;">Compact workload distribution</p>
+            </div>
+            <span class="pill-count" id="barBadge">Volume</span>
+          </div>
+          <div id="barChartWrap" class="table-wrap"></div>
+        </section>
+
+        <section class="panel compact-panel">
+          <h2 class="chart-title" id="donutTitle">Status Overview</h2>
+          <p class="chart-sub" id="donutSub" style="margin-bottom:6px;">Live progress breakdown</p>
           <div class="donut-row">
-            <svg id="donutSvg" width="144" height="144" viewBox="0 0 220 220"></svg>
+            <svg id="donutSvg" width="152" height="152" viewBox="0 0 220 220"></svg>
             <div class="status-strip">
-              <div class="status-box"><strong style="color:#059669;" id="stCompleted">0</strong><span>DONE</span></div>
-              <div class="status-box"><strong style="color:#d97706;" id="stProgress">0</strong><span>ACTIVE</span></div>
-              <div class="status-box"><strong style="color:#dc2626;" id="stPending">0</strong><span>PENDING</span></div>
+              <div class="status-box"><strong style="color:#059669;" id="stCompleted">27</strong><span id="stLblDone">COMPLETED</span></div>
+              <div class="status-box"><strong style="color:#d97706;" id="stProgress">5</strong><span id="stLblProg">IN PROGRESS</span></div>
+              <div class="status-box"><strong style="color:#dc2626;" id="stPending">2</strong><span id="stLblPend">PENDING</span></div>
             </div>
           </div>
         </section>
       </div>
 
       <section class="panel">
-        <div class="table-head"><h2 class="chart-title">AJR Robotic Dispatch Radar</h2><span class="pill-count">All 8 Divisions</span></div>
+        <div class="table-head">
+          <div>
+            <h2 class="chart-title" id="mapTitle">AJR Robotic Dispatch Radar</h2>
+            <p class="chart-sub" id="mapSub">Dual-Mode Telemetry • Orbital Sweep, Corridor Lock &amp; Live Hub Status</p>
+          </div>
+          <span class="live-badge" id="mapBadge"><span class="live-dot"></span><span id="mapBadgeLabel">8 DIVISIONS ACTIVE</span></span>
+        </div>
+        <div class="radar-meta-strip">
+          <div class="radar-metric"><span class="live-dot"></span><span id="radHubLbl">HQ Hub:</span><strong>Dhaka</strong></div>
+          <div class="radar-metric"><span id="radVolumeLbl">Active Parcels:</span><strong id="radTotalParcels">3,785</strong></div>
+          <div class="radar-metric"><span id="radFocusLbl">Selected Zone:</span><strong id="radSelectedZone">All 8 Divisions</strong></div>
+        </div>
+        <div class="div-chips" id="divChips"></div>
         <div class="bd-map-grid">
           <div class="bd-map-box">
             <div class="radar-3d-stage">
-              <svg class="bd-map-svg" viewBox="0 0 460 480">
+              <svg class="bd-map-svg" viewBox="0 0 460 480" preserveAspectRatio="xMidYMid meet">
                 <defs>
                   <linearGradient id="bdLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="var(--map-land-1)" /><stop offset="100%" stop-color="var(--map-land-2)" />
+                    <stop offset="0%" stop-color="var(--map-land-1)" stop-opacity="0.96" />
+                    <stop offset="100%" stop-color="var(--map-land-2)" stop-opacity="0.98" />
+                  </linearGradient>
+                  <linearGradient id="radarSweepGrad" x1="0" y1="0" x2="1" y2="0.45">
+                    <stop offset="0%" stop-color="var(--map-sweep-a)" />
+                    <stop offset="58%" stop-color="var(--map-sweep-b)" />
+                    <stop offset="100%" stop-color="rgba(56,189,248,0)" />
                   </linearGradient>
                   <path id="bdShapePath" d="M108,22 L126,18 L142,30 L158,34 L172,48 L194,66 L206,82 L222,94 L236,104 L268,112 L292,118 L322,128 L348,136 L378,134 L402,146 L412,164 L394,180 L374,188 L352,196 L336,208 L326,222 L338,242 L354,264 L374,282 L396,296 L414,322 L426,356 L420,392 L416,422 L408,452 L398,464 L392,452 L386,422 L378,396 L362,368 L348,348 L334,332 L322,312 L308,308 L296,326 L284,352 L274,380 L262,394 L250,378 L238,398 L224,386 L212,402 L198,384 L184,398 L170,382 L156,396 L140,376 L124,360 L108,340 L94,316 L84,286 L74,262 L66,232 L58,202 L68,176 L80,152 L66,130 L56,106 L74,78 L92,50 Z" />
                   <clipPath id="bdClipFull"><use href="#bdShapePath" /></clipPath>
                 </defs>
-                <circle class="radar-gyro-1" cx="222" cy="245" r="198" fill="none" stroke="var(--map-border)" stroke-width="1.5" stroke-dasharray="16 8 4 8" opacity="0.55" />
-                <use href="#bdShapePath" transform="translate(0, 10)" fill="#051633" opacity="0.45" />
+
+                <circle cx="222" cy="245" r="76" fill="none" stroke="var(--map-grid)" stroke-dasharray="3 6" />
+                <circle cx="222" cy="245" r="140" fill="none" stroke="var(--map-grid)" stroke-dasharray="6 7" />
+                <circle class="radar-gyro-1" cx="222" cy="245" r="198" fill="none" stroke="var(--map-border)" stroke-width="1.6" stroke-dasharray="16 8 4 8" opacity="0.55" />
+                <circle class="radar-gyro-2" cx="222" cy="245" r="215" fill="none" stroke="#10b981" stroke-width="1.2" stroke-dasharray="8 14" opacity="0.45" />
+                <circle class="radar-pulse-wave" cx="222" cy="245" r="176" fill="none" stroke="var(--map-border)" stroke-width="1.8" />
+                <circle class="radar-pulse-wave-2" cx="222" cy="245" r="176" fill="none" stroke="#10b981" stroke-width="1.3" />
+
+                <use href="#bdShapePath" transform="translate(0, 12)" fill="#051633" opacity="0.45" />
+                <use href="#bdShapePath" transform="translate(0, 6)" fill="#0c2c5e" stroke="var(--map-border)" stroke-width="1.1" opacity="0.72" />
                 <use href="#bdShapePath" fill="url(#bdLandGrad)" stroke="var(--map-border)" stroke-width="2.4" />
+
                 <g clip-path="url(#bdClipFull)">
-                  <path d="M168,52 L176,136 L172,202 L222,258 L266,322 L274,394" fill="none" stroke="var(--map-river)" stroke-width="4" opacity="0.72" />
-                  <path class="radar-cone" d="M222,245 L222,12 A233,233 0 0,1 428,150 Z" fill="rgba(56,189,248,0.35)" />
+                  <path d="M168,52 L176,136 L172,202 L222,258 L266,322 L274,394" fill="none" stroke="var(--map-river)" stroke-width="4.2" stroke-linecap="round" opacity="0.75" />
+                  <path d="M72,188 L172,202" fill="none" stroke="var(--map-river)" stroke-width="2.6" stroke-linecap="round" opacity="0.68" />
+                  <path d="M180,148 L294,162 L386,144" fill="none" stroke="var(--map-river)" stroke-width="2.1" opacity="0.64" />
+                  <path d="M172,202 L126,272 L134,376" fill="none" stroke="var(--map-river)" stroke-width="2.0" opacity="0.58" />
+                  <path d="M222,258 L208,386" fill="none" stroke="var(--map-river)" stroke-width="2.1" opacity="0.6" />
+                  <path d="M326,222 L344,292 L374,380" fill="none" stroke="var(--map-river)" stroke-width="2.0" opacity="0.58" />
+                  <path class="radar-cone" d="M222,245 L222,12 A233,233 0 0,1 428,150 Z" fill="url(#radarSweepGrad)" />
+                  <line class="radar-cone" x1="222" y1="245" x2="222" y2="12" stroke="var(--map-border)" stroke-width="2" opacity="0.92" />
                 </g>
-                <circle cx="222" cy="245" r="8" fill="#fff" stroke="#0284c7" stroke-width="3.5" />
-                <rect class="map-pill-bg" x="234" y="233" width="60" height="20" rx="5" />
-                <text x="242" y="247" fill="var(--map-label)" font-size="11.5" font-weight="800">Dhaka</text>
+
+                <path id="corr-Rangpur" class="bd-corridor" d="M222,245 Q150,136 138,76" fill="none" stroke="#0ea5e9" stroke-width="2.4" />
+                <path id="corr-Mymensingh" class="bd-corridor" d="M222,245 Q204,174 218,142" fill="none" stroke="#38bdf8" stroke-width="2.3" />
+                <path id="corr-Rajshahi" class="bd-corridor" d="M222,245 Q148,200 106,184" fill="none" stroke="#60a5fa" stroke-width="2.4" />
+                <path id="corr-Sylhet" class="bd-corridor" d="M222,245 Q306,176 364,158" fill="none" stroke="#10b981" stroke-width="2.5" />
+                <path id="corr-Chattogram" class="bd-corridor" d="M222,245 Q326,294 378,348" fill="none" stroke="#0284c7" stroke-width="2.8" />
+                <path id="corr-Barishal" class="bd-corridor" d="M222,245 Q214,310 212,354" fill="none" stroke="#8b5cf6" stroke-width="2.4" />
+                <path id="corr-Khulna" class="bd-corridor" d="M222,245 Q158,296 126,326" fill="none" stroke="#14b8a6" stroke-width="2.4" />
+
+                <circle r="5.2" fill="#38bdf8"><animateMotion dur="2.3s" repeatCount="indefinite" path="M222,245 Q326,294 378,348" /></circle>
+                <circle r="4.6" fill="#10b981"><animateMotion dur="2.9s" repeatCount="indefinite" path="M222,245 Q306,176 364,158" /></circle>
+                <circle r="4.4" fill="#e0f2fe"><animateMotion dur="3.1s" repeatCount="indefinite" path="M222,245 Q148,200 106,184" /></circle>
+                <circle r="4.4" fill="#60a5fa"><animateMotion dur="3.4s" repeatCount="indefinite" path="M222,245 Q150,136 138,76" /></circle>
+
+                <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka')">
+                  <circle class="hub-ring" cx="222" cy="245" r="14" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                  <circle cx="222" cy="245" r="8.5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" />
+                  <rect class="map-pill-bg" x="234" y="233" width="62" height="20" rx="6" />
+                  <text x="242" y="247" fill="var(--map-label)" font-size="12" font-weight="850" id="svgDhaka">Dhaka</text>
+                </g>
+                <g id="node-Rangpur" class="node-group" onclick="selectDiv('Rangpur')">
+                  <circle cx="138" cy="76" r="5.5" fill="#0ea5e9" />
+                  <rect class="map-pill-bg" x="148" y="65" width="66" height="18" rx="5" />
+                  <text x="154" y="78" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgRan">Rangpur</text>
+                </g>
+                <g id="node-Mymensingh" class="node-group" onclick="selectDiv('Mymensingh')">
+                  <circle cx="218" cy="142" r="5.5" fill="#38bdf8" />
+                  <rect class="map-pill-bg" x="228" y="131" width="88" height="18" rx="5" />
+                  <text x="234" y="144" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgMym">Mymensingh</text>
+                </g>
+                <g id="node-Rajshahi" class="node-group" onclick="selectDiv('Rajshahi')">
+                  <circle cx="106" cy="184" r="5.5" fill="#60a5fa" />
+                  <rect class="map-pill-bg" x="30" y="173" width="66" height="18" rx="5" />
+                  <text x="36" y="186" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgRaj">Rajshahi</text>
+                </g>
+                <g id="node-Sylhet" class="node-group" onclick="selectDiv('Sylhet')">
+                  <circle cx="364" cy="158" r="5.5" fill="#10b981" />
+                  <rect class="map-pill-bg" x="322" y="132" width="58" height="18" rx="5" />
+                  <text x="330" y="145" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgSyl">Sylhet</text>
+                </g>
+                <g id="node-Chattogram" class="node-group" onclick="selectDiv('Chattogram')">
+                  <circle cx="378" cy="348" r="6" fill="#0284c7" />
+                  <rect class="map-pill-bg" x="296" y="358" width="86" height="18" rx="5" />
+                  <text x="302" y="371" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgCtg">Chattogram</text>
+                </g>
+                <g id="node-Barishal" class="node-group" onclick="selectDiv('Barishal')">
+                  <circle cx="212" cy="354" r="5.5" fill="#8b5cf6" />
+                  <rect class="map-pill-bg" x="168" y="365" width="66" height="18" rx="5" />
+                  <text x="175" y="378" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgBar">Barishal</text>
+                </g>
+                <g id="node-Khulna" class="node-group" onclick="selectDiv('Khulna')">
+                  <circle cx="126" cy="326" r="5.5" fill="#14b8a6" />
+                  <rect class="map-pill-bg" x="56" y="325" width="60" height="18" rx="5" />
+                  <text x="63" y="338" fill="var(--map-label)" font-size="10.5" font-weight="750" id="svgKhu">Khulna</text>
+                </g>
               </svg>
             </div>
           </div>
@@ -269,194 +511,585 @@
 
     <section class="panel">
       <div class="table-head">
-        <h2 class="chart-title">My Work Report</h2>
-        <span class="pill-count" id="recordsBadge">0 Records</span>
+        <div>
+          <h2 class="chart-title" id="tableHeading">Submitted Daily Work Report</h2>
+          <p class="chart-sub" id="tableSub">Click any status pill to cycle &amp; update live across all KPIs and charts</p>
+        </div>
+        <span class="pill-count" id="recordsBadge">10 Records Shown</span>
       </div>
-      <div class="status-filter-row no-print">
-        <button type="button" class="st-filter-btn active" data-status="ALL">All</button>
-        <button type="button" class="st-filter-btn" data-status="Completed">Completed</button>
-        <button type="button" class="st-filter-btn" data-status="In Progress">In Progress</button>
-        <button type="button" class="st-filter-btn" data-status="Pending">Pending</button>
+      <div class="status-filter-row" id="statusFilterRow">
+        <button type="button" class="st-filter-btn active" data-status="ALL" id="stFilterAll">All</button>
+        <button type="button" class="st-filter-btn" data-status="Completed" id="stFilterDone">Completed</button>
+        <button type="button" class="st-filter-btn" data-status="In Progress" id="stFilterProg">In Progress</button>
+        <button type="button" class="st-filter-btn" data-status="Pending" id="stFilterPend">Pending</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>DATE</th><th>CATEGORY</th><th>EMPLOYEE</th><th>ID</th><th>DESCRIPTION</th><th>COUNT</th><th>STATUS</th><th class="no-print">ACTIONS</th></tr></thead>
+          <thead>
+            <tr>
+              <th id="thDate">DATE</th>
+              <th id="thCat">HR CATEGORY</th>
+              <th id="thEmp">EMPLOYEE NAME</th>
+              <th id="thId">ID NUMBER</th>
+              <th id="thDesc">TASK DESCRIPTION</th>
+              <th id="thCount">FILES / COUNT</th>
+              <th id="thStatus">STATUS</th>
+              <th class="no-print" id="thActions">ACTIONS</th>
+            </tr>
+          </thead>
           <tbody id="rowsBody"></tbody>
         </table>
       </div>
     </section>
 
-    <footer class="foot">© 2026 AJR Group • Prepared By <span class="foot-name">Md Abdur Rakib Shuvo</span></footer>
+    <footer class="foot" id="txtFooter">
+      <div class="foot-line"><span class="foot-brand">© 2026 AJR Group</span></div>
+      <div class="foot-line"><span class="foot-sep">•</span><span>Prepared By</span><span class="foot-name">Md Abdur Rakib Shuvo</span></div>
+    </footer>
   </div>
 
   <div id="entryModal" class="modal-bg hidden no-print">
-    <div class="modal-card">
-      <div class="table-head"><h3 style="margin:0;" id="entryModalTitle">Add Work Log</h3><button class="btn" id="btnCloseEntry" type="button">✕</button></div>
+    <div class="modal-card" style="max-width:640px;">
+      <div class="table-head">
+        <h3 style="margin:0;" id="entryModalTitle">Add Work Log</h3>
+        <button class="btn" id="btnCloseEntry" type="button">✕</button>
+      </div>
       <form id="entryForm" class="modal-grid">
-        <div><label class="flabel">Date</label><input type="date" id="mDate" required /></div>
-        <div><label class="flabel">Category</label><select id="mCat"></select></div>
-        <div><label class="flabel">Files / Count</label><input type="number" id="mCount" min="1" value="1" required /></div>
-        <div><label class="flabel">Status</label><select id="mStatus"><option>Completed</option><option>In Progress</option><option>Pending</option></select></div>
-        <div class="filter-full"><label class="flabel">Task Description</label><textarea id="mDesc" rows="3" required></textarea></div>
+        <div><label class="flabel" id="lblMDate">Date</label><input type="date" id="mDate" required /></div>
+        <div><label class="flabel" id="lblMCat">HR Category</label><select id="mCat"></select></div>
+        <div><label class="flabel" id="lblMEmp">Employee Name</label><input type="text" id="mEmpName" required /></div>
+        <div><label class="flabel" id="lblMId">ID Number</label><input type="text" id="mEmpId" required /></div>
+        <div><label class="flabel" id="lblMCount">Files / Count</label><input type="number" id="mCount" min="1" value="1" required /></div>
+        <div>
+          <label class="flabel" id="lblMStatus">Status</label>
+          <select id="mStatus">
+            <option value="Completed">Completed</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <div class="filter-full"><label class="flabel" id="lblMDesc">Task Description</label><textarea id="mDesc" rows="3" required></textarea></div>
         <div class="filter-full actions" style="justify-content:flex-end;">
           <button class="btn" type="button" id="btnCancelEntry">Cancel</button>
-          <button class="btn btn-add" type="submit">Save Entry</button>
+          <button class="btn btn-add" type="submit" id="btnSaveEntry">Save Entry</button>
         </div>
       </form>
     </div>
   </div>
 
+  <div id="printModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="table-head no-print">
+        <strong id="printModalTitle">Printable &amp; Downloadable Report</strong>
+        <button class="btn" id="btnClosePrint" type="button">Close</button>
+      </div>
+      <div class="print-toolbar no-print">
+        <select id="reportScope" class="print-select" aria-label="Report Date Scope">
+          <option value="FILTERED">Current Filter</option>
+          <option value="SINGLE">Single Date</option>
+          <option value="RANGE">Date Range</option>
+          <option value="ALL">All Dates</option>
+        </select>
+        <select id="reportSingleDate" class="print-select hidden" aria-label="Single Date"></select>
+        <input type="date" id="reportFromDate" class="print-select hidden" aria-label="From Date" />
+        <input type="date" id="reportToDate" class="print-select hidden" aria-label="To Date" />
+        <select id="printPaper" class="print-select" aria-label="Paper Size"><option value="A4">A4</option><option value="letter">Letter</option></select>
+        <select id="printOrient" class="print-select" aria-label="Orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+        <button class="btn btn-add" id="btnPrintNow" type="button">Print Now</button>
+        <button class="btn" id="btnModalDownloadHtml" type="button">⬇ Download HTML</button>
+        <button class="btn" id="btnModalDownloadCsv" type="button">⬇ Download CSV</button>
+        <button class="btn" id="btnPrintNewTab" type="button">Open in New Tab</button>
+        <span class="print-meta" id="printRecordCount">0 Records</span>
+      </div>
+      <div id="printBody"></div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://eglahyjfjjbeecvwxrrr.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_epp5sqSUpx5k6uneFY9Lhg_LzeoAjVN";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SITE_REDIRECT_URL = "https://shuvohr3309-beep.github.io/Ajrgroupworkreport-/";
 
-    const CATS = ["Employee File & Issues","Undertaking & Guarantor","Verification Call","Recruitment & Onboarding","Attendance & Leave","HR Admin & Others"];
-    const DIVISIONS = [
-      { name:"Dhaka", parcels:1420, status:"HQ Hub" }, { name:"Chattogram", parcels:680, status:"In Transit" },
-      { name:"Sylhet", parcels:390, status:"On Time" }, { name:"Rajshahi", parcels:310, status:"In Transit" },
-      { name:"Khulna", parcels:345, status:"Dispatched" }, { name:"Barishal", parcels:185, status:"On Time" },
-      { name:"Rangpur", parcels:240, status:"In Transit" }, { name:"Mymensingh", parcels:215, status:"On Time" }
+    const STORAGE_KEY = "AJR_WORK_LOG_V2";
+    const INITIAL_DATA = [
+      { id: 1, date: "2026-12-24", cat: "Undertaking & Guarantor", empName: "Karim Hossain", empNameBn: "করিম হোসেন", empId: "AJR-1004", desc: "Pending guarantor signature verification and utility bill attachment.", descBn: "জামিনদারের স্বাক্ষর যাচাই এবং ইউটিলিটি বিল সংযুক্তি অপেক্ষমাণ।", count: 1, status: "Pending" },
+      { id: 2, date: "2026-12-24", cat: "Employee File & Issues", empName: "Sajib Ahmed", empNameBn: "সাজিব আহমেদ", empId: "AJR-1007", desc: "Corrected bank account discrepancy and updated nominee information in HR file.", descBn: "ব্যাংক অ্যাকাউন্টের অমিল ঠিক করা হয়েছে এবং এইচআর ফাইলে নমিনি তথ্য আপডেট হয়েছে।", count: 2, status: "Completed" },
+      { id: 3, date: "2026-12-24", cat: "Recruitment & Onboarding", empName: "New Delivery Riders (3)", empNameBn: "নতুন ডেলিভারি রাইডার (৩)", empId: "BATCH-R3", desc: "Prepared appointment letters and conducted onboarding orientation checklist.", descBn: "নিয়োগপত্র প্রস্তুত এবং অনবোর্ডিং ওরিয়েন্টেশন চেকলিস্ট সম্পন্ন হয়েছে।", count: 3, status: "In Progress" },
+      { id: 4, date: "2026-12-24", cat: "Verification Call", empName: "Tanvir Islam", empNameBn: "তানভীর ইসলাম", empId: "AJR-1012", desc: "Follow-up address and previous employer verification call.", descBn: "ঠিকানা ফলো-আপ এবং পূর্ববর্তী প্রতিষ্ঠানের ভেরিফিকেশন কল সম্পন্ন।", count: 2, status: "In Progress" },
+      { id: 5, date: "2026-12-24", cat: "Attendance & Leave", empName: "Mirpur Branch Staff", empNameBn: "মিরপুর ব্রাঞ্চ স্টাফ", empId: "BR-MIRPUR", desc: "Reviewed emergency medical leave documents and updated HR tracker.", descBn: "জরুরি মেডিকেল ছুটির কাগজপত্র পর্যালোচনা ও এইচআর ট্র্যাকার আপডেট হয়েছে।", count: 2, status: "Completed" },
+      { id: 6, date: "2026-12-24", cat: "HR Admin & Others", empName: "Department Head Report", empNameBn: "বিভাগীয় প্রধানের রিপোর্ট", empId: "GEN-HR", desc: "Compiled weekly HR summary briefing and archived signed policy acknowledgments.", descBn: "সাপ্তাহিক এইচআর সারসংক্ষেপ তৈরি এবং স্বাক্ষরিত নীতিমালা সংরক্ষণ করা হয়েছে।", count: 1, status: "Pending" },
+      { id: 7, date: "2026-12-23", cat: "Employee File & Issues", empName: "Multiple Employees (13 Files)", empNameBn: "একাধিক কর্মী (১৩ ফাইল)", empId: "MULTI-13", desc: "Resolved pending employee file documentation issues and updated personnel records.", descBn: "বাকি কর্মীদের নথিপত্রের সমস্যা সমাধান ও ব্যক্তিগত রেকর্ড আপডেট হয়েছে।", count: 13, status: "Completed" },
+      { id: 8, date: "2026-12-23", cat: "Verification Call", empName: "Applicant Batch (5 Files)", empNameBn: "আবেদনকারী ব্যাচ (৫ ফাইল)", empId: "BATCH-A5", desc: "Completed applicant background and reference verification phone calls.", descBn: "আবেদনকারীদের ব্যাকগ্রাউন্ড ও রেফারেন্স যাচাই কল সম্পন্ন হয়েছে।", count: 5, status: "Completed" },
+      { id: 9, date: "2026-12-23", cat: "Undertaking & Guarantor", empName: "Rahim Uddin", empNameBn: "রহিম উদ্দিন", empId: "AJR-1001", desc: "Verified signed undertaking letter and NID copy of guarantor.", descBn: "স্বাক্ষরিত অঙ্গীকারনামা এবং জামিনদারের এনআইডি কপি যাচাই করা হয়েছে।", count: 1, status: "Completed" },
+      { id: 10, date: "2026-12-23", cat: "Attendance & Leave", empName: "Hub Operations Team", empNameBn: "হাব অপারেশনস টিম", empId: "HUB-OPS", desc: "Audited monthly late attendance logs and reconciled approved leave applications.", descBn: "মাসিক বিলম্বে উপস্থিতি অডিট এবং অনুমোদিত ছুটির হিসাব মিলানো হয়েছে।", count: 4, status: "Completed" }
     ];
 
-    let currentUser = null, rows = [], editingId = null, authMode = "signin", statusFilter = "ALL";
-    const toast = m => { const el = document.getElementById("toast"); el.textContent = m; setTimeout(() => el.textContent = "", 3500); };
-    const setAuthMsg = m => document.getElementById("authMsg").textContent = m;
+    const CAT_MAP = {
+      "Employee File & Issues": { en: "Employee File & Issues", bn: "কর্মী ফাইল ও সমস্যা" },
+      "Undertaking & Guarantor": { en: "Undertaking & Guarantor", bn: "অঙ্গীকারনামা ও জামিনদার" },
+      "Verification Call": { en: "Verification Call", bn: "ভেরিফিকেশন কল" },
+      "Recruitment & Onboarding": { en: "Recruitment & Onboarding", bn: "নিয়োগ ও অনবোর্ডিং" },
+      "Attendance & Leave": { en: "Attendance & Leave", bn: "উপস্থিতি ও ছুটি" },
+      "HR Admin & Others": { en: "HR Admin & Others", bn: "এইচআর প্রশাসন ও অন্যান্য" }
+    };
 
-    document.getElementById("tabAuthIn").onclick = () => { authMode = "signin"; document.getElementById("signupExtra").classList.add("hidden"); document.getElementById("authSubmitBtn").textContent = "Sign In"; };
-    document.getElementById("tabAuthUp").onclick = () => { authMode = "signup"; document.getElementById("signupExtra").classList.remove("hidden"); document.getElementById("authSubmitBtn").textContent = "Create Account & Send Code"; };
+    const DIVISIONS = [
+      { name: "Dhaka", bn: "ঢাকা", parcels: 1420, status: "HQ Hub", statusBn: "মূল হাব" },
+      { name: "Chattogram", bn: "চট্টগ্রাম", parcels: 680, status: "In Transit", statusBn: "চলমান" },
+      { name: "Sylhet", bn: "সিলেট", parcels: 390, status: "On Time", statusBn: "সময়মতো" },
+      { name: "Rajshahi", bn: "রাজশাহী", parcels: 310, status: "In Transit", statusBn: "চলমান" },
+      { name: "Khulna", bn: "খুলনা", parcels: 345, status: "Dispatched", statusBn: "পাঠানো হয়েছে" },
+      { name: "Barishal", bn: "বরিশাল", parcels: 185, status: "On Time", statusBn: "সময়মতো" },
+      { name: "Rangpur", bn: "রংপুর", parcels: 240, status: "In Transit", statusBn: "চলমান" },
+      { name: "Mymensingh", bn: "ময়মনসিংহ", parcels: 215, status: "On Time", statusBn: "সময়মতো" }
+    ];
 
-    document.getElementById("authForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPassword").value;
-      if (authMode === "signup") {
-        const meta = {
-          full_name: document.getElementById("regName").value.trim(),
-          designation: document.getElementById("regDesig").value.trim(),
-          department: document.getElementById("regDept").value.trim(),
-          emp_id: document.getElementById("regEmpId").value.trim().toUpperCase()
-        };
-        const { error } = await sb.auth.signUp({ email, password, options: { data: meta } });
-        if (error) return setAuthMsg(error.message);
-        document.getElementById("otpPanel").classList.remove("hidden");
-        setAuthMsg("Code sent to Gmail! Enter code above or click link in Gmail.");
-      } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return setAuthMsg(error.message);
+    const WORD_DICT = [
+      ["ajr", "এজেআর"], ["hr", "এইচআর"], ["nid", "এনআইডি"], ["cv", "সিভি"], ["leave", "ছুটি"], ["attendance", "উপস্থিতি"],
+      ["verification", "ভেরিফিকেশন"], ["verify", "যাচাই"], ["call", "কল"], ["file", "ফাইল"], ["files", "ফাইল"],
+      ["employee", "কর্মী"], ["staff", "স্টাফ"], ["rider", "রাইডার"], ["riders", "রাইডার"], ["branch", "ব্রাঞ্চ"], ["hub", "হাব"],
+      ["dhaka", "ঢাকা"], ["mirpur", "মিরপুর"], ["sylhet", "সিলেট"], ["chattogram", "চট্টগ্রাম"], ["khulna", "খুলনা"],
+      ["rajshahi", "রাজশাহী"], ["barishal", "বরিশাল"], ["rangpur", "রংপুর"], ["mymensingh", "ময়মনসিংহ"],
+      ["completed", "সম্পন্ন"], ["pending", "অপেক্ষমাণ"], ["progress", "চলমান"], ["report", "রিপোর্ট"],
+      ["karim", "করিম"], ["rahim", "রহিম"], ["sajib", "সাজিব"], ["tanvir", "তানভীর"], ["shirin", "শিরিন"], ["rakib", "রাকিব"], ["shuvo", "শুভ"]
+    ];
+    const DIGRAPH_BN = [["chh", "ছ"], ["ch", "চ"], ["sh", "শ"], ["th", "থ"], ["dh", "ধ"], ["bh", "ভ"], ["gh", "ঘ"], ["kh", "খ"], ["ph", "ফ"], ["ng", "ং"]];
+    const CHAR_BN = { a: "া", b: "ব", c: "ক", d: "দ", e: "ে", f: "ফ", g: "গ", h: "হ", i: "ি", j: "জ", k: "ক", l: "ল", m: "ম", n: "ন", o: "ও", p: "প", q: "ক", r: "র", s: "স", t: "ত", u: "ু", v: "ভ", w: "ও", x: "ক্স", y: "য়", z: "জ" };
+    const BN_TO_EN_MAP = { "অ": "o", "আ": "a", "ই": "i", "ঈ": "ee", "উ": "u", "ঊ": "oo", "এ": "e", "ও": "o", "ক": "k", "খ": "kh", "গ": "g", "ঘ": "gh", "ঙ": "ng", "চ": "ch", "ছ": "chh", "জ": "j", "ঝ": "jh", "ট": "t", "ঠ": "th", "ড": "d", "ঢ": "dh", "ণ": "n", "ত": "t", "থ": "th", "দ": "d", "ধ": "dh", "ন": "n", "প": "p", "ফ": "f", "ব": "b", "ভ": "bh", "ম": "m", "য": "y", "র": "r", "ল": "l", "শ": "sh", "ষ": "sh", "স": "s", "হ": "h", "ড়": "r", "ঢ়": "rh", "য়": "y", "া": "a", "ি": "i", "ী": "ee", "ু": "u", "ূ": "oo", "ে": "e", "ৈ": "oi", "ো": "o", "ৌ": "ou", "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+    const hasBangla = text => /[\u0980-\u09FF]/.test(text || "");
+    const transliterateToBn = text => {
+      const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      if (hasBangla(cleaned)) return cleaned;
+      let out = cleaned.toLowerCase();
+      for (const [en, bn] of WORD_DICT) out = out.replace(new RegExp(`\\b${en}\\b`, "gi"), bn);
+      for (const [dg, bn] of DIGRAPH_BN) out = out.replace(new RegExp(dg, "g"), bn);
+      return out.replace(/[a-z]/g, ch => CHAR_BN[ch] || ch);
+    };
+    const transliterateToEn = text => {
+      const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      if (!hasBangla(cleaned)) return cleaned;
+      let out = cleaned;
+      for (const [en, bn] of WORD_DICT) out = out.replaceAll(bn, en.charAt(0).toUpperCase() + en.slice(1));
+      return [...out].map(ch => BN_TO_EN_MAP[ch] ?? ch).join("").replace(/\s+/g, " ").trim();
+    };
+
+    const I18N = {
+      en: {
+        live: "LIVE REPORT", sub: "Shirin Akhter • Assistant Manager, HR • Daily Tracking System",
+        lightMode: "☀ Light Mode", darkMode: "🌙 Dark Mode", copy: "📋 Copy Summary", csv: "⬇ Export CSV",
+        dl: "⬇ Download Report", print: "🖨 Print Report", reset: "↺ Reset", add: "+ Add Work Log",
+        dashboard: "Dashboard", logTab: "Daily HR Log", lblDate: "FILTER BY DATE", allDates: "All Dates",
+        lblCat: "HR CATEGORY", allCats: "All Categories", lblSearch: "SEARCH EMPLOYEE, ID, OR TASK",
+        searchPh: "Search by Employee Name, ID (e.g. AJR-1001), or description...",
+        kpiTotal: "TOTAL FILES / TASKS", kpiSubTotal: "entries • Total volume handled",
+        kpiDone: "COMPLETED", kpiSubDone: "tasks • Closed & verified",
+        kpiActive: "PENDING / ACTIVE", kpiSubActive: "tasks • In Progress / Pending",
+        kpiRate: "COMPLETION RATE", barTitle: "Tasks & Files by HR Category", barSub: "Compact workload distribution",
+        barBadge: "Volume", donutTitle: "Status Overview", donutSub: "Live progress breakdown",
+        stDone: "COMPLETED", stProg: "IN PROGRESS", stPend: "PENDING",
+        mapTitle: "AJR Robotic Dispatch Radar", mapSub: "Dual-Mode Telemetry • Orbital Sweep, Corridor Lock & Live Hub Status",
+        mapBadge: "8 DIVISIONS ACTIVE", radHub: "HQ Hub:", radVol: "Active Parcels:", radFocus: "Selected Zone:",
+        allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report",
+        tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts",
+        stFilterAll: "All", stFilterDone: "Completed", stFilterProg: "In Progress", stFilterPend: "Pending",
+        records: "Records Shown", noRecords: "No records found for the selected filter.",
+        thDate: "DATE", thCat: "HR CATEGORY", thEmp: "EMPLOYEE NAME", thId: "ID NUMBER",
+        thDesc: "TASK DESCRIPTION", thCount: "FILES / COUNT", thStatus: "STATUS", thActions: "ACTIONS",
+        prepLabel: "Prepared By", prepName: "Shirin Akhter", prepRole: "Assistant Manager, HR",
+        appLabel: "Approved By", appRole: "Authorized Signatory",
+        footer: '<div class="foot-line"><span class="foot-brand">© 2026 AJR Group</span></div><div class="foot-line"><span class="foot-sep">•</span><span>Prepared By</span><span class="foot-name">Md Abdur Rakib Shuvo</span></div>',
+        reportFooter: "© 2026 AJR Group\nPrepared By Md Abdur Rakib Shuvo"
+      },
+      bn: {
+        live: "লাইভ রিপোর্ট", sub: "শিরিন আক্তার • সহকারী ব্যবস্থাপক, এইচআর • ডেইলি ট্র্যাকিং সিস্টেম",
+        lightMode: "☀ লাইট মোড", darkMode: "🌙 ডার্ক মোড", copy: "📋 সারসংক্ষেপ কপি", csv: "⬇ CSV এক্সপোর্ট",
+        dl: "⬇ রিপোর্ট ডাউনলোড", print: "🖨 প্রিন্ট রিপোর্ট", reset: "↺ রিসেট", add: "+ কাজ যোগ করুন",
+        dashboard: "ড্যাশবোর্ড", logTab: "দৈনিক এইচআর লগ", lblDate: "তারিখ অনুযায়ী ফিল্টার", allDates: "সব তারিখ",
+        lblCat: "এইচআর ক্যাটাগরি", allCats: "সব ক্যাটাগরি", lblSearch: "কর্মী, আইডি বা কাজ খুঁজুন",
+        searchPh: "কর্মীর নাম, আইডি (যেমন AJR-1001) বা বিবরণ দিয়ে খুঁজুন...",
+        kpiTotal: "মোট ফাইল / কাজ", kpiSubTotal: "এন্ট্রি • মোট কাজের পরিমাণ",
+        kpiDone: "সম্পন্ন", kpiSubDone: "কাজ • যাচাইকৃত ও সম্পন্ন",
+        kpiActive: "চলমান / অপেক্ষমাণ", kpiSubActive: "কাজ • প্রক্রিয়াধীন / বাকি",
+        kpiRate: "সম্পন্নের হার", barTitle: "এইচআর ক্যাটাগরি অনুযায়ী কাজ ও ফাইল", barSub: "সংক্ষিপ্ত কাজের বণ্টন",
+        barBadge: "পরিমাণ", donutTitle: "স্ট্যাটাস ওভারভিউ", donutSub: "লাইভ অগ্রগতির বিবরণ",
+        stDone: "সম্পন্ন", stProg: "চলমান", stPend: "অপেক্ষমাণ",
+        mapTitle: "এজেআর রোবটিক ডিসপ্যাচ রাডার", mapSub: "ডুয়াল-মোড টেলিমেট্রি • অরবিটাল সুইপ ও করিডর লক",
+        mapBadge: "৮ বিভাগ সক্রিয়", radHub: "মূল হাব:", radVol: "সক্রিয় পার্সেল:", radFocus: "নির্বাচিত জোন:",
+        allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট",
+        tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে",
+        stFilterAll: "সব", stFilterDone: "সম্পন্ন", stFilterProg: "চলমান", stFilterPend: "অপেক্ষমাণ",
+        records: "টি রেকর্ড দেখানো হচ্ছে", noRecords: "নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।",
+        thDate: "তারিখ", thCat: "ক্যাটাগরি", thEmp: "কর্মীর নাম", thId: "আইডি নম্বর",
+        thDesc: "কাজের বিবরণ", thCount: "ফাইল / সংখ্যা", thStatus: "স্ট্যাটাস", thActions: "অ্যাকশন",
+        prepLabel: "প্রস্তুতকারী", prepName: "শিরিন আক্তার", prepRole: "সহকারী ব্যবস্থাপক, এইচআর",
+        appLabel: "অনুমোদনকারী", appRole: "অনুমোদিত স্বাক্ষরকারী",
+        footer: '<div class="foot-line"><span class="foot-brand">© ২০২৬ এজেআর গ্রুপ</span></div><div class="foot-line"><span class="foot-sep">•</span><span>প্রস্তুতকারী</span><span class="foot-name">মো. আবদুর রাকিব শুভ</span></div>',
+        reportFooter: "© ২০২৬ এজেআর গ্রুপ\nপ্রস্তুতকারী মো. আবদুর রাকিব শুভ"
       }
     };
-    document.getElementById("btnVerifyOtp").onclick = async () => {
-      const { error } = await sb.auth.verifyOtp({ email: document.getElementById("authEmail").value.trim(), token: document.getElementById("otpInput").value.trim(), type: "signup" });
-      if (error) return setAuthMsg(error.message);
-      setAuthMsg("Verified!");
-    };
-    document.getElementById("btnLogout").onclick = () => sb.auth.signOut();
 
-    async function loadLogs() {
-      const { data, error } = await sb.from("work_logs").select("*").order("work_date", { ascending: false });
-      if (error) return toast(error.message);
-      rows = data || [];
-      syncDateFilter();
-      render();
+    const CATS = Object.keys(CAT_MAP);
+    const cloneInitialData = () => INITIAL_DATA.map(r => ({ ...r }));
+    function loadRows() {
+      try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) { const p = JSON.parse(saved); if (Array.isArray(p)) return p; } } catch (e) {}
+      return cloneInitialData();
+    }
+    function saveRows() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); } catch (e) {} }
+
+    let rows = loadRows(), editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en";
+
+    function toast(msg) {
+      const el = document.getElementById("toast"); el.textContent = msg;
+      clearTimeout(window.__t); window.__t = setTimeout(() => { el.textContent = ""; }, 4000);
+    }
+    const statusClass = st => st === "In Progress" ? "st-InProgress" : st === "Pending" ? "st-Pending" : "st-Completed";
+    const getUniqueDates = () => [...new Set(rows.map(r => r.date).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+
+    function syncDateSelectors(forceRangeSync = false) {
+      const t = I18N[lang], dates = getUniqueDates();
+      const filterDate = document.getElementById("filterDate"), prevFilter = filterDate.value || "ALL";
+      filterDate.innerHTML = `<option value="ALL">${t.allDates}</option>` + dates.map(d => `<option value="${d}">${fmtDate(d)}</option>`).join("");
+      filterDate.value = dates.includes(prevFilter) ? prevFilter : "ALL";
+      const singleSel = document.getElementById("reportSingleDate"), prevSingle = singleSel.value || dates[0] || "";
+      singleSel.innerHTML = dates.map(d => `<option value="${d}">${fmtDate(d)}</option>`).join("");
+      if (dates.length) singleSel.value = dates.includes(prevSingle) ? prevSingle : dates[0];
+      const fromInp = document.getElementById("reportFromDate"), toInp = document.getElementById("reportToDate");
+      if (forceRangeSync || !fromInp.value || !dates.includes(fromInp.value)) fromInp.value = dates.length ? dates[dates.length - 1] : "";
+      if (forceRangeSync || !toInp.value || !dates.includes(toInp.value)) toInp.value = dates.length ? dates[0] : "";
     }
 
-    function syncDateFilter() {
-      const dates = [...new Set(rows.map(r => r.work_date))];
-      const sel = document.getElementById("filterDate"), prev = sel.value || "ALL";
-      sel.innerHTML = `<option value="ALL">All Dates</option>` + dates.map(d => `<option value="${d}">${d}</option>`).join("");
-      sel.value = dates.includes(prev) ? prev : "ALL";
+    function rebuildCategorySelects() {
+      const t = I18N[lang];
+      const filterCat = document.getElementById("filterCat"), prevFilter = filterCat.value || "ALL";
+      filterCat.innerHTML = `<option value="ALL">${t.allCats}</option>` + CATS.map(c => `<option value="${c}">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</option>`).join("");
+      filterCat.value = prevFilter;
+      const mCat = document.getElementById("mCat"), prevMCat = mCat.value || CATS[0];
+      mCat.innerHTML = CATS.map(c => `<option value="${c}">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</option>`).join("");
+      mCat.value = prevMCat;
     }
+
+    function applyLanguage() {
+      const t = I18N[lang], isBrand = document.body.classList.contains("ajr-brand-mode");
+      document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnLangBn").classList.toggle("active", lang === "bn");
+      document.getElementById("txtCompany").textContent = lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD.";
+      document.getElementById("txtLiveLabel").textContent = t.live; document.getElementById("txtSub").textContent = t.sub;
+      document.getElementById("btnTheme").textContent = isBrand ? t.darkMode : t.lightMode;
+      document.getElementById("btnCopySummary").textContent = t.copy; document.getElementById("btnExportCsv").textContent = t.csv;
+      document.getElementById("btnDownloadReport").textContent = t.dl; document.getElementById("btnPrintReport").textContent = t.print;
+      document.getElementById("btnResetData").textContent = t.reset; document.getElementById("btnOpenAdd").textContent = t.add;
+      document.getElementById("tabDashboard").textContent = t.dashboard; document.getElementById("txtLogTab").textContent = t.logTab;
+      document.getElementById("lblDate").textContent = t.lblDate; document.getElementById("lblCat").textContent = t.lblCat;
+      document.getElementById("lblSearch").textContent = t.lblSearch; document.getElementById("searchBox").placeholder = t.searchPh;
+      syncDateSelectors(); rebuildCategorySelects();
+      document.getElementById("kpiLblTotal").textContent = t.kpiTotal; document.getElementById("kpiSubTotal").textContent = t.kpiSubTotal;
+      document.getElementById("kpiLblDone").textContent = t.kpiDone; document.getElementById("kpiSubDone").textContent = t.kpiSubDone;
+      document.getElementById("kpiLblActive").textContent = t.kpiActive; document.getElementById("kpiSubActive").textContent = t.kpiSubActive;
+      document.getElementById("kpiLblRate").textContent = t.kpiRate;
+      document.getElementById("barTitle").textContent = t.barTitle; document.getElementById("barSub").textContent = t.barSub; document.getElementById("barBadge").textContent = t.barBadge;
+      document.getElementById("donutTitle").textContent = t.donutTitle; document.getElementById("donutSub").textContent = t.donutSub;
+      document.getElementById("stLblDone").textContent = t.stDone; document.getElementById("stLblProg").textContent = t.stProg; document.getElementById("stLblPend").textContent = t.stPend;
+      document.getElementById("mapTitle").textContent = t.mapTitle; document.getElementById("mapSub").textContent = t.mapSub; document.getElementById("mapBadgeLabel").textContent = t.mapBadge;
+      document.getElementById("radHubLbl").textContent = t.radHub; document.getElementById("radVolumeLbl").textContent = t.radVol; document.getElementById("radFocusLbl").textContent = t.radFocus;
+      document.getElementById("svgDhaka").textContent = lang === "bn" ? "ঢাকা" : "Dhaka";
+      document.getElementById("svgMym").textContent = lang === "bn" ? "ময়মনসিংহ" : "Mymensingh";
+      document.getElementById("svgRan").textContent = lang === "bn" ? "রংপুর" : "Rangpur";
+      document.getElementById("svgRaj").textContent = lang === "bn" ? "রাজশাহী" : "Rajshahi";
+      document.getElementById("svgSyl").textContent = lang === "bn" ? "সিলেট" : "Sylhet";
+      document.getElementById("svgCtg").textContent = lang === "bn" ? "চট্টগ্রাম" : "Chattogram";
+      document.getElementById("svgBar").textContent = lang === "bn" ? "বরিশাল" : "Barishal";
+      document.getElementById("svgKhu").textContent = lang === "bn" ? "খুলনা" : "Khulna";
+      document.getElementById("stFilterAll").textContent = t.stFilterAll;
+      document.getElementById("stFilterDone").textContent = t.stFilterDone;
+      document.getElementById("stFilterProg").textContent = t.stFilterProg;
+      document.getElementById("stFilterPend").textContent = t.stFilterPend;
+      document.getElementById("tableHeading").textContent = activeTab === "dashboard" ? t.tableDash : t.tableLog;
+      document.getElementById("tableSub").textContent = t.tableSub;
+      document.getElementById("thDate").textContent = t.thDate; document.getElementById("thCat").textContent = t.thCat; document.getElementById("thEmp").textContent = t.thEmp;
+      document.getElementById("thId").textContent = t.thId; document.getElementById("thDesc").textContent = t.thDesc; document.getElementById("thCount").textContent = t.thCount;
+      document.getElementById("thStatus").textContent = t.thStatus; document.getElementById("thActions").textContent = t.thActions;
+      document.getElementById("txtFooter").innerHTML = t.footer;
+      if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
+      renderDivisions(); render();
+    }
+
+    function renderDivisions() {
+      const t = I18N[lang], chips = ["ALL", ...DIVISIONS.map(d => d.name)];
+      document.getElementById("divChips").innerHTML = chips.map(name => {
+        const divObj = DIVISIONS.find(d => d.name === name);
+        const label = name === "ALL" ? t.allDivs : (lang === "bn" ? divObj.bn : divObj.name);
+        return `<button type="button" class="div-chip ${selectedDivision === name ? "active" : ""}" onclick="selectDiv('${name}')">${label}</button>`;
+      }).join("");
+      const activeCards = selectedDivision === "ALL" ? DIVISIONS : DIVISIONS.filter(d => d.name === selectedDivision);
+      document.getElementById("radTotalParcels").textContent = activeCards.reduce((a, d) => a + d.parcels, 0).toLocaleString();
+      const selectedObj = DIVISIONS.find(d => d.name === selectedDivision);
+      document.getElementById("radSelectedZone").textContent = selectedDivision === "ALL" ? t.allDivs : (lang === "bn" ? selectedObj.bn : selectedObj.name);
+      document.querySelectorAll(".bd-corridor").forEach(el => {
+        const zone = el.id.replace("corr-", "");
+        el.classList.toggle("focused", selectedDivision === zone);
+        el.classList.toggle("dimmed", selectedDivision !== "ALL" && selectedDivision !== zone);
+      });
+      document.querySelectorAll(".node-group").forEach(el => {
+        const zone = el.id.replace("node-", "");
+        el.classList.toggle("focused", selectedDivision === zone);
+        el.classList.toggle("dimmed", selectedDivision !== "ALL" && selectedDivision !== zone && zone !== "Dhaka");
+      });
+      document.getElementById("divCards").innerHTML = activeCards.map(d => `
+        <div class="div-card ${selectedDivision === d.name ? "active" : ""}" onclick="selectDiv('${d.name}')">
+          <div><strong>${lang === "bn" ? d.bn : d.name}</strong><div style="font-size:0.71rem;color:var(--muted);">${d.parcels.toLocaleString()} ${t.parcels}</div></div>
+          <span class="st-pill st-Completed">${lang === "bn" ? d.statusBn : d.status}</span>
+        </div>`).join("");
+    }
+    function selectDiv(name) { selectedDivision = name; renderDivisions(); }
 
     function filtered() {
       const d = document.getElementById("filterDate").value, c = document.getElementById("filterCat").value, q = document.getElementById("searchBox").value.trim().toLowerCase();
-      return rows.filter(r => (d === "ALL" || r.work_date === d) && (c === "ALL" || r.category === c) && (statusFilter === "ALL" || r.status === statusFilter) && (!q || `${r.work_date} ${r.category} ${r.emp_name} ${r.emp_id} ${r.description}`.toLowerCase().includes(q)));
+      return rows.filter(r => {
+        if (d !== "ALL" && r.date !== d) return false;
+        if (c !== "ALL" && r.cat !== c) return false;
+        if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
+        if (q && !`${r.date} ${r.cat} ${r.empName} ${r.empNameBn || ""} ${r.empId} ${r.desc} ${r.descBn || ""} ${r.status}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
     }
 
+    function getReportSelection() {
+      const scope = document.getElementById("reportScope").value;
+      if (scope === "ALL") return { list: [...rows], tag: "All_Dates", label: lang === "bn" ? "সব তারিখ" : "All Dates" };
+      if (scope === "SINGLE") {
+        const d = document.getElementById("reportSingleDate").value;
+        return { list: rows.filter(r => r.date === d), tag: d || "Selected_Date", label: d ? fmtDate(d) : (lang === "bn" ? "নির্বাচিত তারিখ" : "Selected Date") };
+      }
+      if (scope === "RANGE") {
+        let from = document.getElementById("reportFromDate").value, to = document.getElementById("reportToDate").value;
+        if (from && to && from > to) [from, to] = [to, from];
+        return { list: rows.filter(r => (!from || r.date >= from) && (!to || r.date <= to)), tag: `${from || "Start"}_to_${to || "End"}`, label: `${from ? fmtDate(from) : "Start"} → ${to ? fmtDate(to) : "End"}` };
+      }
+      const fDate = document.getElementById("filterDate").value;
+      return { list: filtered(), tag: fDate === "ALL" ? "Filtered" : fDate, label: fDate === "ALL" ? (lang === "bn" ? "ফিল্টারকৃত" : "Current Filter") : fmtDate(fDate) };
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const p = iso.split("-"); if (p.length < 3) return iso;
+      const mEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const mBn = ["জানু","ফেব্রু","মার্চ","এপ্রি","মে","জুন","জুলা","আগ","সেপ্ট","অক্টো","নভে","ডিসে"];
+      return `${Number(p[2])} ${lang === "bn" ? mBn[Math.max(0, Math.min(11, Number(p[1]) - 1))] : mEn[Math.max(0, Math.min(11, Number(p[1]) - 1))]} ${p[0]}`;
+    }
+    const statusLabel = st => lang !== "bn" ? st : st === "Completed" ? "সম্পন্ন" : st === "In Progress" ? "চলমান" : "অপেক্ষমাণ";
+
     function render() {
-      const list = filtered();
+      const t = I18N[lang], list = filtered();
       document.getElementById("logCount").textContent = rows.length;
-      document.getElementById("recordsBadge").textContent = `${list.length} Records`;
-      const total = list.reduce((a, b) => a + Number(b.file_count || 0), 0);
-      const done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.file_count || 0), 0);
-      const prog = list.filter(r => r.status === "In Progress").reduce((a, b) => a + Number(b.file_count || 0), 0);
-      const pend = list.filter(r => r.status === "Pending").reduce((a, b) => a + Number(b.file_count || 0), 0);
+      document.getElementById("recordsBadge").textContent = `${list.length} ${t.records}`;
+      const total = list.reduce((a, b) => a + Number(b.count || 0), 0);
+      const doneList = list.filter(r => r.status === "Completed"), progList = list.filter(r => r.status === "In Progress"), pendList = list.filter(r => r.status === "Pending");
+      const done = doneList.reduce((a, b) => a + Number(b.count || 0), 0), prog = progList.reduce((a, b) => a + Number(b.count || 0), 0), pend = pendList.reduce((a, b) => a + Number(b.count || 0), 0);
       const rate = total ? Math.round((done / total) * 100) : 0;
       document.getElementById("kpiTotal").textContent = total; document.getElementById("kpiEntries").textContent = list.length;
-      document.getElementById("kpiDone").textContent = done; document.getElementById("kpiActive").textContent = prog + pend;
+      document.getElementById("kpiDone").textContent = done; document.getElementById("kpiDoneTasks").textContent = doneList.length;
+      document.getElementById("kpiActive").textContent = prog + pend; document.getElementById("kpiActiveTasks").textContent = progList.length + pendList.length;
       document.getElementById("kpiRate").textContent = `${rate}%`; document.getElementById("kpiBar").style.width = `${rate}%`;
       document.getElementById("stCompleted").textContent = done; document.getElementById("stProgress").textContent = prog; document.getElementById("stPending").textContent = pend;
 
       const colors = ["#0284c7","#ef4444","#10b981","#6366f1","#f59e0b","#06b6d4"];
-      const vals = CATS.map(c => list.filter(r => r.category === c).reduce((a, b) => a + Number(b.file_count || 0), 0));
-      const maxV = Math.max(10, ...vals);
-      document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i]/maxV)*84)}px;background:${colors[i]};"></div></div><div class="bar-label">${c}</div></div>`).join("")}</div>`;
+      const vals = CATS.map(c => list.filter(r => r.cat === c).reduce((a, b) => a + Number(b.count || 0), 0));
+      const maxV = Math.max(16, ...vals);
+      document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i] / maxV) * 84)}px;background:${colors[i]};"></div></div><div class="bar-label">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</div></div>`).join("")}</div>`;
 
-      const circ = 2 * Math.PI * 72, sum = Math.max(1, done + prog + pend), dLen = (done/sum)*circ, pLen = (prog/sum)*circ, peLen = (pend/sum)*circ;
-      document.getElementById("donutSvg").innerHTML = `<circle cx="110" cy="110" r="72" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="26"/><circle cx="110" cy="110" r="72" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="${dLen} ${circ}" transform="rotate(-90 110 110)"/><circle cx="110" cy="110" r="72" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="${pLen} ${circ}" stroke-dashoffset="${-dLen}" transform="rotate(-90 110 110)"/><circle cx="110" cy="110" r="72" fill="none" stroke="#ef4444" stroke-width="26" stroke-dasharray="${peLen} ${circ}" stroke-dashoffset="${-(dLen+pLen)}" transform="rotate(-90 110 110)"/>`;
+      const circ = 2 * Math.PI * 72, sum = Math.max(1, done + prog + pend);
+      const dLen = (done / sum) * circ, pLen = (prog / sum) * circ, peLen = (pend / sum) * circ;
+      document.getElementById("donutSvg").innerHTML = `
+        <circle cx="110" cy="110" r="72" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="26" />
+        <circle cx="110" cy="110" r="72" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="${dLen} ${circ}" transform="rotate(-90 110 110)" />
+        <circle cx="110" cy="110" r="72" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="${pLen} ${circ}" stroke-dashoffset="${-dLen}" transform="rotate(-90 110 110)" />
+        <circle cx="110" cy="110" r="72" fill="none" stroke="#ef4444" stroke-width="26" stroke-dasharray="${peLen} ${circ}" stroke-dashoffset="${-(dLen + pLen)}" transform="rotate(-90 110 110)" />
+      `;
 
-      document.getElementById("rowsBody").innerHTML = list.length ? list.map(r => `
+      if (!list.length) {
+        document.getElementById("rowsBody").innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">${t.noRecords}</td></tr>`;
+        return;
+      }
+      document.getElementById("rowsBody").innerHTML = list.map(r => `
         <tr>
-          <td>${r.work_date}</td><td><span class="cat-pill">${r.category}</span></td><td><strong>${r.emp_name}</strong></td>
-          <td><span class="pill-count">${r.emp_id}</span></td><td>${r.description}</td><td><strong>${r.file_count}</strong></td>
-          <td><button class="st-pill st-${r.status.replace(" ","")}" onclick="cycleStatus(${r.id},'${r.status}')">● ${r.status}</button></td>
-          <td class="no-print"><button class="icon-btn" onclick="editRow(${r.id})">✎</button><button class="icon-btn" onclick="delRow(${r.id})">🗑</button></td>
-        </tr>`).join("") : `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted);">No records found.</td></tr>`;
+          <td>${fmtDate(r.date)}</td>
+          <td><span class="cat-pill">${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</span></td>
+          <td><strong>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</strong></td>
+          <td><span class="pill-count">${r.empId}</span></td>
+          <td style="max-width:340px;">${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td>
+          <td><strong style="color:var(--accent-glow);">${r.count}</strong></td>
+          <td><button class="st-pill ${statusClass(r.status)}" type="button" onclick="cycleStatus(${r.id})">● ${statusLabel(r.status)}</button></td>
+          <td class="no-print"><button class="icon-btn" type="button" onclick="editRow(${r.id})" title="Edit">✎</button><button class="icon-btn" type="button" onclick="deleteRow(${r.id})" title="Delete">🗑</button></td>
+        </tr>`).join("");
     }
 
-    window.cycleStatus = async (id, cur) => {
-      const order = ["Pending","In Progress","Completed"], next = order[(order.indexOf(cur)+1)%3];
-      await sb.from("work_logs").update({ status: next }).eq("id", id);
-      loadLogs(); toast("Status updated.");
-    };
-    window.editRow = id => {
-      const r = rows.find(x => x.id === id); if (!r) return;
-      editingId = id; document.getElementById("entryModalTitle").textContent = "Edit Work Log";
-      document.getElementById("mDate").value = r.work_date; document.getElementById("mCat").value = r.category;
-      document.getElementById("mCount").value = r.file_count; document.getElementById("mStatus").value = r.status; document.getElementById("mDesc").value = r.description;
+    function cycleStatus(id) {
+      const order = ["Pending", "In Progress", "Completed"], item = rows.find(r => r.id === id);
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveRows(); render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated.");
+    }
+    function editRow(id) {
+      const item = rows.find(r => r.id === id); if (!item) return;
+      editingId = id;
+      document.getElementById("entryModalTitle").textContent = lang === "bn" ? "কাজ সম্পাদনা করুন" : "Edit Work Log";
+      document.getElementById("mDate").value = item.date; document.getElementById("mCat").value = item.cat;
+      document.getElementById("mEmpName").value = lang === "bn" ? (item.empNameBn || item.empName) : (item.empName || item.empNameBn);
+      document.getElementById("mEmpId").value = item.empId; document.getElementById("mCount").value = item.count; document.getElementById("mStatus").value = item.status;
+      document.getElementById("mDesc").value = lang === "bn" ? (item.descBn || item.desc) : (item.desc || item.descBn);
       document.getElementById("entryModal").classList.remove("hidden");
-    };
-    window.delRow = async id => { await sb.from("work_logs").delete().eq("id", id); loadLogs(); toast("Deleted."); };
+    }
+    function deleteRow(id) {
+      rows = rows.filter(r => r.id !== id);
+      saveRows(); syncDateSelectors(true); render(); toast(lang === "bn" ? "এন্ট্রি মুছে ফেলা হয়েছে।" : "Entry removed.");
+    }
 
-    document.getElementById("entryForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const m = currentUser.user_metadata || {};
-      const payload = {
-        user_id: currentUser.id, work_date: document.getElementById("mDate").value, category: document.getElementById("mCat").value,
-        emp_name: m.full_name || currentUser.email, emp_id: m.emp_id || "AJR-USER",
-        description: document.getElementById("mDesc").value.trim(), file_count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value
-      };
-      if (editingId) await sb.from("work_logs").update(payload).eq("id", editingId);
-      else await sb.from("work_logs").insert(payload);
-      document.getElementById("entryModal").classList.add("hidden"); loadLogs(); toast("Saved.");
-    };
+    function applyPrintPageSetup() {
+      const paper = document.getElementById("printPaper").value || "A4", orient = document.getElementById("printOrient").value || "portrait";
+      document.getElementById("dynamicPrintStyle").textContent = `@page { size: ${paper} ${orient}; margin: 12mm; }`;
+      return { paper, orient };
+    }
 
-    document.getElementById("btnOpenAdd").onclick = () => { editingId = null; document.getElementById("entryForm").reset(); document.getElementById("mDate").value = new Date().toISOString().slice(0,10); document.getElementById("entryModal").classList.remove("hidden"); };
-    document.getElementById("btnCloseEntry").onclick = document.getElementById("btnCancelEntry").onclick = () => document.getElementById("entryModal").classList.add("hidden");
-    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("ajr-brand-mode"); document.getElementById("btnTheme").textContent = document.body.classList.contains("ajr-brand-mode") ? "🌙 Dark Mode" : "☀ Light Mode"; };
-    document.getElementById("btnPrint").onclick = () => window.print();
-    document.getElementById("btnExportCsv").onclick = () => {
-      const list = filtered(), lines = [["Date","Category","Employee","ID","Description","Count","Status"], ...list.map(r => [r.work_date,r.category,r.emp_name,r.emp_id,r.description,r.file_count,r.status])].map(l => l.map(v => `"${String(v).replaceAll('"','""')}"`).join(","));
-      const blob = new Blob(["\uFEFF"+lines.join("\n")], { type:"text/csv;charset=utf-8;" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "AJR_Work_Report.csv"; a.click();
-    };
-    document.querySelectorAll(".st-filter-btn").forEach(b => b.onclick = () => { document.querySelectorAll(".st-filter-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); statusFilter = b.dataset.status; render(); });
-    document.querySelectorAll(".tab").forEach(b => b.onclick = () => { document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); b.classList.add("active"); document.getElementById("dashboardCharts").classList.toggle("hidden", b.dataset.tab !== "dashboard"); });
-    ["filterDate","filterCat","searchBox"].forEach(id => document.getElementById(id).addEventListener("input", render));
+    function buildReportHtml(list, metaLabel = "") {
+      const t = I18N[lang], { paper, orient } = applyPrintPageSetup();
+      const total = list.reduce((a, b) => a + Number(b.count || 0), 0);
+      const done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0);
+      const body = `
+        <div class="report-header-bar" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">${lang === "bn" ? "এজেআর পার্সেল অ্যান্ড কুরিয়ার সার্ভিস লিমিটেড" : "AJR PARCEL & COURIER SERVICE LTD."}</h2>
+            <p style="margin:2px 0 0;font-weight:700;color:var(--accent-glow);">${lang === "bn" ? "দৈনিক এইচআর কাজের রিপোর্ট • শিরিন আক্তার (সহকারী ব্যবস্থাপক)" : "Daily Work Report • Shirin Akhter (Assistant Manager, HR)"}</p>
+            ${metaLabel ? `<div style="font-size:12px;margin-top:4px;"><strong>${lang === "bn" ? "রিপোর্ট পিরিয়ড" : "Report Period"}:</strong> ${metaLabel}</div>` : ""}
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div><strong>${lang === "bn" ? "তৈরির সময়" : "Generated"}:</strong> ${new Date().toLocaleString()}</div>
+            <div><strong>${t.kpiTotal}:</strong> ${total} | <strong>${t.kpiDone}:</strong> ${done} | <strong>${t.kpiActive}:</strong> ${total - done}</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>${t.thDate}</th><th>${t.thCat}</th><th>${t.thEmp}</th><th>${t.thId}</th><th>${t.thDesc}</th><th>${t.thCount}</th><th>${t.thStatus}</th></tr></thead>
+          <tbody>${list.length ? list.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</td><td>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</td><td>${r.empId}</td><td>${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td><td>${r.count}</td><td>${statusLabel(r.status)}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;">${lang === "bn" ? "নির্বাচিত তারিখে কোনো রিপোর্ট পাওয়া যায়নি।" : "No work records found for the selected date."}</td></tr>`}</tbody>
+        </table>
+        <div class="sig-grid">
+          <div class="sig-box"><div class="sig-line">${t.prepLabel}: ${t.prepName}</div><div class="sig-role">${t.prepRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div>
+          <div class="sig-box right"><div class="sig-line">${t.appLabel}</div><div class="sig-role">${t.appRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div>
+        </div>
+        <p class="report-foot">${t.reportFooter}</p>`;
+      const full = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>AJR Report</title><style>@page{size:${paper} ${orient};margin:12mm;}body{font-family:Arial,sans-serif;padding:16px;background:#ffffff;color:#0f172a;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#e0f2fe;color:#071e3d;}.sig-grid{display:flex;justify-content:space-between;gap:32px;margin-top:44px;}.sig-box{flex:1 1 220px;}.sig-box.right{text-align:right;}.sig-line{border-top:1.5px solid #0f172a;padding-top:6px;font-size:13px;font-weight:700;}.sig-role{font-size:11px;color:#475569;margin-top:2px;}.report-foot{margin-top:16px;text-align:center;font-size:9.5px;line-height:1.35;color:#475569;white-space:pre-line;}@media print{html,body{background:#ffffff!important;color:#000000!important;padding:0!important;}*{background:transparent!important;color:#000000!important;box-shadow:none!important;}th,td{border:1px solid #000000!important;color:#000000!important;}th{background:#f2f2f2!important;}.sig-line{border-top:1px solid #000000!important;}.report-foot{font-size:9px!important;color:#222222!important;}}</style></head><body>${body}</body></html>`;
+      return { body, full };
+    }
 
-    document.getElementById("filterCat").innerHTML = `<option value="ALL">All Categories</option>` + CATS.map(c => `<option>${c}</option>`).join("");
-    document.getElementById("mCat").innerHTML = CATS.map(c => `<option>${c}</option>`).join("");
-    document.getElementById("divCards").innerHTML = DIVISIONS.map(d => `<div class="div-card"><div><strong>${d.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${d.parcels} parcels</div></div><span class="st-pill st-Completed">${d.status}</span></div>`).join("");
+    function syncScopeControls() {
+      const scope = document.getElementById("reportScope").value;
+      document.getElementById("reportSingleDate").classList.toggle("hidden", scope !== "SINGLE");
+      const isRange = scope === "RANGE";
+      document.getElementById("reportFromDate").classList.toggle("hidden", !isRange);
+      document.getElementById("reportToDate").classList.toggle("hidden", !isRange);
+    }
+    function refreshPrintPreview() {
+      syncScopeControls();
+      const { list, label } = getReportSelection();
+      document.getElementById("printRecordCount").textContent = `${list.length} ${I18N[lang].records}`;
+      document.getElementById("printBody").innerHTML = buildReportHtml(list, label).body;
+    }
+    function openPrintModal(defaultScope = "FILTERED") {
+      syncDateSelectors();
+      const fDate = document.getElementById("filterDate").value, scopeSel = document.getElementById("reportScope");
+      if (defaultScope === "SINGLE" && fDate !== "ALL") { scopeSel.value = "SINGLE"; document.getElementById("reportSingleDate").value = fDate; }
+      else scopeSel.value = defaultScope;
+      refreshPrintPreview(); document.getElementById("printModal").classList.remove("hidden");
+    }
+    function openPrintTab() {
+      const { list, label } = getReportSelection();
+      if (!list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; }
+      const { full } = buildReportHtml(list, label);
+      const out = full.replace("</body>", "<script>window.onload=()=>setTimeout(()=>{window.focus();window.print();},220);<\/script></body>");
+      const url = URL.createObjectURL(new Blob([out], { type: "text/html;charset=utf-8;" }));
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) toast(lang === "bn" ? "পপ-আপ ব্লকড। ডাউনলোড HTML ব্যবহার করুন।" : "Pop-up blocked. Use Download HTML.");
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    }
+    function exportCsvForSelection() {
+      const t = I18N[lang], { list, tag } = getReportSelection();
+      if (!list.length) { toast(lang === "bn" ? "এক্সপোর্ট করার মতো কোনো ডাটা নেই।" : "No records to export for selected date."); return; }
+      const lines = [[t.thDate, t.thCat, t.thEmp, t.thId, t.thDesc, t.thCount, t.thStatus], ...list.map(r => [r.date, lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en, lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn)), r.empId, lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn)), r.count, statusLabel(r.status)])].map(l => l.map(v => `"${String(v).replaceAll('"', '""')}"`).join(","));
+      const csv = "\uFEFF" + lines.join("\n"), fname = `AJR_Daily_Work_Report_${tag}.csv`;
+      if (!downloadFile(csv, "text/csv;charset=utf-8;", fname)) window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank");
+    }
+    function exportHtmlForSelection() {
+      const { list, tag, label } = getReportSelection();
+      if (!list.length) { toast(lang === "bn" ? "ডাউনলোড করার মতো কোনো ডাটা নেই।" : "No records to download for selected date."); return; }
+      const { full } = buildReportHtml(list, label), fname = `AJR_Daily_Work_Report_${tag}.html`;
+      if (!downloadFile(full, "text/html;charset=utf-8;", fname)) openPrintTab();
+    }
+    function downloadFile(content, mime, filename) {
+      try {
+        const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200); toast(`Downloaded ${filename}`); return true;
+      } catch (e) { return false; }
+    }
 
-    sb.auth.onAuthStateChange((_ev, session) => {
-      currentUser = session?.user || null;
-      document.getElementById("authShell").classList.toggle("hidden", !!currentUser);
-      document.getElementById("appShell").classList.toggle("hidden", !currentUser);
-      if (currentUser) {
-        const m = currentUser.user_metadata || {};
-        document.getElementById("txtSub").textContent = `${m.full_name || currentUser.email} • ${m.designation || "Staff"} • ${m.department || "HR"} • ID: ${m.emp_id || "N/A"}`;
-        loadLogs();
-      }
+    document.getElementById("btnLangEn").addEventListener("click", () => { lang = "en"; applyLanguage(); });
+    document.getElementById("btnLangBn").addEventListener("click", () => { lang = "bn"; applyLanguage(); });
+    document.getElementById("btnTheme").addEventListener("click", () => { document.body.classList.toggle("ajr-brand-mode"); applyLanguage(); });
+    document.querySelectorAll(".st-filter-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); statusFilter = btn.dataset.status; render();
+    }));
+    document.getElementById("btnResetData").addEventListener("click", () => {
+      rows = cloneInitialData(); saveRows(); statusFilter = "ALL";
+      document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL"));
+      document.getElementById("filterDate").value = "ALL"; document.getElementById("filterCat").value = "ALL"; document.getElementById("searchBox").value = "";
+      selectedDivision = "ALL"; syncDateSelectors(true); renderDivisions(); render();
+      if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
+      toast(lang === "bn" ? "ডিফল্ট ডাটা রিসেট হয়েছে।" : "Default data restored.");
     });
+    document.getElementById("btnCopySummary").addEventListener("click", async () => {
+      const list = filtered(), total = list.reduce((a, b) => a + Number(b.count || 0), 0), done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0);
+      const text = lang === "bn" ? `এজেআর পার্সেল সারসংক্ষেপ: ${list.length} এন্ট্রি, ${total} ফাইল/কাজ, ${done} সম্পন্ন।` : `AJR Parcel & Courier Service Ltd. Daily HR Summary: ${list.length} entries, ${total} files/tasks, ${done} completed.`;
+      try { await navigator.clipboard.writeText(text); toast(lang === "bn" ? "সারসংক্ষেপ কপি হয়েছে।" : "Summary copied."); } catch (e) { toast("Copy not permitted in iframe."); }
+    });
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+      activeTab = btn.dataset.tab; document.getElementById("dashboardCharts").classList.toggle("hidden", activeTab !== "dashboard"); applyLanguage();
+    }));
+    ["filterDate", "filterCat", "searchBox"].forEach(id => { document.getElementById(id).addEventListener("input", render); document.getElementById(id).addEventListener("change", render); });
+    document.getElementById("btnOpenAdd").addEventListener("click", () => {
+      editingId = null; document.getElementById("entryModalTitle").textContent = lang === "bn" ? "নতুন কাজ যোগ করুন" : "Add Work Log";
+      document.getElementById("entryForm").reset(); document.getElementById("mDate").value = new Date().toISOString().slice(0, 10); document.getElementById("mCount").value = 1;
+      document.getElementById("entryModal").classList.remove("hidden");
+    });
+    ["btnCloseEntry", "btnCancelEntry"].forEach(id => document.getElementById(id).addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden")));
+    document.getElementById("entryForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const rawEmp = document.getElementById("mEmpName").value.trim(), rawDesc = document.getElementById("mDesc").value.trim();
+      const payload = { date: document.getElementById("mDate").value, cat: document.getElementById("mCat").value, empName: transliterateToEn(rawEmp), empNameBn: transliterateToBn(rawEmp), empId: document.getElementById("mEmpId").value.trim().toUpperCase(), count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value, desc: transliterateToEn(rawDesc), descBn: transliterateToBn(rawDesc) };
+      if (editingId) { rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r); toast(lang === "bn" ? "এন্ট্রি আপডেট ও অনুবাদ হয়েছে।" : "Entry updated & synced."); }
+      else { rows.unshift({ id: Date.now(), ...payload }); toast(lang === "bn" ? "নতুন লগ যুক্ত ও অনুবাদ হয়েছে।" : "New work log added & synced."); }
+      saveRows(); syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render();
+    });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsvForSelection);
+    document.getElementById("btnDownloadReport").addEventListener("click", () => openPrintModal("SINGLE"));
+    document.getElementById("btnPrintReport").addEventListener("click", () => openPrintModal("FILTERED"));
+    ["reportScope", "reportSingleDate", "reportFromDate", "reportToDate", "printPaper", "printOrient"].forEach(id => document.getElementById(id).addEventListener("change", refreshPrintPreview));
+    document.getElementById("btnModalDownloadHtml").addEventListener("click", exportHtmlForSelection);
+    document.getElementById("btnModalDownloadCsv").addEventListener("click", exportCsvForSelection);
+    document.getElementById("btnClosePrint").addEventListener("click", () => document.getElementById("printModal").classList.add("hidden"));
+    document.getElementById("entryModal").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden"); });
+    document.getElementById("printModal").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden"); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { document.getElementById("entryModal").classList.add("hidden"); document.getElementById("printModal").classList.add("hidden"); } });
+    document.getElementById("btnPrintNow").addEventListener("click", () => {
+      refreshPrintPreview();
+      if (!getReportSelection().list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; }
+      if (window.self !== window.top) { try { window.print(); } catch (e) { openPrintTab(); } } else window.print();
+    });
+    document.getElementById("btnPrintNewTab").addEventListener("click", openPrintTab);
+    window.addEventListener("beforeprint", applyPrintPageSetup);
+
+    applyLanguage();
   </script>
 </body>
 </html>
