@@ -679,7 +679,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://eglahyjfjjbeecvwxrrr.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_ANON_KEY = "sb_publishable_epp5sqSUpx5k6uneFY9Lhg_LzeoAjVN";
     const SITE_REDIRECT_URL = "https://shuvohr3309-beep.github.io/Ajrgroupworkreport-/";
 
     const sbClient = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY"))
@@ -702,9 +702,10 @@
       const pill = document.getElementById("authUserPill");
       const outBtn = document.getElementById("btnSignOut");
       if (!sbClient) {
-        gate.classList.add("hidden");
+        gate.classList.remove("hidden");
         pill.classList.add("hidden");
         outBtn.classList.add("hidden");
+        setAuthMsg("Supabase SDK বা API key যাচাই করা যাচ্ছে না। Publishable / anon key চেক করুন।", true);
         return;
       }
       if (currentUser) {
@@ -1155,7 +1156,7 @@
     document.getElementById("authTabSignup").addEventListener("click", () => switchAuthMode("signup"));
     document.getElementById("authForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if (!sbClient) { setAuthMsg("SUPABASE_ANON_KEY set kora hoyni.", true); return; }
+      if (!sbClient) { setAuthMsg("Supabase key/SDK যুক্ত হয়নি। Legacy anon key চেক করুন।", true); return; }
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       setAuthMsg("Processing...");
@@ -1176,7 +1177,7 @@
         if (error) { setAuthMsg(error.message, true); return; }
         if (data?.session) { applyAuthUi(data.session); return; }
         document.getElementById("otpBox").classList.remove("hidden");
-        setAuthMsg("Account created. Gmail-e code/link check korun ba OTP verify korun.");
+        setAuthMsg("Account created. Gmail-এ কোড/লিংক চেক করুন বা OTP ভেরিফাই করুন।");
       } else {
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) { setAuthMsg(error.message, true); return; }
