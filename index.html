@@ -258,11 +258,15 @@
     .sig-box.right { text-align: right; }
     .sig-line { border-top: 1.5px solid var(--border); padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--text); }
     .sig-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.74); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.78); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; width: min(980px, 100%); max-height: 90vh; overflow: auto; padding: 18px; }
     .modal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
     .hidden { display: none !important; }
+
+    /* Manual Modal */
+    .manual-modal { z-index: 2500; }
+    .manual-list { margin: 10px 0 16px; padding-left: 18px; display: grid; gap: 8px; font-size: 0.9rem; }
 
     /* Auth Gate */
     .auth-gate {
@@ -286,7 +290,7 @@
     @media print {
       html, body, body.ajr-brand-mode { background: #ffffff !important; color: #000000 !important; background-image: none !important; overflow: visible !important; }
       * { background: transparent !important; color: #000000 !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
-      .wrap, .no-print, .auth-gate { display: none !important; }
+      .wrap, .no-print, .auth-gate, .manual-modal { display: none !important; }
       .modal-bg { position: static !important; padding: 0 !important; display: block !important; background: #ffffff !important; }
       .modal-card { background: #ffffff !important; color: #000000 !important; border: none !important; max-height: none !important; padding: 0 !important; width: 100% !important; }
       .report-header-bar { border-bottom: 1.5px solid #000000 !important; }
@@ -301,6 +305,31 @@
   </style>
 </head>
 <body>
+  <!-- NEW USER MANUAL MODAL (BANGLA) -->
+  <div id="manualModal" class="modal-bg manual-modal hidden no-print">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="table-head">
+        <h3 style="margin:0;">AJR HR Work Report Portal — User Manual (Bangla)</h3>
+        <button class="btn" id="btnCloseManualTop" type="button">✕</button>
+      </div>
+      <p style="margin:6px 0 10px;color:var(--muted);font-size:0.88rem;">
+        Notun account create korar jonno dhonnobad. Portal-ta kivabe bebohar korben tar niyom niche dewa holo:
+      </p>
+      <ol class="manual-list">
+        <li><strong>Profile Info:</strong> Apnar Name, Designation, Employee ID o Department uporer header ebong report-e automatically show korbe.</li>
+        <li><strong>Work Log Add:</strong> <strong>+ Add Work Log</strong> button-e click kore date, category, employee name, ID, count o description input din.</li>
+        <li><strong>Status Update:</strong> Table-er status pill-e click korle <em>Pending → In Progress → Completed</em> cycle hobe.</li>
+        <li><strong>Filter &amp; Search:</strong> Date, HR Category, Status ebong Search box diye report khuje nite parben.</li>
+        <li><strong>Reset Filter:</strong> <strong>Reset</strong> button sudhu filter/view default-e nibe—apnar input kora kono data delete hobe na.</li>
+        <li><strong>Export &amp; Print:</strong> CSV, HTML report download ba Print Report kore signature-shoho copy nite parben.</li>
+        <li><strong>Secure Data:</strong> Apnar data Supabase account-er sathe sync hoye safe thakbe.</li>
+      </ol>
+      <div class="actions" style="justify-content:flex-end;">
+        <button class="btn btn-add" id="btnCloseManual" type="button">Bujhechi, Portal-e Jan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SUPABASE AUTH GATE -->
   <div id="authGate" class="auth-gate no-print">
     <div class="auth-card">
@@ -375,6 +404,7 @@
       </div>
       <div class="actions">
         <span class="auth-user-pill hidden" id="authUserPill"></span>
+        <button class="btn" id="btnOpenManual" type="button">📖 Manual</button>
         <button class="btn hidden" id="btnSignOut" type="button">Sign Out</button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button class="lang-btn active" id="btnLangEn" type="button">EN</button>
@@ -385,7 +415,7 @@
         <button class="btn" id="btnExportCsv" type="button">⬇ Export CSV</button>
         <button class="btn" id="btnDownloadReport" type="button">⬇ Download Report</button>
         <button class="btn" id="btnPrintReport" type="button">🖨 Print Report</button>
-        <button class="btn" id="btnResetData" type="button">↺ Reset</button>
+        <button class="btn" id="btnResetData" type="button">↺ Reset Filter</button>
         <button class="btn btn-add" id="btnOpenAdd" type="button">+ Add Work Log</button>
       </div>
     </header>
@@ -394,7 +424,7 @@
 
     <nav class="tabs">
       <button class="tab active" data-tab="dashboard" id="tabDashboard" type="button">Dashboard</button>
-      <button class="tab" data-tab="log" id="tabLog" type="button"><span id="txtLogTab">Daily HR Log</span> <span class="tab-count" id="logCount">10</span></button>
+      <button class="tab" data-tab="log" id="tabLog" type="button"><span id="txtLogTab">Daily HR Log</span> <span class="tab-count" id="logCount">0</span></button>
     </nav>
 
     <section class="panel">
@@ -417,23 +447,23 @@
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label" id="kpiLblTotal">TOTAL FILES / TASKS</div>
-        <div class="kpi-num" style="color:var(--accent-glow);" id="kpiTotal">34</div>
-        <div class="kpi-sub"><span id="kpiEntries">10</span> <span id="kpiSubTotal">entries • Total volume handled</span></div>
+        <div class="kpi-num" style="color:var(--accent-glow);" id="kpiTotal">0</div>
+        <div class="kpi-sub"><span id="kpiEntries">0</span> <span id="kpiSubTotal">entries • Total volume handled</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label" id="kpiLblDone">COMPLETED</div>
-        <div class="kpi-num" style="color:#059669;" id="kpiDone">27</div>
-        <div class="kpi-sub"><span id="kpiDoneTasks">6</span> <span id="kpiSubDone">tasks • Closed &amp; verified</span></div>
+        <div class="kpi-num" style="color:#059669;" id="kpiDone">0</div>
+        <div class="kpi-sub"><span id="kpiDoneTasks">0</span> <span id="kpiSubDone">tasks • Closed &amp; verified</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label" id="kpiLblActive">PENDING / ACTIVE</div>
-        <div class="kpi-num" style="color:#d97706;" id="kpiActive">7</div>
-        <div class="kpi-sub"><span id="kpiActiveTasks">4</span> <span id="kpiSubActive">tasks • In Progress / Pending</span></div>
+        <div class="kpi-num" style="color:#d97706;" id="kpiActive">0</div>
+        <div class="kpi-sub"><span id="kpiActiveTasks">0</span> <span id="kpiSubActive">tasks • In Progress / Pending</span></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label" id="kpiLblRate">COMPLETION RATE</div>
-        <div class="kpi-num" id="kpiRate">79%</div>
-        <div class="progress-track"><div class="progress-fill" id="kpiBar" style="width:79%;"></div></div>
+        <div class="kpi-num" id="kpiRate">0%</div>
+        <div class="progress-track"><div class="progress-fill" id="kpiBar" style="width:0%;"></div></div>
       </div>
     </section>
 
@@ -456,9 +486,9 @@
           <div class="donut-row">
             <svg id="donutSvg" width="152" height="152" viewBox="0 0 220 220"></svg>
             <div class="status-strip">
-              <div class="status-box"><strong style="color:#059669;" id="stCompleted">27</strong><span id="stLblDone">COMPLETED</span></div>
-              <div class="status-box"><strong style="color:#d97706;" id="stProgress">5</strong><span id="stLblProg">IN PROGRESS</span></div>
-              <div class="status-box"><strong style="color:#dc2626;" id="stPending">2</strong><span id="stLblPend">PENDING</span></div>
+              <div class="status-box"><strong style="color:#059669;" id="stCompleted">0</strong><span id="stLblDone">COMPLETED</span></div>
+              <div class="status-box"><strong style="color:#d97706;" id="stProgress">0</strong><span id="stLblProg">IN PROGRESS</span></div>
+              <div class="status-box"><strong style="color:#dc2626;" id="stPending">0</strong><span id="stLblPend">PENDING</span></div>
             </div>
           </div>
         </section>
@@ -495,18 +525,15 @@
                   <path id="bdShapePath" d="M108,22 L126,18 L142,30 L158,34 L172,48 L194,66 L206,82 L222,94 L236,104 L268,112 L292,118 L322,128 L348,136 L378,134 L402,146 L412,164 L394,180 L374,188 L352,196 L336,208 L326,222 L338,242 L354,264 L374,282 L396,296 L414,322 L426,356 L420,392 L416,422 L408,452 L398,464 L392,452 L386,422 L378,396 L362,368 L348,348 L334,332 L322,312 L308,308 L296,326 L284,352 L274,380 L262,394 L250,378 L238,398 L224,386 L212,402 L198,384 L184,398 L170,382 L156,396 L140,376 L124,360 L108,340 L94,316 L84,286 L74,262 L66,232 L58,202 L68,176 L80,152 L66,130 L56,106 L74,78 L92,50 Z" />
                   <clipPath id="bdClipFull"><use href="#bdShapePath" /></clipPath>
                 </defs>
-
                 <circle cx="222" cy="245" r="76" fill="none" stroke="var(--map-grid)" stroke-dasharray="3 6" />
                 <circle cx="222" cy="245" r="140" fill="none" stroke="var(--map-grid)" stroke-dasharray="6 7" />
                 <circle class="radar-gyro-1" cx="222" cy="245" r="198" fill="none" stroke="var(--map-border)" stroke-width="1.6" stroke-dasharray="16 8 4 8" opacity="0.55" />
                 <circle class="radar-gyro-2" cx="222" cy="245" r="215" fill="none" stroke="#10b981" stroke-width="1.2" stroke-dasharray="8 14" opacity="0.45" />
                 <circle class="radar-pulse-wave" cx="222" cy="245" r="176" fill="none" stroke="var(--map-border)" stroke-width="1.8" />
                 <circle class="radar-pulse-wave-2" cx="222" cy="245" r="176" fill="none" stroke="#10b981" stroke-width="1.3" />
-
                 <use href="#bdShapePath" transform="translate(0, 12)" fill="#051633" opacity="0.45" />
                 <use href="#bdShapePath" transform="translate(0, 6)" fill="#0c2c5e" stroke="var(--map-border)" stroke-width="1.1" opacity="0.72" />
                 <use href="#bdShapePath" fill="url(#bdLandGrad)" stroke="var(--map-border)" stroke-width="2.4" />
-
                 <g clip-path="url(#bdClipFull)">
                   <path d="M168,52 L176,136 L172,202 L222,258 L266,322 L274,394" fill="none" stroke="var(--map-river)" stroke-width="4.2" stroke-linecap="round" opacity="0.75" />
                   <path d="M72,188 L172,202" fill="none" stroke="var(--map-river)" stroke-width="2.6" stroke-linecap="round" opacity="0.68" />
@@ -517,7 +544,6 @@
                   <path class="radar-cone" d="M222,245 L222,12 A233,233 0 0,1 428,150 Z" fill="url(#radarSweepGrad)" />
                   <line class="radar-cone" x1="222" y1="245" x2="222" y2="12" stroke="var(--map-border)" stroke-width="2" opacity="0.92" />
                 </g>
-
                 <path id="corr-Rangpur" class="bd-corridor" d="M222,245 Q150,136 138,76" fill="none" stroke="#0ea5e9" stroke-width="2.4" />
                 <path id="corr-Mymensingh" class="bd-corridor" d="M222,245 Q204,174 218,142" fill="none" stroke="#38bdf8" stroke-width="2.3" />
                 <path id="corr-Rajshahi" class="bd-corridor" d="M222,245 Q148,200 106,184" fill="none" stroke="#60a5fa" stroke-width="2.4" />
@@ -525,12 +551,10 @@
                 <path id="corr-Chattogram" class="bd-corridor" d="M222,245 Q326,294 378,348" fill="none" stroke="#0284c7" stroke-width="2.8" />
                 <path id="corr-Barishal" class="bd-corridor" d="M222,245 Q214,310 212,354" fill="none" stroke="#8b5cf6" stroke-width="2.4" />
                 <path id="corr-Khulna" class="bd-corridor" d="M222,245 Q158,296 126,326" fill="none" stroke="#14b8a6" stroke-width="2.4" />
-
                 <circle r="5.2" fill="#38bdf8"><animateMotion dur="2.3s" repeatCount="indefinite" path="M222,245 Q326,294 378,348" /></circle>
                 <circle r="4.6" fill="#10b981"><animateMotion dur="2.9s" repeatCount="indefinite" path="M222,245 Q306,176 364,158" /></circle>
                 <circle r="4.4" fill="#e0f2fe"><animateMotion dur="3.1s" repeatCount="indefinite" path="M222,245 Q148,200 106,184" /></circle>
                 <circle r="4.4" fill="#60a5fa"><animateMotion dur="3.4s" repeatCount="indefinite" path="M222,245 Q150,136 138,76" /></circle>
-
                 <g id="node-Dhaka" class="node-group" onclick="selectDiv('Dhaka')">
                   <circle class="hub-ring" cx="222" cy="245" r="14" fill="none" stroke="#38bdf8" stroke-width="2.5" />
                   <circle cx="222" cy="245" r="8.5" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" />
@@ -586,7 +610,7 @@
           <h2 class="chart-title" id="tableHeading">Submitted Daily Work Report</h2>
           <p class="chart-sub" id="tableSub">Click any status pill to cycle &amp; update live across all KPIs and charts</p>
         </div>
-        <span class="pill-count" id="recordsBadge">10 Records Shown</span>
+        <span class="pill-count" id="recordsBadge">0 Records Shown</span>
       </div>
       <div class="status-filter-row" id="statusFilterRow">
         <button type="button" class="st-filter-btn active" data-status="ALL" id="stFilterAll">All</button>
@@ -688,7 +712,7 @@
         })
       : null;
 
-    let authMode = "login", currentUser = null;
+    let authMode = "login", currentUser = null, pendingManualForNewUser = false;
 
     function getActiveProfile() {
       const meta = currentUser?.user_metadata || {};
@@ -724,29 +748,53 @@
       el.classList.toggle("err", isErr);
     }
 
-    function applyAuthUi(session) {
+    function openManualModal() {
+      document.getElementById("manualModal").classList.remove("hidden");
+    }
+    function closeManualModal() {
+      document.getElementById("manualModal").classList.add("hidden");
+      pendingManualForNewUser = false;
+    }
+
+    async function applyAuthUi(session) {
+      const prevUserId = currentUser?.id || null;
       currentUser = session?.user || null;
       const gate = document.getElementById("authGate");
       const pill = document.getElementById("authUserPill");
       const outBtn = document.getElementById("btnSignOut");
+
       if (!sbClient) {
         gate.classList.remove("hidden");
         syncUserHeader();
         pill.classList.add("hidden");
         outBtn.classList.add("hidden");
-        setAuthMsg("Supabase SDK ba API key verify kora jacche na. Publishable / anon key check korun.", true);
+        setAuthMsg("Supabase SDK ba API key check korun.", true);
         return;
       }
+
       if (currentUser) {
         gate.classList.add("hidden");
         syncUserHeader();
         pill.classList.remove("hidden");
         outBtn.classList.remove("hidden");
+        if (prevUserId !== currentUser.id) {
+          await loadUserRows();
+          if (pendingManualForNewUser) {
+            const seenKey = `AJR_MANUAL_SHOWN_${currentUser.id}`;
+            if (!localStorage.getItem(seenKey)) {
+              localStorage.setItem(seenKey, "1");
+              openManualModal();
+            }
+          }
+        }
       } else {
+        rows = [];
         gate.classList.remove("hidden");
         syncUserHeader();
         pill.classList.add("hidden");
         outBtn.classList.add("hidden");
+        syncDateSelectors(true);
+        render();
       }
     }
 
@@ -759,20 +807,7 @@
       setAuthMsg("");
     }
 
-    const STORAGE_KEY = "AJR_WORK_LOG_V2";
-    const INITIAL_DATA = [
-      { id: 1, date: "2026-12-24", cat: "Undertaking & Guarantor", empName: "Karim Hossain", empNameBn: "করিম হোসেন", empId: "AJR-1004", desc: "Pending guarantor signature verification and utility bill attachment.", descBn: "জামিনদারের স্বাক্ষর যাচাই এবং ইউটিলিটি বিল সংযুক্তি অপেক্ষমাণ।", count: 1, status: "Pending" },
-      { id: 2, date: "2026-12-24", cat: "Employee File & Issues", empName: "Sajib Ahmed", empNameBn: "সাজিব আহমেদ", empId: "AJR-1007", desc: "Corrected bank account discrepancy and updated nominee information in HR file.", descBn: "ব্যাংক অ্যাকাউন্টের অমিল ঠিক করা হয়েছে এবং এইচআর ফাইলে নমিনি তথ্য আপডেট হয়েছে।", count: 2, status: "Completed" },
-      { id: 3, date: "2026-12-24", cat: "Recruitment & Onboarding", empName: "New Delivery Riders (3)", empNameBn: "নতুন ডেলিভারি রাইডার (৩)", empId: "BATCH-R3", desc: "Prepared appointment letters and conducted onboarding orientation checklist.", descBn: "নিয়োগপত্র প্রস্তুত এবং অনবোর্ডিং ওরিয়েন্টেশন চেকলিস্ট সম্পন্ন হয়েছে।", count: 3, status: "In Progress" },
-      { id: 4, date: "2026-12-24", cat: "Verification Call", empName: "Tanvir Islam", empNameBn: "তানভীর ইসলাম", empId: "AJR-1012", desc: "Follow-up address and previous employer verification call.", descBn: "ঠিকানা ফলো-আপ এবং পূর্ববর্তী প্রতিষ্ঠানের ভেরিফিকেশন কল সম্পন্ন।", count: 2, status: "In Progress" },
-      { id: 5, date: "2026-12-24", cat: "Attendance & Leave", empName: "Mirpur Branch Staff", empNameBn: "মিরপুর ব্রাঞ্চ স্টাফ", empId: "BR-MIRPUR", desc: "Reviewed emergency medical leave documents and updated HR tracker.", descBn: "জরুরি মেডিকেল ছুটির কাগজপত্র পর্যালোচনা ও এইচআর ট্র্যাকার আপডেট হয়েছে।", count: 2, status: "Completed" },
-      { id: 6, date: "2026-12-24", cat: "HR Admin & Others", empName: "Department Head Report", empNameBn: "বিভাগীয় প্রধানের রিপোর্ট", empId: "GEN-HR", desc: "Compiled weekly HR summary briefing and archived signed policy acknowledgments.", descBn: "সাপ্তাহিক এইচআর সারসংক্ষেপ তৈরি এবং স্বাক্ষরিত নীতিমালা সংরক্ষণ করা হয়েছে।", count: 1, status: "Pending" },
-      { id: 7, date: "2026-12-23", cat: "Employee File & Issues", empName: "Multiple Employees (13 Files)", empNameBn: "একাধিক কর্মী (১৩ ফাইল)", empId: "MULTI-13", desc: "Resolved pending employee file documentation issues and updated personnel records.", descBn: "বাকি কর্মীদের নথিপত্রের সমস্যা সমাধান ও ব্যক্তিগত রেকর্ড আপডেট হয়েছে।", count: 13, status: "Completed" },
-      { id: 8, date: "2026-12-23", cat: "Verification Call", empName: "Applicant Batch (5 Files)", empNameBn: "আবেদনকারী ব্যাচ (৫ ফাইল)", empId: "BATCH-A5", desc: "Completed applicant background and reference verification phone calls.", descBn: "আবেদনকারীদের ব্যাকগ্রাউন্ড ও রেফারেন্স যাচাই কল সম্পন্ন হয়েছে।", count: 5, status: "Completed" },
-      { id: 9, date: "2026-12-23", cat: "Undertaking & Guarantor", empName: "Rahim Uddin", empNameBn: "রহিম উদ্দিন", empId: "AJR-1001", desc: "Verified signed undertaking letter and NID copy of guarantor.", descBn: "স্বাক্ষরিত অঙ্গীকারনামা এবং জামিনদারের এনআইডি কপি যাচাই করা হয়েছে।", count: 1, status: "Completed" },
-      { id: 10, date: "2026-12-23", cat: "Attendance & Leave", empName: "Hub Operations Team", empNameBn: "হাব অপারেশনস টিম", empId: "HUB-OPS", desc: "Audited monthly late attendance logs and reconciled approved leave applications.", descBn: "মাসিক বিলম্বে উপস্থিতি অডিট এবং অনুমোদিত ছুটির হিসাব মিলানো হয়েছে।", count: 4, status: "Completed" }
-    ];
-
+    const INITIAL_DATA = [];
     const CAT_MAP = {
       "Employee File & Issues": { en: "Employee File & Issues", bn: "কর্মী ফাইল ও সমস্যা" },
       "Undertaking & Guarantor": { en: "Undertaking & Guarantor", bn: "অঙ্গীকারনামা ও জামিনদার" },
@@ -828,7 +863,7 @@
       en: {
         live: "LIVE REPORT", sub: "Your Name • Your Designation • Daily Tracking System",
         lightMode: "☀ Light Mode", darkMode: "🌙 Dark Mode", copy: "📋 Copy Summary", csv: "⬇ Export CSV",
-        dl: "⬇ Download Report", print: "🖨 Print Report", reset: "↺ Reset", add: "+ Add Work Log",
+        dl: "⬇ Download Report", print: "🖨 Print Report", reset: "↺ Reset Filter", add: "+ Add Work Log",
         dashboard: "Dashboard", logTab: "Daily HR Log", lblDate: "FILTER BY DATE", allDates: "All Dates",
         lblCat: "HR CATEGORY", allCats: "All Categories", lblSearch: "SEARCH EMPLOYEE, ID, OR TASK",
         searchPh: "Search by Employee Name, ID (e.g. AJR-1001), or description...",
@@ -843,7 +878,7 @@
         allDivs: "All 8 Divisions", parcels: "parcels", tableDash: "Submitted Daily Work Report",
         tableLog: "Daily HR Log", tableSub: "Click any status pill to cycle & update live across all KPIs and charts",
         stFilterAll: "All", stFilterDone: "Completed", stFilterProg: "In Progress", stFilterPend: "Pending",
-        records: "Records Shown", noRecords: "No records found for the selected filter.",
+        records: "Records Shown", noRecords: "No work log added yet. Click + Add Work Log to input data.",
         thDate: "DATE", thCat: "HR CATEGORY", thEmp: "EMPLOYEE NAME", thId: "ID NUMBER",
         thDesc: "TASK DESCRIPTION", thCount: "FILES / COUNT", thStatus: "STATUS", thActions: "ACTIONS",
         prepLabel: "Prepared By", prepName: "Your Name", prepRole: "Your Designation",
@@ -854,7 +889,7 @@
       bn: {
         live: "লাইভ রিপোর্ট", sub: "আপনার নাম • আপনার পদবি • ডেইলি ট্র্যাকিং সিস্টেম",
         lightMode: "☀ লাইট মোড", darkMode: "🌙 ডার্ক মোড", copy: "📋 সারসংক্ষেপ কপি", csv: "⬇ CSV এক্সপোর্ট",
-        dl: "⬇ রিপোর্ট ডাউনলোড", print: "🖨 প্রিন্ট রিপোর্ট", reset: "↺ রিসেট", add: "+ কাজ যোগ করুন",
+        dl: "⬇ রিপোর্ট ডাউনলোড", print: "🖨 প্রিন্ট রিপোর্ট", reset: "↺ ফিল্টার রিসেট", add: "+ কাজ যোগ করুন",
         dashboard: "ড্যাশবোর্ড", logTab: "দৈনিক এইচআর লগ", lblDate: "তারিখ অনুযায়ী ফিল্টার", allDates: "সব তারিখ",
         lblCat: "এইচআর ক্যাটাগরি", allCats: "সব ক্যাটাগরি", lblSearch: "কর্মী, আইডি বা কাজ খুঁজুন",
         searchPh: "কর্মীর নাম, আইডি (যেমন AJR-1001) বা বিবরণ দিয়ে খুঁজুন...",
@@ -869,7 +904,7 @@
         allDivs: "সব ৮ বিভাগ", parcels: "পার্সেল", tableDash: "জমাকৃত দৈনিক কাজের রিপোর্ট",
         tableLog: "দৈনিক এইচআর লগ", tableSub: "স্ট্যাটাসে ক্লিক করে পরিবর্তন করুন—KPI ও চার্ট সাথে সাথে আপডেট হবে",
         stFilterAll: "সব", stFilterDone: "সম্পন্ন", stFilterProg: "চলমান", stFilterPend: "অপেক্ষমাণ",
-        records: "টি রেকর্ড দেখানো হচ্ছে", noRecords: "নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।",
+        records: "টি রেকর্ড দেখানো হচ্ছে", noRecords: "এখনো কোনো কাজ যোগ করা হয়নি। + কাজ যোগ করুন চাপুন।",
         thDate: "তারিখ", thCat: "ক্যাটাগরি", thEmp: "কর্মীর নাম", thId: "আইডি নম্বর",
         thDesc: "কাজের বিবরণ", thCount: "ফাইল / সংখ্যা", thStatus: "স্ট্যাটাস", thActions: "অ্যাকশন",
         prepLabel: "প্রস্তুতকারী", prepName: "আপনার নাম", prepRole: "আপনার পদবি",
@@ -880,14 +915,77 @@
     };
 
     const CATS = Object.keys(CAT_MAP);
-    const cloneInitialData = () => INITIAL_DATA.map(r => ({ ...r }));
-    function loadRows() {
-      try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) { const p = JSON.parse(saved); if (Array.isArray(p)) return p; } } catch (e) {}
-      return cloneInitialData();
+    function userStorageKey() {
+      return currentUser ? `AJR_WORK_LOG_USER_${currentUser.id}` : "AJR_WORK_LOG_GUEST";
     }
-    function saveRows() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); } catch (e) {} }
+    function saveLocalBackup() {
+      try { localStorage.setItem(userStorageKey(), JSON.stringify(rows)); } catch (e) {}
+    }
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(userStorageKey());
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch (e) {}
+      return [];
+    }
 
-    let rows = loadRows(), editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en";
+    async function loadUserRows() {
+      if (!currentUser) { rows = []; render(); return; }
+      const localRows = loadLocalBackup();
+      if (!sbClient) { rows = localRows; syncDateSelectors(true); render(); return; }
+      const { data, error } = await sbClient
+        .from("work_logs")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("log_date", { ascending: false })
+        .order("id", { ascending: false });
+      if (error) {
+        rows = localRows;
+      } else {
+        rows = (data || []).map(d => ({
+          id: d.id,
+          date: d.log_date,
+          cat: d.cat,
+          empName: d.emp_name,
+          empNameBn: d.emp_name_bn || "",
+          empId: d.emp_id,
+          desc: d.description,
+          descBn: d.description_bn || "",
+          count: d.count,
+          status: d.status
+        }));
+        saveLocalBackup();
+      }
+      syncDateSelectors(true);
+      render();
+    }
+
+    async function upsertRowCloud(item) {
+      saveLocalBackup();
+      if (!sbClient || !currentUser) return;
+      const { error } = await sbClient.from("work_logs").upsert({
+        id: item.id,
+        user_id: currentUser.id,
+        log_date: item.date,
+        cat: item.cat,
+        emp_name: item.empName,
+        emp_name_bn: item.empNameBn || "",
+        emp_id: item.empId,
+        description: item.desc,
+        description_bn: item.descBn || "",
+        count: Number(item.count || 1),
+        status: item.status
+      });
+      if (error) toast("Local backup saved (Supabase table check korun).");
+    }
+
+    async function deleteRowCloud(id) {
+      saveLocalBackup();
+      if (!sbClient || !currentUser) return;
+      await sbClient.from("work_logs").delete().eq("id", id).eq("user_id", currentUser.id);
+    }
+
+    let rows = [], editingId = null, activeTab = "dashboard", selectedDivision = "ALL", statusFilter = "ALL", lang = "en";
 
     function toast(msg) {
       const el = document.getElementById("toast"); el.textContent = msg;
@@ -1075,11 +1173,12 @@
         </tr>`).join("");
     }
 
-    function cycleStatus(id) {
+    async function cycleStatus(id) {
       const order = ["Pending", "In Progress", "Completed"], item = rows.find(r => r.id === id);
       if (!item) return;
       item.status = order[(order.indexOf(item.status) + 1) % order.length];
-      saveRows(); render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated.");
+      await upsertRowCloud(item);
+      render(); toast(lang === "bn" ? "স্ট্যাটাস আপডেট হয়েছে।" : "Status updated.");
     }
     function editRow(id) {
       const item = rows.find(r => r.id === id); if (!item) return;
@@ -1091,9 +1190,10 @@
       document.getElementById("mDesc").value = lang === "bn" ? (item.descBn || item.desc) : (item.desc || item.descBn);
       document.getElementById("entryModal").classList.remove("hidden");
     }
-    function deleteRow(id) {
+    async function deleteRow(id) {
       rows = rows.filter(r => r.id !== id);
-      saveRows(); syncDateSelectors(true); render(); toast(lang === "bn" ? "এন্ট্রি মুছে ফেলা হয়েছে।" : "Entry removed.");
+      await deleteRowCloud(id);
+      syncDateSelectors(true); render(); toast(lang === "bn" ? "এন্ট্রি মুছে ফেলা হয়েছে।" : "Entry removed.");
     }
 
     function applyPrintPageSetup() {
@@ -1183,15 +1283,20 @@
       } catch (e) { return false; }
     }
 
+    document.getElementById("btnOpenManual").addEventListener("click", openManualModal);
+    document.getElementById("btnCloseManual").addEventListener("click", closeManualModal);
+    document.getElementById("btnCloseManualTop").addEventListener("click", closeManualModal);
+
     document.getElementById("authTabLogin").addEventListener("click", () => switchAuthMode("login"));
     document.getElementById("authTabSignup").addEventListener("click", () => switchAuthMode("signup"));
     document.getElementById("authForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if (!sbClient) { setAuthMsg("Supabase key/SDK jukto hoyni. Legacy anon key check korun.", true); return; }
+      if (!sbClient) { setAuthMsg("Supabase key/SDK check korun.", true); return; }
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       setAuthMsg("Processing...");
       if (authMode === "signup") {
+        pendingManualForNewUser = true;
         const { data, error } = await sbClient.auth.signUp({
           email,
           password,
@@ -1205,14 +1310,14 @@
             }
           }
         });
-        if (error) { setAuthMsg(error.message, true); return; }
-        if (data?.session) { applyAuthUi(data.session); return; }
+        if (error) { pendingManualForNewUser = false; setAuthMsg(error.message, true); return; }
+        if (data?.session) { await applyAuthUi(data.session); return; }
         document.getElementById("otpBox").classList.remove("hidden");
         setAuthMsg("Account created. Gmail-e code/link check korun ba OTP verify korun.");
       } else {
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) { setAuthMsg(error.message, true); return; }
-        applyAuthUi(data.session);
+        await applyAuthUi(data.session);
       }
     });
     document.getElementById("btnVerifyOtp").addEventListener("click", async () => {
@@ -1221,11 +1326,11 @@
       const token = document.getElementById("authOtp").value.trim();
       const { data, error } = await sbClient.auth.verifyOtp({ email, token, type: "signup" });
       if (error) { setAuthMsg(error.message, true); return; }
-      applyAuthUi(data.session);
+      await applyAuthUi(data.session);
     });
     document.getElementById("btnSignOut").addEventListener("click", async () => {
       if (sbClient) await sbClient.auth.signOut();
-      applyAuthUi(null);
+      await applyAuthUi(null);
     });
 
     document.getElementById("btnLangEn").addEventListener("click", () => { lang = "en"; applyLanguage(); });
@@ -1235,14 +1340,22 @@
       document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active"); statusFilter = btn.dataset.status; render();
     }));
+
+    // Reset sudhu filter/view default-e nibe; kono data delete korbe na
     document.getElementById("btnResetData").addEventListener("click", () => {
-      rows = cloneInitialData(); saveRows(); statusFilter = "ALL";
+      statusFilter = "ALL";
       document.querySelectorAll(".st-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.status === "ALL"));
-      document.getElementById("filterDate").value = "ALL"; document.getElementById("filterCat").value = "ALL"; document.getElementById("searchBox").value = "";
-      selectedDivision = "ALL"; syncDateSelectors(true); renderDivisions(); render();
+      document.getElementById("filterDate").value = "ALL";
+      document.getElementById("filterCat").value = "ALL";
+      document.getElementById("searchBox").value = "";
+      selectedDivision = "ALL";
+      syncDateSelectors(true);
+      renderDivisions();
+      render();
       if (!document.getElementById("printModal").classList.contains("hidden")) refreshPrintPreview();
-      toast(lang === "bn" ? "ডিফল্ট ডাটা রিসেট হয়েছে।" : "Default data restored.");
+      toast(lang === "bn" ? "ফিল্টার ডিফল্টে ফিরেছে (কোনো ডাটা মোছেনি)।" : "Filters reset to default (no data deleted).");
     });
+
     document.getElementById("btnCopySummary").addEventListener("click", async () => {
       const list = filtered(), total = list.reduce((a, b) => a + Number(b.count || 0), 0), done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.count || 0), 0);
       const text = lang === "bn" ? `এজেআর পার্সেল সারসংক্ষেপ: ${list.length} এন্ট্রি, ${total} ফাইল/কাজ, ${done} সম্পন্ন।` : `AJR Parcel & Courier Service Ltd. Daily HR Summary: ${list.length} entries, ${total} files/tasks, ${done} completed.`;
@@ -1260,13 +1373,22 @@
       document.getElementById("entryModal").classList.remove("hidden");
     });
     ["btnCloseEntry", "btnCancelEntry"].forEach(id => document.getElementById(id).addEventListener("click", () => document.getElementById("entryModal").classList.add("hidden")));
-    document.getElementById("entryForm").addEventListener("submit", e => {
+    document.getElementById("entryForm").addEventListener("submit", async e => {
       e.preventDefault();
       const rawEmp = document.getElementById("mEmpName").value.trim(), rawDesc = document.getElementById("mDesc").value.trim();
       const payload = { date: document.getElementById("mDate").value, cat: document.getElementById("mCat").value, empName: transliterateToEn(rawEmp), empNameBn: transliterateToBn(rawEmp), empId: document.getElementById("mEmpId").value.trim().toUpperCase(), count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value, desc: transliterateToEn(rawDesc), descBn: transliterateToBn(rawDesc) };
-      if (editingId) { rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r); toast(lang === "bn" ? "এন্ট্রি আপডেট ও অনুবাদ হয়েছে।" : "Entry updated & synced."); }
-      else { rows.unshift({ id: Date.now(), ...payload }); toast(lang === "bn" ? "নতুন লগ যুক্ত ও অনুবাদ হয়েছে।" : "New work log added & synced."); }
-      saveRows(); syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render();
+      let targetItem;
+      if (editingId) {
+        targetItem = { id: editingId, ...payload };
+        rows = rows.map(r => r.id === editingId ? { ...r, ...payload } : r);
+        toast(lang === "bn" ? "এন্ট্রি আপডেট হয়েছে।" : "Entry updated.");
+      } else {
+        targetItem = { id: Date.now(), ...payload };
+        rows.unshift(targetItem);
+        toast(lang === "bn" ? "নতুন লগ যুক্ত হয়েছে।" : "New work log added.");
+      }
+      await upsertRowCloud(targetItem);
+      syncDateSelectors(true); document.getElementById("entryModal").classList.add("hidden"); render();
     });
     document.getElementById("btnExportCsv").addEventListener("click", exportCsvForSelection);
     document.getElementById("btnDownloadReport").addEventListener("click", () => openPrintModal("SINGLE"));
@@ -1277,7 +1399,7 @@
     document.getElementById("btnClosePrint").addEventListener("click", () => document.getElementById("printModal").classList.add("hidden"));
     document.getElementById("entryModal").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden"); });
     document.getElementById("printModal").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.classList.add("hidden"); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { document.getElementById("entryModal").classList.add("hidden"); document.getElementById("printModal").classList.add("hidden"); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { document.getElementById("entryModal").classList.add("hidden"); document.getElementById("printModal").classList.add("hidden"); closeManualModal(); } });
     document.getElementById("btnPrintNow").addEventListener("click", () => {
       refreshPrintPreview();
       if (!getReportSelection().list.length) { toast(lang === "bn" ? "প্রিন্ট করার মতো কোনো ডাটা নেই।" : "No records to print for selected date."); return; }
