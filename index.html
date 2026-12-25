@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AJR Parcel &amp; Courier Service Ltd. — Work Report Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style id="dynamicPrintStyle">@page { size: A4 portrait; margin: 12mm; }</style>
+  <style>
+    :root {
+      --bg: #020610; --surface: #091224; --surface-2: #0f1d38; --border: #1d3a6c;
+      --text: #eef6ff; --muted: #8faed8; --accent: #0ea5e9; --accent-glow: #38bdf8;
+      --pill-bg: rgba(14,165,233,0.16); --pill-text: #7dd3fc;
+      --map-bg: radial-gradient(circle at 50% 45%, rgba(14,165,233,0.22), #040c1a 88%);
+      --map-border: #38bdf8; --map-river: #bae6fd; --map-land-1: #133666; --map-land-2: #071429;
+      --map-label: #f8fafc; --map-label-bg: rgba(2,12,27,0.82); --glass: rgba(9, 18, 36, 0.94);
+    }
+    body.ajr-brand-mode {
+      --bg: #edf4fc; --surface: #ffffff; --surface-2: #f1f7fe; --border: #93c5fd;
+      --text: #0b223f; --muted: #3b5b82; --accent: #0284c7; --accent-glow: #0369a1;
+      --pill-bg: #e0f2fe; --pill-text: #075985;
+      --map-bg: radial-gradient(circle at 50% 45%, #e0f2fe, #f8fbff 88%);
+      --map-border: #0284c7; --map-river: #ffffff; --map-land-1: #60a5fa; --map-land-2: #1d4ed8;
+      --map-label: #0b223f; --map-label-bg: rgba(255,255,255,0.92); --glass: rgba(255, 255, 255, 0.96);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 12% 0%, rgba(14,165,233,0.14), transparent 36%), radial-gradient(circle at 88% 8%, rgba(16,185,129,0.08), transparent 34%), var(--bg);
+      color: var(--text); line-height: 1.45;
+    }
+    .wrap { width: 100%; padding: 15px 22px; }
+    @media (max-width: 720px) { .wrap { padding: 11px; } }
+    .auth-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { width: min(480px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 18px 40px rgba(2,12,27,0.28); }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .topbar {
+      background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px;
+      padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 280px; }
+    .logo-box { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 15px; background: #000; border: 1px solid rgba(56,189,248,0.75); display: grid; place-items: center; }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { margin: 0; font-size: clamp(0.98rem, 2.2vw, 1.18rem); font-weight: 850; color: var(--text); }
+    .live-badge { display: inline-flex; align-items: center; gap: 7px; background: rgba(16,185,129,0.16); color: #047857; border: 1px solid rgba(16,185,129,0.55); font-size: 0.7rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+    body:not(.ajr-brand-mode) .live-badge { color: #34d399; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .sub-line { color: var(--muted); font-size: 0.82rem; margin-top: 2px; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.81rem; font-weight: 700; cursor: pointer; }
+    .btn:hover { border-color: var(--accent-glow); }
+    .btn-add { background: linear-gradient(135deg, #0284c7, #38bdf8); border: none; color: #fff; }
+    .lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+    .lang-btn { border: none; background: transparent; color: var(--text); padding: 8px 11px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .lang-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 13px; flex-wrap: wrap; }
+    .tab { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 15px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .tab.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border-color: transparent; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px 18px; margin-bottom: 13px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .filter-full { grid-column: 1 / -1; }
+    @media (max-width: 720px) { .filter-grid { grid-template-columns: 1fr; } }
+    label.flabel { display: block; font-size: 0.71rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+    select, input, textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 12px; font: inherit; font-size: 0.89rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 13px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+    .kpi-label { font-size: 0.71rem; color: var(--muted); font-weight: 800; }
+    .kpi-num { font-size: clamp(1.5rem, 2.9vw, 2rem); font-weight: 850; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .progress-track { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.28); overflow: hidden; margin-top: 9px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8, #10b981); border-radius: 999px; }
+    .compact-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 13px; margin-bottom: 13px; }
+    @media (max-width: 960px) { .compact-grid { grid-template-columns: 1fr; } }
+    .chart-title { margin: 0; font-size: 0.98rem; font-weight: 800; color: var(--text); }
+    .donut-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .status-strip { flex: 1 1 220px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .status-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 6px; text-align: center; }
+    .status-box strong { display: block; font-size: 1.02rem; }
+    .status-box span { font-size: 0.65rem; color: var(--muted); font-weight: 700; }
+    .bd-map-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; }
+    @media (max-width: 920px) { .bd-map-grid { grid-template-columns: 1fr; } }
+    .bd-map-box { background: var(--map-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px; position: relative; overflow: hidden; perspective: 1100px; }
+    .radar-3d-stage { transform-style: preserve-3d; animation: mapFloat3D 7s ease-in-out infinite; }
+    @keyframes mapFloat3D { 0%,100% { transform: rotateX(11deg) translateY(0); } 50% { transform: rotateX(8deg) translateY(-4px); } }
+    .bd-map-svg { width: 100%; max-height: 490px; height: auto; aspect-ratio: 460 / 480; display: block; }
+    .radar-cone { transform-box: fill-box; transform-origin: 222px 245px; animation: radarSweep 4.2s linear infinite; }
+    .radar-gyro-1 { transform-box: fill-box; transform-origin: 222px 245px; animation: gyroSpin 24s linear infinite; }
+    @keyframes radarSweep { to { transform: rotate(360deg); } }
+    @keyframes gyroSpin { to { transform: rotate(360deg); } }
+    .map-pill-bg { fill: var(--map-label-bg); stroke: var(--border); stroke-width: 0.8; }
+    .div-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+    @media (max-width: 560px) { .div-list { grid-template-columns: 1fr; } }
+    .div-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; font-size: 0.81rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text); }
+    .bar-row { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 10px; align-items: end; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; }
+    .bar-track { height: 92px; display: flex; align-items: flex-end; }
+    .bar-fill { width: 34px; border-radius: 7px 7px 0 0; }
+    .bar-label { font-size: 0.69rem; font-weight: 700; color: var(--text); text-align: center; margin-top: 5px; }
+    .table-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .status-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .st-filter-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
+    .st-filter-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .pill-count { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 760px; color: var(--text); }
+    th { text-align: left; font-size: 0.71rem; color: var(--muted); border-bottom: 1px solid var(--border); padding: 9px 8px; font-weight: 800; }
+    td { border-bottom: 1px solid var(--border); padding: 9px 8px; color: var(--text); }
+    td strong { color: var(--text); }
+    .cat-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; background: var(--pill-bg); color: var(--pill-text); border: 1px solid var(--border); font-weight: 700; }
+    .st-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+    .st-Completed { background: rgba(16,185,129,0.18); color: #047857; border-color: rgba(16,185,129,0.45); }
+    .st-InProgress { background: rgba(245,158,11,0.18); color: #b45309; border-color: rgba(245,158,11,0.45); }
+    .st-Pending { background: rgba(239,68,68,0.18); color: #b91c1c; border-color: rgba(239,68,68,0.45); }
+    body:not(.ajr-brand-mode) .st-Completed { color: #34d399; }
+    body:not(.ajr-brand-mode) .st-InProgress { color: #fbbf24; }
+    body:not(.ajr-brand-mode) .st-Pending { color: #f87171; }
+    .icon-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 4px 6px; }
+    .toast { font-size: 0.84rem; color: #047857; margin-bottom: 8px; min-height: 18px; font-weight: 700; }
+    body:not(.ajr-brand-mode) .toast { color: #34d399; }
+    footer.foot { text-align: center; color: var(--muted); font-size: 0.84rem; font-weight: 600; padding: 14px 8px; }
+    .foot-name { color: var(--text); font-weight: 800; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.74); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .modal-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; width: min(640px, 100%); max-height: 90vh; overflow: auto; padding: 18px; }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .modal-grid { grid-template-columns: 1fr; } }
+    .hidden { display: none !important; }
+    @media print {
+      .no-print, #authShell { display: none !important; }
+      body, body.ajr-brand-mode { background: #fff !important; color: #000 !important; }
+      th, td { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="authShell" class="auth-shell">
+    <div class="auth-card">
+      <div class="title-row" style="margin-bottom:6px;">
+        <h1>AJR Work Report Portal</h1>
+        <span class="live-badge"><span class="live-dot"></span><span>MULTI-USER</span></span>
+      </div>
+      <p class="sub-line" style="margin:0 0 14px;">Sign up with Name, Designation, Department &amp; ID — or sign in with Gmail &amp; Password.</p>
+      <div class="auth-tabs">
+        <button type="button" class="btn btn-add" id="tabAuthIn">Sign In</button>
+        <button type="button" class="btn" id="tabAuthUp">Create Account</button>
+      </div>
+      <form id="authForm" style="display:grid;gap:10px;">
+        <div id="signupExtra" class="hidden" style="display:grid;gap:10px;">
+          <input id="regName" placeholder="Full Name (e.g. Shirin Akhter)" />
+          <input id="regDesig" placeholder="Designation (e.g. Assistant Manager)" />
+          <input id="regDept" placeholder="Department (e.g. HR & Admin)" />
+          <input id="regEmpId" placeholder="Employee ID (e.g. AJR-1001)" />
+        </div>
+        <input id="authEmail" type="email" required placeholder="Gmail / Email Address" />
+        <input id="authPassword" type="password" required minlength="6" placeholder="Password (min 6 chars)" />
+        <button type="submit" class="btn btn-add" id="authSubmitBtn">Sign In</button>
+      </form>
+      <div id="otpPanel" class="hidden" style="margin-top:12px;display:grid;gap:8px;">
+        <input id="otpInput" placeholder="Enter verification/login code from Gmail" />
+        <button type="button" class="btn btn-add" id="btnVerifyOtp">Verify Code</button>
+      </div>
+      <div class="toast" id="authMsg" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="appShell" class="wrap hidden">
+    <header class="topbar">
+      <div class="brand-left">
+        <div class="logo-box">
+          <svg viewBox="0 0 200 200" width="50" height="50">
+            <rect width="200" height="200" fill="#000000" />
+            <g fill="#2699f4" fill-rule="evenodd">
+              <path d="M56,126 L56,74 C56,49 71,36 89,36 C106,36 118,47 118,64 L118,125 L103,125 L103,65 C103,56 97,50 89,50 C80,50 74,56 74,66 L74,126 Z" />
+              <path d="M36,75 L136,75 C154,75 164,84 164,98 C164,109 156,117 144,120 L165,144 L147,151 L126,125 L118,125 L118,111 L138,111 C145,111 149,106 149,99 C149,92 145,89 136,89 L36,89 Z" />
+              <path d="M103,75 L119,75 L119,138 C119,157 106,168 84,170 L79,157 C95,156 103,149 103,134 Z" />
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="title-row">
+            <h1>AJR PARCEL &amp; COURIER SERVICE LTD.</h1>
+            <span class="live-badge"><span class="live-dot"></span><span>LIVE REPORT</span></span>
+          </div>
+          <div class="sub-line" id="txtSub">Loading profile...</div>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btnLangEn" type="button">EN</button>
+          <button class="lang-btn" id="btnLangBn" type="button">BN</button>
+        </div>
+        <button class="btn" id="btnTheme" type="button">☀ Light Mode</button>
+        <button class="btn" id="btnExportCsv" type="button">⬇ Export CSV</button>
+        <button class="btn" id="btnPrint" type="button">🖨 Print</button>
+        <button class="btn btn-add" id="btnOpenAdd" type="button">+ Add Work Log</button>
+        <button class="btn" id="btnLogout" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="toast" id="toast"></div>
+
+    <nav class="tabs no-print">
+      <button class="tab active" data-tab="dashboard" id="tabDashboard" type="button">Dashboard</button>
+      <button class="tab" data-tab="log" id="tabLog" type="button">Daily HR Log <span id="logCount">0</span></button>
+    </nav>
+
+    <section class="panel no-print">
+      <div class="filter-grid">
+        <div><label class="flabel" for="filterDate">FILTER BY DATE</label><select id="filterDate"></select></div>
+        <div><label class="flabel" for="filterCat">HR CATEGORY</label><select id="filterCat"></select></div>
+        <div class="filter-full"><label class="flabel" for="searchBox">SEARCH</label><input id="searchBox" type="search" placeholder="Search ID or task description..." /></div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">TOTAL FILES / TASKS</div><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-sub"><span id="kpiEntries">0</span> entries</div></div>
+      <div class="kpi-card"><div class="kpi-label">COMPLETED</div><div class="kpi-num" style="color:#059669;" id="kpiDone">0</div><div class="kpi-sub">Closed &amp; verified</div></div>
+      <div class="kpi-card"><div class="kpi-label">PENDING / ACTIVE</div><div class="kpi-num" style="color:#d97706;" id="kpiActive">0</div><div class="kpi-sub">In Progress / Pending</div></div>
+      <div class="kpi-card"><div class="kpi-label">COMPLETION RATE</div><div class="kpi-num" id="kpiRate">0%</div><div class="progress-track"><div class="progress-fill" id="kpiBar" style="width:0%;"></div></div></div>
+    </section>
+
+    <div id="dashboardCharts">
+      <div class="compact-grid">
+        <section class="panel"><h2 class="chart-title">Tasks &amp; Files by Category</h2><div id="barChartWrap" class="table-wrap"></div></section>
+        <section class="panel">
+          <h2 class="chart-title">Status Overview</h2>
+          <div class="donut-row">
+            <svg id="donutSvg" width="144" height="144" viewBox="0 0 220 220"></svg>
+            <div class="status-strip">
+              <div class="status-box"><strong style="color:#059669;" id="stCompleted">0</strong><span>DONE</span></div>
+              <div class="status-box"><strong style="color:#d97706;" id="stProgress">0</strong><span>ACTIVE</span></div>
+              <div class="status-box"><strong style="color:#dc2626;" id="stPending">0</strong><span>PENDING</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="table-head"><h2 class="chart-title">AJR Robotic Dispatch Radar</h2><span class="pill-count">All 8 Divisions</span></div>
+        <div class="bd-map-grid">
+          <div class="bd-map-box">
+            <div class="radar-3d-stage">
+              <svg class="bd-map-svg" viewBox="0 0 460 480">
+                <defs>
+                  <linearGradient id="bdLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--map-land-1)" /><stop offset="100%" stop-color="var(--map-land-2)" />
+                  </linearGradient>
+                  <path id="bdShapePath" d="M108,22 L126,18 L142,30 L158,34 L172,48 L194,66 L206,82 L222,94 L236,104 L268,112 L292,118 L322,128 L348,136 L378,134 L402,146 L412,164 L394,180 L374,188 L352,196 L336,208 L326,222 L338,242 L354,264 L374,282 L396,296 L414,322 L426,356 L420,392 L416,422 L408,452 L398,464 L392,452 L386,422 L378,396 L362,368 L348,348 L334,332 L322,312 L308,308 L296,326 L284,352 L274,380 L262,394 L250,378 L238,398 L224,386 L212,402 L198,384 L184,398 L170,382 L156,396 L140,376 L124,360 L108,340 L94,316 L84,286 L74,262 L66,232 L58,202 L68,176 L80,152 L66,130 L56,106 L74,78 L92,50 Z" />
+                  <clipPath id="bdClipFull"><use href="#bdShapePath" /></clipPath>
+                </defs>
+                <circle class="radar-gyro-1" cx="222" cy="245" r="198" fill="none" stroke="var(--map-border)" stroke-width="1.5" stroke-dasharray="16 8 4 8" opacity="0.55" />
+                <use href="#bdShapePath" transform="translate(0, 10)" fill="#051633" opacity="0.45" />
+                <use href="#bdShapePath" fill="url(#bdLandGrad)" stroke="var(--map-border)" stroke-width="2.4" />
+                <g clip-path="url(#bdClipFull)">
+                  <path d="M168,52 L176,136 L172,202 L222,258 L266,322 L274,394" fill="none" stroke="var(--map-river)" stroke-width="4" opacity="0.72" />
+                  <path class="radar-cone" d="M222,245 L222,12 A233,233 0 0,1 428,150 Z" fill="rgba(56,189,248,0.35)" />
+                </g>
+                <circle cx="222" cy="245" r="8" fill="#fff" stroke="#0284c7" stroke-width="3.5" />
+                <rect class="map-pill-bg" x="234" y="233" width="60" height="20" rx="5" />
+                <text x="242" y="247" fill="var(--map-label)" font-size="11.5" font-weight="800">Dhaka</text>
+              </svg>
+            </div>
+          </div>
+          <div class="div-list" id="divCards"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="table-head">
+        <h2 class="chart-title">My Work Report</h2>
+        <span class="pill-count" id="recordsBadge">0 Records</span>
+      </div>
+      <div class="status-filter-row no-print">
+        <button type="button" class="st-filter-btn active" data-status="ALL">All</button>
+        <button type="button" class="st-filter-btn" data-status="Completed">Completed</button>
+        <button type="button" class="st-filter-btn" data-status="In Progress">In Progress</button>
+        <button type="button" class="st-filter-btn" data-status="Pending">Pending</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DATE</th><th>CATEGORY</th><th>EMPLOYEE</th><th>ID</th><th>DESCRIPTION</th><th>COUNT</th><th>STATUS</th><th class="no-print">ACTIONS</th></tr></thead>
+          <tbody id="rowsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="foot">© 2026 AJR Group • Prepared By <span class="foot-name">Md Abdur Rakib Shuvo</span></footer>
+  </div>
+
+  <div id="entryModal" class="modal-bg hidden no-print">
+    <div class="modal-card">
+      <div class="table-head"><h3 style="margin:0;" id="entryModalTitle">Add Work Log</h3><button class="btn" id="btnCloseEntry" type="button">✕</button></div>
+      <form id="entryForm" class="modal-grid">
+        <div><label class="flabel">Date</label><input type="date" id="mDate" required /></div>
+        <div><label class="flabel">Category</label><select id="mCat"></select></div>
+        <div><label class="flabel">Files / Count</label><input type="number" id="mCount" min="1" value="1" required /></div>
+        <div><label class="flabel">Status</label><select id="mStatus"><option>Completed</option><option>In Progress</option><option>Pending</option></select></div>
+        <div class="filter-full"><label class="flabel">Task Description</label><textarea id="mDesc" rows="3" required></textarea></div>
+        <div class="filter-full actions" style="justify-content:flex-end;">
+          <button class="btn" type="button" id="btnCancelEntry">Cancel</button>
+          <button class="btn btn-add" type="submit">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://eglahyjfjjbeecvwxrrr.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_epp5sqSUpx5k6uneFY9Lhg_LzeoAjVN";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CATS = ["Employee File & Issues","Undertaking & Guarantor","Verification Call","Recruitment & Onboarding","Attendance & Leave","HR Admin & Others"];
+    const DIVISIONS = [
+      { name:"Dhaka", parcels:1420, status:"HQ Hub" }, { name:"Chattogram", parcels:680, status:"In Transit" },
+      { name:"Sylhet", parcels:390, status:"On Time" }, { name:"Rajshahi", parcels:310, status:"In Transit" },
+      { name:"Khulna", parcels:345, status:"Dispatched" }, { name:"Barishal", parcels:185, status:"On Time" },
+      { name:"Rangpur", parcels:240, status:"In Transit" }, { name:"Mymensingh", parcels:215, status:"On Time" }
+    ];
+
+    let currentUser = null, rows = [], editingId = null, authMode = "signin", statusFilter = "ALL";
+    const toast = m => { const el = document.getElementById("toast"); el.textContent = m; setTimeout(() => el.textContent = "", 3500); };
+    const setAuthMsg = m => document.getElementById("authMsg").textContent = m;
+
+    document.getElementById("tabAuthIn").onclick = () => { authMode = "signin"; document.getElementById("signupExtra").classList.add("hidden"); document.getElementById("authSubmitBtn").textContent = "Sign In"; };
+    document.getElementById("tabAuthUp").onclick = () => { authMode = "signup"; document.getElementById("signupExtra").classList.remove("hidden"); document.getElementById("authSubmitBtn").textContent = "Create Account & Send Code"; };
+
+    document.getElementById("authForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPassword").value;
+      if (authMode === "signup") {
+        const meta = {
+          full_name: document.getElementById("regName").value.trim(),
+          designation: document.getElementById("regDesig").value.trim(),
+          department: document.getElementById("regDept").value.trim(),
+          emp_id: document.getElementById("regEmpId").value.trim().toUpperCase()
+        };
+        const { error } = await sb.auth.signUp({ email, password, options: { data: meta } });
+        if (error) return setAuthMsg(error.message);
+        document.getElementById("otpPanel").classList.remove("hidden");
+        setAuthMsg("Code sent to Gmail! Enter code above or click link in Gmail.");
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return setAuthMsg(error.message);
+      }
+    };
+    document.getElementById("btnVerifyOtp").onclick = async () => {
+      const { error } = await sb.auth.verifyOtp({ email: document.getElementById("authEmail").value.trim(), token: document.getElementById("otpInput").value.trim(), type: "signup" });
+      if (error) return setAuthMsg(error.message);
+      setAuthMsg("Verified!");
+    };
+    document.getElementById("btnLogout").onclick = () => sb.auth.signOut();
+
+    async function loadLogs() {
+      const { data, error } = await sb.from("work_logs").select("*").order("work_date", { ascending: false });
+      if (error) return toast(error.message);
+      rows = data || [];
+      syncDateFilter();
+      render();
+    }
+
+    function syncDateFilter() {
+      const dates = [...new Set(rows.map(r => r.work_date))];
+      const sel = document.getElementById("filterDate"), prev = sel.value || "ALL";
+      sel.innerHTML = `<option value="ALL">All Dates</option>` + dates.map(d => `<option value="${d}">${d}</option>`).join("");
+      sel.value = dates.includes(prev) ? prev : "ALL";
+    }
+
+    function filtered() {
+      const d = document.getElementById("filterDate").value, c = document.getElementById("filterCat").value, q = document.getElementById("searchBox").value.trim().toLowerCase();
+      return rows.filter(r => (d === "ALL" || r.work_date === d) && (c === "ALL" || r.category === c) && (statusFilter === "ALL" || r.status === statusFilter) && (!q || `${r.work_date} ${r.category} ${r.emp_name} ${r.emp_id} ${r.description}`.toLowerCase().includes(q)));
+    }
+
+    function render() {
+      const list = filtered();
+      document.getElementById("logCount").textContent = rows.length;
+      document.getElementById("recordsBadge").textContent = `${list.length} Records`;
+      const total = list.reduce((a, b) => a + Number(b.file_count || 0), 0);
+      const done = list.filter(r => r.status === "Completed").reduce((a, b) => a + Number(b.file_count || 0), 0);
+      const prog = list.filter(r => r.status === "In Progress").reduce((a, b) => a + Number(b.file_count || 0), 0);
+      const pend = list.filter(r => r.status === "Pending").reduce((a, b) => a + Number(b.file_count || 0), 0);
+      const rate = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("kpiTotal").textContent = total; document.getElementById("kpiEntries").textContent = list.length;
+      document.getElementById("kpiDone").textContent = done; document.getElementById("kpiActive").textContent = prog + pend;
+      document.getElementById("kpiRate").textContent = `${rate}%`; document.getElementById("kpiBar").style.width = `${rate}%`;
+      document.getElementById("stCompleted").textContent = done; document.getElementById("stProgress").textContent = prog; document.getElementById("stPending").textContent = pend;
+
+      const colors = ["#0284c7","#ef4444","#10b981","#6366f1","#f59e0b","#06b6d4"];
+      const vals = CATS.map(c => list.filter(r => r.category === c).reduce((a, b) => a + Number(b.file_count || 0), 0));
+      const maxV = Math.max(10, ...vals);
+      document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i]/maxV)*84)}px;background:${colors[i]};"></div></div><div class="bar-label">${c}</div></div>`).join("")}</div>`;
+
+      const circ = 2 * Math.PI * 72, sum = Math.max(1, done + prog + pend), dLen = (done/sum)*circ, pLen = (prog/sum)*circ, peLen = (pend/sum)*circ;
+      document.getElementById("donutSvg").innerHTML = `<circle cx="110" cy="110" r="72" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="26"/><circle cx="110" cy="110" r="72" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="${dLen} ${circ}" transform="rotate(-90 110 110)"/><circle cx="110" cy="110" r="72" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="${pLen} ${circ}" stroke-dashoffset="${-dLen}" transform="rotate(-90 110 110)"/><circle cx="110" cy="110" r="72" fill="none" stroke="#ef4444" stroke-width="26" stroke-dasharray="${peLen} ${circ}" stroke-dashoffset="${-(dLen+pLen)}" transform="rotate(-90 110 110)"/>`;
+
+      document.getElementById("rowsBody").innerHTML = list.length ? list.map(r => `
+        <tr>
+          <td>${r.work_date}</td><td><span class="cat-pill">${r.category}</span></td><td><strong>${r.emp_name}</strong></td>
+          <td><span class="pill-count">${r.emp_id}</span></td><td>${r.description}</td><td><strong>${r.file_count}</strong></td>
+          <td><button class="st-pill st-${r.status.replace(" ","")}" onclick="cycleStatus(${r.id},'${r.status}')">● ${r.status}</button></td>
+          <td class="no-print"><button class="icon-btn" onclick="editRow(${r.id})">✎</button><button class="icon-btn" onclick="delRow(${r.id})">🗑</button></td>
+        </tr>`).join("") : `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted);">No records found.</td></tr>`;
+    }
+
+    window.cycleStatus = async (id, cur) => {
+      const order = ["Pending","In Progress","Completed"], next = order[(order.indexOf(cur)+1)%3];
+      await sb.from("work_logs").update({ status: next }).eq("id", id);
+      loadLogs(); toast("Status updated.");
+    };
+    window.editRow = id => {
+      const r = rows.find(x => x.id === id); if (!r) return;
+      editingId = id; document.getElementById("entryModalTitle").textContent = "Edit Work Log";
+      document.getElementById("mDate").value = r.work_date; document.getElementById("mCat").value = r.category;
+      document.getElementById("mCount").value = r.file_count; document.getElementById("mStatus").value = r.status; document.getElementById("mDesc").value = r.description;
+      document.getElementById("entryModal").classList.remove("hidden");
+    };
+    window.delRow = async id => { await sb.from("work_logs").delete().eq("id", id); loadLogs(); toast("Deleted."); };
+
+    document.getElementById("entryForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const m = currentUser.user_metadata || {};
+      const payload = {
+        user_id: currentUser.id, work_date: document.getElementById("mDate").value, category: document.getElementById("mCat").value,
+        emp_name: m.full_name || currentUser.email, emp_id: m.emp_id || "AJR-USER",
+        description: document.getElementById("mDesc").value.trim(), file_count: Number(document.getElementById("mCount").value || 1), status: document.getElementById("mStatus").value
+      };
+      if (editingId) await sb.from("work_logs").update(payload).eq("id", editingId);
+      else await sb.from("work_logs").insert(payload);
+      document.getElementById("entryModal").classList.add("hidden"); loadLogs(); toast("Saved.");
+    };
+
+    document.getElementById("btnOpenAdd").onclick = () => { editingId = null; document.getElementById("entryForm").reset(); document.getElementById("mDate").value = new Date().toISOString().slice(0,10); document.getElementById("entryModal").classList.remove("hidden"); };
+    document.getElementById("btnCloseEntry").onclick = document.getElementById("btnCancelEntry").onclick = () => document.getElementById("entryModal").classList.add("hidden");
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("ajr-brand-mode"); document.getElementById("btnTheme").textContent = document.body.classList.contains("ajr-brand-mode") ? "🌙 Dark Mode" : "☀ Light Mode"; };
+    document.getElementById("btnPrint").onclick = () => window.print();
+    document.getElementById("btnExportCsv").onclick = () => {
+      const list = filtered(), lines = [["Date","Category","Employee","ID","Description","Count","Status"], ...list.map(r => [r.work_date,r.category,r.emp_name,r.emp_id,r.description,r.file_count,r.status])].map(l => l.map(v => `"${String(v).replaceAll('"','""')}"`).join(","));
+      const blob = new Blob(["\uFEFF"+lines.join("\n")], { type:"text/csv;charset=utf-8;" }), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "AJR_Work_Report.csv"; a.click();
+    };
+    document.querySelectorAll(".st-filter-btn").forEach(b => b.onclick = () => { document.querySelectorAll(".st-filter-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); statusFilter = b.dataset.status; render(); });
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => { document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); b.classList.add("active"); document.getElementById("dashboardCharts").classList.toggle("hidden", b.dataset.tab !== "dashboard"); });
+    ["filterDate","filterCat","searchBox"].forEach(id => document.getElementById(id).addEventListener("input", render));
+
+    document.getElementById("filterCat").innerHTML = `<option value="ALL">All Categories</option>` + CATS.map(c => `<option>${c}</option>`).join("");
+    document.getElementById("mCat").innerHTML = CATS.map(c => `<option>${c}</option>`).join("");
+    document.getElementById("divCards").innerHTML = DIVISIONS.map(d => `<div class="div-card"><div><strong>${d.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${d.parcels} parcels</div></div><span class="st-pill st-Completed">${d.status}</span></div>`).join("");
+
+    sb.auth.onAuthStateChange((_ev, session) => {
+      currentUser = session?.user || null;
+      document.getElementById("authShell").classList.toggle("hidden", !!currentUser);
+      document.getElementById("appShell").classList.toggle("hidden", !currentUser);
+      if (currentUser) {
+        const m = currentUser.user_metadata || {};
+        document.getElementById("txtSub").textContent = `${m.full_name || currentUser.email} • ${m.designation || "Staff"} • ${m.department || "HR"} • ID: ${m.emp_id || "N/A"}`;
+        loadLogs();
+      }
+    });
+  </script>
+</body>
+</html>
