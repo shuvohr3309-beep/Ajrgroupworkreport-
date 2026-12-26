@@ -215,7 +215,7 @@
     .div-card:hover { border-color: var(--accent-glow); transform: translateY(-1px); }
     .div-card.active { border-color: var(--accent-glow); box-shadow: 0 0 0 1px rgba(2,132,199,0.38); }
 
-    .bar-row { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 10px; align-items: end; padding-top: 4px; }
+    .bar-row { display: grid; grid-template-columns: repeat(9, minmax(84px, 1fr)); gap: 10px; align-items: end; padding-top: 4px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; }
     .bar-track { height: 92px; display: flex; align-items: flex-end; }
     .bar-fill { width: 34px; border-radius: 7px 7px 0 0; transition: height 0.3s ease; }
@@ -814,7 +814,10 @@
       "Undertaking & Guarantor": { en: "Undertaking & Guarantor", bn: "অঙ্গীকারনামা ও জামিনদার" },
       "Verification Call": { en: "Verification Call", bn: "ভেরিফিকেশন কল" },
       "Recruitment & Onboarding": { en: "Recruitment & Onboarding", bn: "নিয়োগ ও অনবোর্ডিং" },
+      "Rider & Hub Onboarding": { en: "Rider & Hub Onboarding", bn: "রাইডার ও হাব অনবোর্ডিং" },
       "Attendance & Leave": { en: "Attendance & Leave", bn: "উপস্থিতি ও ছুটি" },
+      "File Entry HR Software": { en: "File Entry HR Software", bn: "ফাইল এন্ট্রি এইচআর সফটওয়্যার" },
+      "Compliance & Clearance": { en: "Compliance & Clearance", bn: "কমপ্লায়েন্স ও ক্লিয়ারেন্স" },
       "HR Admin & Others": { en: "HR Admin & Others", bn: "এইচআর প্রশাসন ও অন্যান্য" }
     };
 
@@ -1006,7 +1009,6 @@
         const parsedSvg = doc.querySelector("svg");
         if (!parsedSvg) return;
 
-        // Extract shapes from bd-map.svg and fit them cleanly into the 460x480 radar stage
         const shapes = [...parsedSvg.querySelectorAll("path, polygon, polyline, rect, circle, ellipse")];
         if (!shapes.length) return;
 
@@ -1050,9 +1052,7 @@
         document.querySelectorAll('.bd-map-svg > use[href="#bdShapePath"]').forEach(u => {
           u.style.display = "none";
         });
-      } catch (e) {
-        // Fallback remains active automatically when bd-map.svg is unavailable or blocked
-      }
+      } catch (e) {}
     }
 
     function syncDateSelectors(forceRangeSync = false) {
@@ -1203,10 +1203,10 @@
       document.getElementById("kpiRate").textContent = `${rate}%`; document.getElementById("kpiBar").style.width = `${rate}%`;
       document.getElementById("stCompleted").textContent = done; document.getElementById("stProgress").textContent = prog; document.getElementById("stPending").textContent = pend;
 
-      const colors = ["#0284c7","#ef4444","#10b981","#6366f1","#f59e0b","#06b6d4"];
+      const colors = ["#0284c7","#ef4444","#10b981","#6366f1","#ec4899","#f59e0b","#8b5cf6","#14b8a6","#06b6d4"];
       const vals = CATS.map(c => list.filter(r => r.cat === c).reduce((a, b) => a + Number(b.count || 0), 0));
       const maxV = Math.max(16, ...vals);
-      document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i] / maxV) * 84)}px;background:${colors[i]};"></div></div><div class="bar-label">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</div></div>`).join("")}</div>`;
+      document.getElementById("barChartWrap").innerHTML = `<div class="bar-row">${CATS.map((c, i) => `<div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:${Math.round((vals[i] / maxV) * 84)}px;background:${colors[i % colors.length]};"></div></div><div class="bar-label">${lang === "bn" ? CAT_MAP[c].bn : CAT_MAP[c].en}</div></div>`).join("")}</div>`;
 
       const circ = 2 * Math.PI * 72, sum = Math.max(1, done + prog + pend);
       const dLen = (done / sum) * circ, pLen = (prog / sum) * circ, peLen = (pend / sum) * circ;
@@ -1224,7 +1224,7 @@
       document.getElementById("rowsBody").innerHTML = list.map(r => `
         <tr>
           <td>${fmtDate(r.date)}</td>
-          <td><span class="cat-pill">${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</span></td>
+          <td><span class="cat-pill">${lang === "bn" ? (CAT_MAP[r.cat]?.bn || r.cat) : (CAT_MAP[r.cat]?.en || r.cat)}</span></td>
           <td><strong>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</strong></td>
           <td><span class="pill-count">${r.empId}</span></td>
           <td style="max-width:340px;">${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td>
@@ -1282,7 +1282,7 @@
         </div>
         <table>
           <thead><tr><th>${t.thDate}</th><th>${t.thCat}</th><th>${t.thEmp}</th><th>${t.thId}</th><th>${t.thDesc}</th><th>${t.thCount}</th><th>${t.thStatus}</th></tr></thead>
-          <tbody>${list.length ? list.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en}</td><td>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</td><td>${r.empId}</td><td>${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td><td>${r.count}</td><td>${statusLabel(r.status)}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;">${lang === "bn" ? "নির্বাচিত তারিখে কোনো রিপোর্ট পাওয়া যায়নি।" : "No work records found for the selected date."}</td></tr>`}</tbody>
+          <tbody>${list.length ? list.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${lang === "bn" ? (CAT_MAP[r.cat]?.bn || r.cat) : (CAT_MAP[r.cat]?.en || r.cat)}</td><td>${lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn))}</td><td>${r.empId}</td><td>${lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn))}</td><td>${r.count}</td><td>${statusLabel(r.status)}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;">${lang === "bn" ? "নির্বাচিত তারিখে কোনো রিপোর্ট পাওয়া যায়নি।" : "No work records found for the selected date."}</td></tr>`}</tbody>
         </table>
         <div class="sig-grid">
           <div class="sig-box"><div class="sig-line">${t.prepLabel}: ${t.prepName}</div><div class="sig-role">${t.prepRole} • ${lang === "bn" ? "স্বাক্ষর ও তারিখ" : "Signature & Date"}</div></div>
@@ -1326,7 +1326,7 @@
     function exportCsvForSelection() {
       const t = I18N[lang], { list, tag } = getReportSelection();
       if (!list.length) { toast(lang === "bn" ? "এক্সপোর্ট করার মতো কোনো ডাটা নেই।" : "No records to export for selected date."); return; }
-      const lines = [[t.thDate, t.thCat, t.thEmp, t.thId, t.thDesc, t.thCount, t.thStatus], ...list.map(r => [r.date, lang === "bn" ? CAT_MAP[r.cat].bn : CAT_MAP[r.cat].en, lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn)), r.empId, lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn)), r.count, statusLabel(r.status)])].map(l => l.map(v => `"${String(v).replaceAll('"', '""')}"`).join(","));
+      const lines = [[t.thDate, t.thCat, t.thEmp, t.thId, t.thDesc, t.thCount, t.thStatus], ...list.map(r => [r.date, lang === "bn" ? (CAT_MAP[r.cat]?.bn || r.cat) : (CAT_MAP[r.cat]?.en || r.cat), lang === "bn" ? (r.empNameBn || transliterateToBn(r.empName)) : (r.empName || transliterateToEn(r.empNameBn)), r.empId, lang === "bn" ? (r.descBn || transliterateToBn(r.desc)) : (r.desc || transliterateToEn(r.descBn)), r.count, statusLabel(r.status)])].map(l => l.map(v => `"${String(v).replaceAll('"', '""')}"`).join(","));
       const csv = "\uFEFF" + lines.join("\n"), fname = `AJR_Daily_Work_Report_${tag}.csv`;
       if (!downloadFile(csv, "text/csv;charset=utf-8;", fname)) window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank");
     }
